@@ -4,16 +4,15 @@ CANFAR Science Platform Grafana dashboards.
 One ConfigMap per dashboard in helm/dashboards, labelled for the Grafana sidecar to
 collect and annotated with the folder to file it under.
 
-The dashboards carry namespace placeholders so nothing about one installation's naming
-is baked into the JSON. They are substituted with `replace` rather than `tpl`: Grafana
-legend formats are written as {{ "{{" }}label{{ "}}" }} and Helm would try to evaluate
-them.
+Nothing about one installation is baked into the JSON: the dashboards pick an installation
+from canfar_installation_info (templates/mimir-rules.yaml). The remaining data source and
+scrape placeholders are substituted with `replace` rather than `tpl`: Grafana legend
+formats are written as {{ "{{" }}label{{ "}}" }} and Helm would try to evaluate them.
 */}}
 {{- $cfg := .Values.grafanaDashboards | default dict -}}
 {{- if $cfg.enabled -}}
 {{- $ctx := . -}}
 {{- $namespace := $cfg.namespace | default $ctx.Release.Namespace -}}
-{{- $workloadNamespace := include "skaha.workloadNamespace" $ctx -}}
 {{- $files := $ctx.Files.Glob "dashboards/*.json" -}}
 {{- if not $files }}
   {{- fail "grafanaDashboards.enabled is true but no dashboard JSON was found under helm/dashboards" -}}
@@ -36,8 +35,6 @@ metadata:
 {{- range $path, $_ := $files }}
 {{- $stem := trimSuffix ".json" (base $path) }}
 {{- $body := $ctx.Files.Get $path
-      | replace "__CANFAR_WORKLOAD_NS__" $workloadNamespace
-      | replace "__CANFAR_RELEASE_NS__" $ctx.Release.Namespace
       | replace "__CANFAR_DS_UID__" ($cfg.datasourceUid | default "mimir")
       | replace "__CANFAR_DS_NAME__" ($cfg.datasourceName | default "Mimir")
       | replace "__CANFAR_SCRAPE_S__" ($cfg.scrapeIntervalSeconds | default 15 | toString)

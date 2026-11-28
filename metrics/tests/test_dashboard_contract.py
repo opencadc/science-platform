@@ -98,11 +98,12 @@ def _queries(dashboard: dict[str, Any]) -> Iterator[tuple[str, str]]:
 
 
 def _dashboard_queries() -> list[tuple[str, str]]:
+    # ${installation:regex} -> $installation, so its "}" does not end a selector early.
     return [
-        (f"{path.name} {where}", expr)
+        (f"{path.name} {where}", re.sub(r"\$\{(\w+)(?::\w+)?\}", r"$\1", expr))
         for path in sorted(DASHBOARDS.glob("*.json"))
         for where, expr in _queries(json.loads(path.read_text(encoding="utf-8")))
-        if "canfar.metrics" in expr or "$metrics_job" in expr
+        if "canfar.metrics" in expr or "/skaha-metrics" in expr
     ]
 
 

@@ -1,27 +1,31 @@
 # CANFAR Science Platform Grafana dashboards
 
-Eleven dashboards covering platform health, session usage, cumulative consumption,
-resource efficiency, queue throughput, cluster capacity, storage, and the CANFAR
-control plane itself.
+Seven dashboards for every CANFAR installation sharing one Grafana: a Home page with a
+row per installation, sessions and their efficiency, cumulative usage, one session in
+detail, platform health with synthetic probes, the CANFAR control plane, and the shared
+cluster underneath.
 
 Plain Grafana JSON. Edit here, or edit in the Grafana UI and export back over the file.
 The Helm chart turns each one into a ConfigMap that the Grafana sidecar collects.
 
-| Dashboard | uid | Question it answers |
-|---|---|---|
-| **Platform Overview** | `canfar-overview` | What is the shape of demand right now? |
-| **Platform Health** | `canfar-platform-health` | Is the platform healthy, and is any node in an OOM loop? |
-| **Communities & Projects** | `canfar-communities` | Which community and project is consuming what? |
-| **Sessions & Users** | `canfar-sessions` | Who is on the platform, what did they launch, how long did it run? |
-| **Usage** | `canfar-usage` | Who consumed what over the last day, week, month or all time? |
-| **Efficiency & Waste** | `canfar-efficiency` | Where are we holding capacity nobody is using, right now? |
-| **Session Drilldown** | `canfar-drilldown` | What exactly did this one session do? |
-| **Queue & Scheduling** | `canfar-queue` | Is Kueue admitting work, and is the fair-share policy sane? |
-| **Cluster Capacity** | `canfar-capacity` | Do we have room, and where is capacity stranded? |
-| **Storage** | `canfar-storage` | Are volumes filling up, and is the disk keeping up? |
-| **Platform Services** | `canfar-services` | Is the Skaha API and its supporting deployment healthy, and what is the application itself reporting? |
+| Dashboard | uid | Scope | Question it answers |
+|---|---|---|---|
+| **Home** | `canfar-home` | installation | Does a session start, is storage fast, is anything queued or failing — per installation? |
+| **Sessions** | `canfar-sessions` | installation | Who is running what, what does each kind hold, and is it wasted? Community, project and efficiency rows are collapsed below. |
+| **Usage** | `canfar-usage` | installation | Who consumed what over the last day, week, month or all time, and what does a typical session of each kind use? |
+| **Session Drilldown** | `canfar-drilldown` | installation | What exactly did this one session do? |
+| **Health** | `canfar-health` | installation | Are the probes passing, is anything queued, terminated, evicted or OOM-killed, and does every installation report? |
+| **Platform Services** | `canfar-services` | installation | Is the Skaha API and its supporting deployment healthy, and what is the application itself reporting? |
+| **Cluster** | `canfar-cluster` | shared | Do we have room, is Kueue admitting, is any node in an OOM loop, and how do the nodes benchmark? |
 
-182 panels across eleven dashboards.
+209 panels across seven dashboards. Every dashboard links to Home, and Home's "Where
+next" panel links to each of the others with the selected installations and time range.
+
+The previous Overview, Communities & Projects, Efficiency & Waste, Platform Health,
+Capacity, Queue & Scheduling and Storage dashboards (uids `canfar-overview`,
+`canfar-communities`, `canfar-efficiency`, `canfar-platform-health`, `canfar-capacity`,
+`canfar-queue`, `canfar-storage`) were folded into these. Their ConfigMaps disappear on
+upgrade; delete any copy Grafana keeps by hand.
 
 ## Deploying
 
@@ -43,9 +47,9 @@ installing per environment into separate folders does not work without templatin
 uids as well.
 
 That is why the ConfigMaps default to a namespace of their own rather than a release's.
-Where several environments share one cluster and one Grafana, their metrics are already
-in one backend and differ only by namespace, so the right shape is one install whose
-`$namespace` picker spans the environments — not one install per environment. The
+Where several installations share one cluster and one Grafana, their metrics are already
+in one backend and differ only by namespace and OTLP job, so the right shape is one
+install whose `$installation` picker spans them — not one install per environment. The
 dashboards are a cluster-scoped artifact, and `canfar-dashboards` says so.
 
 ```yaml
@@ -63,58 +67,123 @@ an error** — the dashboards simply never appear.
 Grafana. See the note on the seeded data source under [Conventions](#conventions-worth-preserving-when-editing)
 for why an unresolvable value fails silently rather than loudly.
 
-## Nothing about one installation is baked into the JSON
+## Installation identity
 
-The dashboards carry placeholders that `helm/templates/grafana-dashboards.yaml`
-substitutes at render time:
+An installation is one Skaha release; its id is the release name (`canfar-skaha-prod`,
+`src-skaha-staging`, …). All installations sharing a Grafana are listed once, on the
+release that ships the dashboards:
+
+```yaml
+grafanaDashboards:
+  installations:
+    canfar-skaha-prod: {system: canfar-system-production, workloads: canfar-workloads}
+    canfar-skaha-staging: {system: canfar-system-staging, workloads: canfar-staging-workloads}
+  rules:
+    enabled: true
+    mimirAddress: http://mimir-distributed-gateway.monitoring.svc
+```
+
+`helm/templates/mimir-rules.yaml` renders the map into one Mimir rule group recording
+`canfar_installation_info{installation, role, namespace} 1`, one series per installation
+and role (`system` is where Skaha and Metrics run, `workloads` where sessions run). A
+post-install / Argo CD PostSync Job pushes it with `mimirtool rules sync --id=anonymous
+--namespaces=canfar`, because PrometheusRule is forbidden on keel-prod. sync deletes any
+group in the `canfar` rule namespace that it did not render, so enable `rules` on exactly
+one release. The render fails if two installations, or both roles of one, claim the same
+namespace: they would show each other's sessions.
+
+The identity reaches a query one of three ways, and every selector on an
+installation-scoped dashboard uses one:
+
+| Series | Scoped by | How |
+|---|---|---|
+| Scraped (kube-state-metrics, cAdvisor, kubelet, Kueue LocalQueue) | `namespace=~"$namespace"` or `"$system_namespace"` | hidden variables derived from `$installation` through `canfar_installation_info` |
+| OTLP from Skaha and Metrics | `job=~"${installation:regex}/skaha-controller"` / `…/skaha-metrics"` | the chart sets `OTEL_RESOURCE_ATTRIBUTES=service.namespace=<id>`, so the receiver builds `job` as `<id>/<service.name>` |
+| Recorded per installation | `installation=~"$installation"` | the rule stamps the label |
+
+`$installation` is multi-select with All; its `allValue` is unset, so All expands to the
+listed ids rather than `.*`. The chart also fixes the Metrics `METRICS_OTEL__SERVICE_NAME`
+(`skaha-metrics`) and `METRICS_OTEL__KUBERNETES_NAMESPACE` (the release namespace), and the
+render fails if `metrics.env` or `deployment.skaha.extraEnv` still sets any of these.
+
+The one dashboard tagged `shared`, Cluster, is cluster-wide instead: nodes, ClusterQueues
+(which staging and prod share) and node disks belong to no single installation, and it
+references no scope variable. Its "Coverage outside the map" row lists Metrics jobs and
+session namespaces that no installation in the map claims; Health's Coverage table lists
+map entries that report nothing.
+
+`metrics/tests/test_dashboard_scope.py` fails CI on:
+
+- a uid collision;
+- an unscoped selector on a scoped dashboard, or a dashboard that is both scoped and shared;
+- a probe series read without a range function;
+- a variable a query uses but the dashboard does not define;
+- a Home query using any variable other than `$installation` (its first row repeats per
+  installation);
+- a `canfar:*` series a dashboard reads that `rules.yaml` does not record.
+
+## Recording rules
+
+[`rules.yaml`](rules.yaml) holds the static recording rules; the chart appends them to
+the `canfar_installation_info` group in the same Mimir rule namespace, so one
+`mimirtool rules sync` owns all of it. Every rule joins on the installation info series,
+so every output carries `installation`.
+
+| Group | Interval | Records |
+|---|---|---|
+| `canfar-sessions` | 1m | `canfar:session:info`, one series per running session pod with `user`, `kind`, `flavor`, `community`, `project`; per-pod CPU and memory requested, limit and used; `queue_wait_seconds` (Job start minus creation) |
+| `canfar-rollups` | 1m | `canfar:kind:*` and `canfar:user:*` sums; `canfar:kind:idle_sessions` (under 0.05 cores averaged over an hour, still running); `canfar:installation:queued_sessions` and `oldest_queued_seconds` |
+| `canfar-daily` | 1h | per kind over a trailing day: pods, users, pods under 10% CPU, and P10, P25, P50, P75, P90 and max of each pod's own peak CPU and memory, requested and used |
+
+Home, Sessions' trends, Usage and Health's queue-wait panel read these. Rollups start when
+the rules are first synced, so anything reading them has no history before that, and how
+far back they reach is the Mimir tenant's retention.
+
+## Probes
+
+perfpulse pushes one OTLP sample per run, with `job="<installation>/perfpulse"` and
+`instance` set to the probe key (`spawn-notebook`, `spawn-headless`, `vospace-listing`,
+`arc-copy`, `arc-usage`, `cpu-bench`, `disk-bench`). Every read goes through a range
+function, because between runs there is no sample. Home shows the latest values; Health
+has the Probes table (success over a day, last result and duration, and time since the
+probe's CronJob last succeeded and last ran) and the probe trends; Cluster shows node
+benchmarks. Freshness reads `kube_cronjob_status_*` joined on the CronJob's
+`perfpulse.opencadc.org/probe` label, so a probe that stopped pushing still shows its age.
+
+The remaining placeholders are substituted by `helm/templates/grafana-dashboards.yaml` at
+render time:
 
 | Placeholder | Substituted with |
 |---|---|
-| `__CANFAR_WORKLOAD_NS__` | `include "skaha.workloadNamespace"` — the namespace Skaha launches sessions into |
-| `__CANFAR_RELEASE_NS__` | `.Release.Namespace` — where Skaha itself runs |
 | `__CANFAR_DS_UID__` / `__CANFAR_DS_NAME__` | `grafanaDashboards.datasourceUid` / `datasourceName` |
+| `__CANFAR_LOKI_UID__` / `__CANFAR_LOKI_NAME__` | `grafanaDashboards.lokiDatasourceUid` / `lokiDatasourceName` |
+| `__CANFAR_SCRAPE_S__` | `grafanaDashboards.scrapeIntervalSeconds` |
 
 Substitution uses Helm's `replace`, **not `tpl`**. Grafana legend formats are written
 `{{label}}`, and `tpl` would try to evaluate them as Helm template actions. The template
 also fails the render if any `__CANFAR_*__` placeholder survives, because an
-unsubstituted placeholder produces a dashboard that loads fine and shows nothing.
-
-Two consequences worth knowing:
-
-- **A release reports on its own sessions.** The session dashboards scope `$namespace` to
-  one workload namespace. Where several releases each own a workload namespace, enable
-  the dashboards on the release whose sessions you want, or widen the `$namespace` picker
-  in Grafana after import.
-- **Loading a file straight into Grafana leaves the placeholders literal.** Render through
-  Helm, or substitute by hand.
-
-Storage is the deliberate exception: its `$pvc_namespace` picker offers *every* namespace
-holding claims and merely *defaults* to this release's two. Scoping the picker itself
-would hide claims belonging to other releases, which is the opposite of what a storage
-view is for.
-
-Platform Services excludes the workload namespace on every query, not just in its
-namespace picker. The picker only ever offered namespaces that own Deployments, so
-workload namespaces never appeared there — but its panels read `kube_pod_*` and
-`container_*`, and the picker defaults to All, which resolves to `.*` and swept user
-sessions in. That is the mirror of the session dashboards, which scope *to* the workload
-namespace.
+unsubstituted placeholder produces a dashboard that loads fine and shows nothing. Loading a
+file straight into Grafana leaves them literal: render through Helm, or substitute by hand.
 
 ## Usage is cumulative, and deliberately has no time picker
 
 Every other dashboard answers "what is happening now". **Usage** answers "who consumed
 what over a period", which needs different mechanics, so it is a separate dashboard
-rather than a mode of Efficiency & Waste. Its time picker is hidden; a `$window`
-variable offers exactly four values (1 day, 1 week, 1 month, all time) and every query
-uses `[$window]`.
+rather than a mode of the Sessions efficiency rows. Its time picker is hidden; a
+`$window` variable offers exactly four values (1 day, 1 week, 1 month, all time) and
+every query uses `[$window]`.
 
 Four properties are load-bearing:
 
 - **Every panel is an instant query.** Nothing on this dashboard is a time series, so a
   range query would evaluate the same window at every step to render one number. Measured
-  cost per panel: 0.3 s at one day, 1.9 s at the widest window.
-- **CPU is exact; the rest are integrals.** CPU comes from `increase()` on a counter, so
-  it is true core-seconds. Memory, GPU and wall-clock have no counter, so they are
+  cost per panel on raw series: 0.3 s at one day, 1.9 s at the widest window.
+- **CPU, memory and session-hours read the rollups; the rest are raw integrals.** The
+  totals, by-user, by-kind, waste and efficiency panels are
+  `sum_over_time(canfar:kind:*[$window]) / 60` (or `canfar:user:*`): one sample a minute,
+  so each sample is a minute of that value. They cost a fraction of the raw join but only
+  cover the time since the rules were deployed. GPU-hours, sessions launched and the
+  community and ClusterQueue breakdowns have no rollup yet and stay on raw series as
   `sum_over_time(...) * $scrape / 3600` — a Riemann sum where a missing sample
   contributes zero, which is correct because the session did not exist then. `$scrape`
   is the scrape interval, exposed as a visible variable: set it wrong and every
@@ -133,9 +202,13 @@ on a deployment where the labels were only recently allowlisted, all time and on
 return the same figures. And **GPU-hours measure allocation, not utilisation**: a held
 GPU may be idle, and real utilisation needs a DCGM exporter.
 
-Efficiency & Waste keeps only the live view. Its two cumulative "wasted" stats moved
-here, where they are recomputed from the request gauge and the usage counter directly
-rather than from an average over the range.
+The Sessions efficiency rows keep only the live view. The cumulative "wasted" stats live
+here, computed as requested minus used core-hours (and GiB-hours) from the rollups.
+
+The **Session usage summary statistics** row answers the science team's question of what a
+typical session of each kind uses: every pod of the last day is collapsed to its own peak,
+then the table shows P10 to P90 and the max across pods, per kind, from the hourly
+`canfar-daily` rules. It always describes the latest day, whatever `$window` says.
 
 ## Prerequisite: kube-state-metrics must expose the CANFAR labels
 
@@ -146,11 +219,13 @@ named in `--metric-labels-allowlist`. Today's contract needs at least:
 ```
 pods=[canfar.net/id,canfar.net/username,canfar.net/name,canfar.net/kind,canfar.net/job,canfar.net/flavor,canfar.net/accelerator,canfar.net/community,canfar.net/project,canfar.net/app-id,kueue.x-k8s.io/cluster-queue-name,kueue.x-k8s.io/local-queue-name]
 jobs=[<same list>]
+cronjobs=[perfpulse.opencadc.org/probe]
 ```
 
 Pods and jobs are separate allowlists in kube-state-metrics; the Sessions lifecycle and
-duration panels read Job labels, so both must be populated. Verify with three queries that
-should each return a non-zero count:
+duration panels and the queued-session rollups read Job labels, so both must be populated.
+Health's probe freshness reads the CronJob label. Verify with three queries that should
+each return a non-zero count:
 
 ```promql
 count(kube_pod_labels{label_canfar_net_username!=""})
@@ -162,17 +237,18 @@ The last two Kueue keys are worth calling out because they are easy to mistake f
 mistake. They are **not** written by Skaha — `skaha/docs/labels.md` correctly lists only
 `kueue.x-k8s.io/queue-name` and `kueue.x-k8s.io/priority-class`, and only on the Job.
 `cluster-queue-name` and `local-queue-name` are added to the *pod* by Kueue itself at
-admission, which is why the queue panels on Communities & Projects can join them to
+admission, which is why the queue panels in the Sessions community rows can join them to
 `kube_pod_labels`. Omit them from the allowlist and those five panels collapse to a single
 unnamed bucket without erroring.
 
-The four dashboards that touch no CANFAR labels — queue, capacity, storage, services —
-do not depend on this, which makes them a useful control: if those have data and the
-session dashboards do not, the allowlist is the cause.
+Cluster and Platform Services touch no CANFAR labels and do not depend on this, which
+makes them a useful control: if those have data and the session dashboards do not, the
+allowlist is the cause.
 
 Other exporters required: **kube-state-metrics** (`kube_*`), **cAdvisor/kubelet**
 (`container_*`, `kubelet_volume_stats_*`), **node-exporter** (`node_*`), and **Kueue**
-metrics scraped into Prometheus (`kueue_*`). Only the Queue dashboard needs Kueue.
+metrics scraped into Prometheus (`kueue_*`). Only Cluster's Kueue rows and Health's
+LocalQueue backlog need Kueue.
 
 ## Application metrics over OpenTelemetry
 
@@ -190,13 +266,13 @@ Both push OTLP.
 | Metrics API — cache and sources | bespoke | no |
 
 **The generic row is a template, deliberately identical per service.** Adding a third
-instrumented service means copying that row and changing two things: the job variable and
-the metric flavour. Panel titles repeat across rows on purpose — the row header is what
+instrumented service means copying that row and changing two things: the service name in
+`job=~"${installation:regex}/<service>"` and the metric flavour. Panel titles repeat across rows on purpose — the row header is what
 disambiguates them, and Grafana keys panels by id, not title.
 
 | Panel | Expression shape |
 |---|---|
-| Replicas reporting | `count(group by (instance) (target_info{job=~"$job"}))` — the job variable must **not** set `allValue`, since `target_info` is emitted by every OTLP service |
+| Replicas reporting | `count(group by (instance) (target_info{job=~"${installation:regex}/<service>"}))` — the job must name the service, since `target_info` is emitted by every OTLP service |
 | Requests per second | `sum(rate({"<count metric>"}[$__rate_interval]))` |
 | Server error ratio | 5xx over total, numerator `or vector(0)` so no-errors reads as 0%, denominator guarded `> 0` so no-traffic reads as No data |
 | p95 | `histogram_quantile(0.95, …[$__range])` — whole range, since sparse traffic empties a short window |
@@ -282,12 +358,10 @@ as method plus `server.address:server.port`, which is as specific as the metric 
 The metrics service's only outbound dependency on the request path is Redis, shown per
 operation (`observe`, `publish`, `cooldown`, `release`, `ping`).
 
-Two variables, `$skaha_job` and `$metrics_job`, resolve the service names. Neither is
-hardcoded: each is a `label_values` query over a metric only that service emits (for the
-metrics service, `canfar.metrics.readiness`, exported from startup), so a
-deployment that sets a different `OTEL_SERVICE_NAME` still resolves. Note that if two
-releases export the same service name, their series merge and these panels will show the
-sum.
+The service names are fixed by the chart (`skaha-controller`, `skaha-metrics`), and the
+installation id prefixes them as `service.namespace`, so `job` is
+`<installation>/<service>` and two installations never merge. A service exporting without
+that resource attribute has a bare `job` and does not appear here at all.
 
 A health probe can dominate request volume — on one deployment during development the
 readiness probe was over 99.9% of all requests the metrics service saw. Skaha's rate and
@@ -318,7 +392,7 @@ Three points from [CADC-15910](https://herzberg.atlassian.net/browse/CADC-15910)
 shape what is here:
 
 - **`project` is the Kueue LocalQueue dimension and `community` the ClusterQueue /
-  fair-share dimension.** Communities & Projects groups by both and shows the Kueue
+  fair-share dimension.** The Sessions community rows group by both and show the Kueue
   queue labels beside them for that reason.
 - **Both default to `default`, never missing.** Where attribution is not set at launch,
   every session carries `community=default` and `project=default`, and those panels
@@ -362,19 +436,21 @@ to the session filters.
 - **Every panel carries a unit, a threshold, and a description** saying what to conclude
   from it rather than restating the title.
 
-## Why Overview and Platform Health are separate
+## Why Sessions, Health and Cluster are separate
 
-Overview mixed two audiences: people asking who is using what, and operators asking
-whether the platform is holding up. Platform Health carries the operational half —
-load with trends, reliability, and node-level OOM kills — and deliberately carries no
-workload breakdown at all. Counts by kind and by user stay on Overview and
-Sessions & Users, and by community and project on Communities & Projects; Platform
-Health answers "is the platform holding up", not "what is running".
+Sessions answers "what is running, and is it wasted"; Health answers "is the platform
+holding up for this installation"; Cluster answers the same for the hardware every
+installation shares. Health deliberately carries no workload breakdown beyond what explains
+a failure (kind, user, flavour), and Cluster carries nothing an installation could filter.
 
-OOM appears in exactly two places by design. Platform Health owns the operational
-view (which node, how often). Session Drilldown keeps terminations because it is
-scoped to one chosen session and answers a different question: did *this* session get
-killed. That is context, not duplication.
+OOM appears in three places by design. Cluster owns the node view (which node, how often),
+Health the session attribution (who was killed, which flavour), and Session Drilldown keeps
+terminations because it is scoped to one chosen session and answers a different question:
+did *this* session get killed. That is context, not duplication.
+
+Health reads terminations from `kube_pod_container_status_terminated_reason`, the current
+state, not `kube_pod_container_status_last_terminated_reason`: session Job pods never
+restart, so the last-terminated state is never set on them.
 
 Node-level kills come from `node_vmstat_oom_kill`, the kernel counter, joined to
 `node_uname_info` for the node name since the metric only carries `instance`. They
@@ -390,8 +466,8 @@ green — and the meaning of a colour would shift between refreshes. Fixed bound
 colour comparable across time and across nodes, at the cost of everything above 10
 sharing the same red.
 
-Platform Health opens at 24h while the other nine open at 6h. An hourly grid needs
-enough columns to show a pattern, and six of them cannot.
+Cluster, Health and Home open at 24h; Sessions, Drilldown and Services at 6h. An hourly
+grid needs enough columns to show a pattern, and six of them cannot.
 
 The panel is read for shape rather than magnitude. On one deployment during development,
 one node showed a single red hour of roughly 28 kills while another showed three separate
@@ -412,21 +488,22 @@ flat at zero across a day in which `node_vmstat_oom_kill` recorded over a hundre
 
 ## Storage: some volumes are not measurable
 
-The Volume inventory lists every PersistentVolumeClaim from
-`kube_persistentvolumeclaim_info`, not only the ones with usage metrics, because those can
-be very different sets. The kubelet only emits `kubelet_volume_stats_*` for volumes it can
+Health's Storage row has the Volume inventory and fill over time for the selected
+installations' system and session namespaces. The inventory lists every
+PersistentVolumeClaim from `kube_persistentvolumeclaim_info`, not only the ones with usage
+metrics, because those can be very different sets. The kubelet only emits `kubelet_volume_stats_*` for volumes it can
 stat through the CSI driver, so statically-provisioned volumes — CephFS in particular —
 are commonly absent. On one deployment during development a small minority of claims
 reported usage, covering well under a quarter of provisioned capacity.
 
 Capacity therefore comes from the claim (always present) and Used and Fill from kubelet
 (often absent), with unmeasurable volumes showing "not measurable" rather than being
-dropped. The stats row separates *Volumes* from *Reporting usage* for the same reason:
-an earlier version showed only measurable volumes, so the volume count read as a total
-when it was less than half of them, and the claim holding the actual user data was
-silently absent.
+dropped.
 
-Where no `ceph_*` metrics are scraped there is no alternative source for CephFS usage.
+There are no storage totals. Summing claims counted one CephFS's statfs once per claim
+that mounts it, which read 43.9 PiB used against 1.93 PiB of projects. Totals for /arc
+come from the `arc-usage` probe instead (`arc_usage_*` on Home and Health), which reads
+CephFS's own recursive counters from inside a session.
 
 ## Known gaps
 
@@ -434,12 +511,13 @@ Where no `ceph_*` metrics are scraped there is no alternative source for CephFS 
   backend: where Prometheus remote-writes to a long-term store, the store's copy is
   usually stamped with one while Prometheus's own is not. These dashboards join on
   neither, so they work against either — but it also means they cannot separate two
-  clusters sharing one store. Scoping is by namespace.
-- **No rollup / recording rules.** The
+  clusters sharing one store. Scoping is by installation, through namespace and OTLP job.
+- **Rollups cover kind and user only.** The
   [CANFAR Metrics Collection](https://herzberg.atlassian.net/wiki/spaces/C/pages/2335047722/CANFAR+Metrics+Collection)
   page specifies a `canfar:id:*` to `canfar:user:*` to `canfar:project:*` to
-  `canfar:community:*` chain with tiered retention. These dashboards query raw series;
-  the recording rules remain unwritten.
+  `canfar:community:*` chain with tiered retention. [`rules.yaml`](rules.yaml) records the
+  session, kind and user levels; project, community and GPU rollups are unwritten, so
+  those Usage panels still read raw series. Retention is a Mimir tenant setting.
 - **Ephemeral (local) storage usage is not measurable.** Requests and limits are exposed
   by kube-state-metrics, node capacity by node-exporter, and admitted totals by Kueue
   where the ClusterQueue covers `ephemeral-storage` — but how much a session has actually

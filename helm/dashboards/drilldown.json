@@ -22,6 +22,146 @@
   "templating": {
     "list": [
       {
+        "name": "datasource",
+        "type": "datasource",
+        "label": "Data source",
+        "query": "prometheus",
+        "pluginId": "prometheus",
+        "refresh": 1,
+        "current": {
+          "text": "__CANFAR_DS_NAME__",
+          "value": "__CANFAR_DS_UID__"
+        },
+        "hide": 2,
+        "includeAll": false,
+        "multi": false,
+        "options": [],
+        "regex": "",
+        "skipUrlSync": false,
+        "description": "Metrics backend the panels query. Seeded at install time from grafanaDashboards.datasourceName; any other Prometheus-type datasource stays selectable here. Hidden from the variable bar to keep the selection simple; still applied, and still settable from a URL."
+      },
+      {
+        "name": "loki",
+        "type": "datasource",
+        "label": "Logs source",
+        "query": "loki",
+        "pluginId": "loki",
+        "refresh": 1,
+        "current": {
+          "text": "__CANFAR_LOKI_NAME__",
+          "value": "__CANFAR_LOKI_UID__"
+        },
+        "hide": 2,
+        "includeAll": false,
+        "multi": false,
+        "options": [],
+        "regex": "",
+        "skipUrlSync": false,
+        "description": "Log backend for the session logs panel. Seeded at install time. Hidden from the variable bar to keep the selection simple; still applied, and still settable from a URL."
+      },
+      {
+        "name": "installation",
+        "type": "query",
+        "label": "Installation",
+        "description": "CANFAR installation(s) to show: the Skaha release names in canfar_installation_info, recorded in Mimir from grafanaDashboards.installations. An empty list means that rule group is not loaded.",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        },
+        "definition": "label_values(canfar_installation_info, installation)",
+        "query": {
+          "qryType": 1,
+          "query": "label_values(canfar_installation_info, installation)",
+          "refId": "installation-variable-query"
+        },
+        "refresh": 2,
+        "regex": "",
+        "sort": 1,
+        "multi": true,
+        "includeAll": true,
+        "allValue": null,
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": [],
+        "hide": 0,
+        "skipUrlSync": false,
+        "allowCustomValue": false
+      },
+      {
+        "name": "namespace",
+        "type": "query",
+        "label": "Workload namespace",
+        "description": "Session namespaces of the selected installations. Derived from $installation, never picked.",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        },
+        "definition": "label_values(canfar_installation_info{installation=~\"$installation\", role=\"workloads\"}, namespace)",
+        "query": {
+          "qryType": 1,
+          "query": "label_values(canfar_installation_info{installation=~\"$installation\", role=\"workloads\"}, namespace)",
+          "refId": "namespace-variable-query"
+        },
+        "refresh": 2,
+        "regex": "",
+        "sort": 1,
+        "multi": true,
+        "includeAll": true,
+        "allValue": null,
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": [],
+        "hide": 2,
+        "skipUrlSync": true,
+        "allowCustomValue": false
+      },
+      {
+        "name": "system_namespace",
+        "type": "query",
+        "label": "System namespace",
+        "description": "Skaha and Metrics namespaces of the selected installations. Derived from $installation, never picked.",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        },
+        "definition": "label_values(canfar_installation_info{installation=~\"$installation\", role=\"system\"}, namespace)",
+        "query": {
+          "qryType": 1,
+          "query": "label_values(canfar_installation_info{installation=~\"$installation\", role=\"system\"}, namespace)",
+          "refId": "system_namespace-variable-query"
+        },
+        "refresh": 2,
+        "regex": "",
+        "sort": 1,
+        "multi": true,
+        "includeAll": true,
+        "allValue": null,
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": [],
+        "hide": 2,
+        "skipUrlSync": true,
+        "allowCustomValue": false
+      },
+      {
         "name": "user",
         "type": "query",
         "label": "User",
@@ -158,78 +298,6 @@
         "allowCustomValue": false
       },
       {
-        "name": "datasource",
-        "type": "datasource",
-        "label": "Data source",
-        "query": "prometheus",
-        "pluginId": "prometheus",
-        "refresh": 1,
-        "current": {
-          "text": "__CANFAR_DS_NAME__",
-          "value": "__CANFAR_DS_UID__"
-        },
-        "hide": 2,
-        "includeAll": false,
-        "multi": false,
-        "options": [],
-        "regex": "",
-        "skipUrlSync": false,
-        "description": "Metrics backend the panels query. Seeded at install time from grafanaDashboards.datasourceName; any other Prometheus-type datasource stays selectable here. Hidden from the variable bar to keep the selection simple; still applied, and still settable from a URL."
-      },
-      {
-        "name": "loki",
-        "type": "datasource",
-        "label": "Logs source",
-        "query": "loki",
-        "pluginId": "loki",
-        "refresh": 1,
-        "current": {
-          "text": "__CANFAR_LOKI_NAME__",
-          "value": "__CANFAR_LOKI_UID__"
-        },
-        "hide": 2,
-        "includeAll": false,
-        "multi": false,
-        "options": [],
-        "regex": "",
-        "skipUrlSync": false,
-        "description": "Log backend for the session logs panel. Seeded at install time. Hidden from the variable bar to keep the selection simple; still applied, and still settable from a URL."
-      },
-      {
-        "name": "namespace",
-        "type": "query",
-        "label": "Namespace",
-        "description": "Namespace holding CANFAR session workloads. Set at install time from the chart's resolved workload namespace. Hidden from the variable bar to keep the selection simple; still applied, and still settable from a URL.",
-        "datasource": {
-          "type": "prometheus",
-          "uid": "${datasource}"
-        },
-        "definition": "label_values(kube_pod_info, namespace)",
-        "query": {
-          "qryType": 1,
-          "query": "label_values(kube_pod_info, namespace)",
-          "refId": "namespace-variable-query"
-        },
-        "refresh": 2,
-        "regex": "/^__CANFAR_WORKLOAD_NS__$/",
-        "sort": 1,
-        "multi": true,
-        "includeAll": true,
-        "allValue": "__CANFAR_WORKLOAD_NS__",
-        "current": {
-          "text": [
-            "All"
-          ],
-          "value": [
-            "$__all"
-          ]
-        },
-        "options": [],
-        "hide": 2,
-        "skipUrlSync": false,
-        "allowCustomValue": false
-      },
-      {
         "name": "community",
         "type": "query",
         "label": "Community",
@@ -351,6 +419,18 @@
   },
   "links": [
     {
+      "title": "Home",
+      "type": "link",
+      "url": "/d/canfar-home",
+      "icon": "dashboard",
+      "tooltip": "CANFAR Home: one row per installation",
+      "includeVars": true,
+      "keepTime": true,
+      "asDropdown": false,
+      "targetBlank": false,
+      "tags": []
+    },
+    {
       "type": "dashboards",
       "title": "CANFAR",
       "tags": [
@@ -464,7 +544,7 @@
                 "value": [
                   {
                     "title": "Show only this user's sessions",
-                    "url": "?var-user=${__value.raw}&var-pod=$__all&${__url_time_range}"
+                    "url": "?var-user=${__value.raw}&var-pod=$__all&${installation:queryparam}&${__url_time_range}"
                   }
                 ]
               }
@@ -481,7 +561,7 @@
                 "value": [
                   {
                     "title": "Drill into this session",
-                    "url": "?var-pod=${__value.raw}&${__url_time_range}"
+                    "url": "?var-pod=${__value.raw}&${installation:queryparam}&${__url_time_range}"
                   }
                 ]
               }
@@ -498,7 +578,7 @@
                 "value": [
                   {
                     "title": "Drill into this session",
-                    "url": "?var-pod=${__data.fields.Pod}&${__url_time_range}"
+                    "url": "?var-pod=${__data.fields.Pod}&${installation:queryparam}&${__url_time_range}"
                   }
                 ]
               }

@@ -784,14 +784,36 @@ grafanaDashboards:
   lokiDatasourceUid: loki
   # -- Display name shown for `lokiDatasourceUid` in the logs source picker.
   lokiDatasourceName: Loki
-  # Scrape interval of the container metrics, in seconds. The Usage dashboard integrates
-  # gauge-based figures (memory, GPU, session-hours) as sum_over_time x this value, so a
-  # wrong setting scales those by exactly the wrong factor. CPU is counter-based and
-  # unaffected. Exposed as a visible dashboard variable so it can be corrected in place.
+  # Scrape interval of the container metrics, in seconds. The Usage panels that still read
+  # raw gauges (GPU-hours, the community and ClusterQueue breakdowns) integrate them as
+  # sum_over_time x this value, so a wrong setting scales those by exactly the wrong factor.
+  # Panels on the 1m rollups are unaffected. Exposed as a visible dashboard variable so it
+  # can be corrected in place.
   # -- Scrape interval of container metrics, in seconds, used to integrate gauges into hours.
   scrapeIntervalSeconds: 15
   # -- Extra annotations added to every dashboard ConfigMap.
   annotations: {}
+  # Every installation sharing this Grafana, keyed by installation id. The id is the Skaha
+  # release name (the chart stamps it into OTLP as service.namespace, so job becomes
+  # <id>/skaha-controller and <id>/skaha-metrics); system is that release's namespace and
+  # workloads its session namespace. The dashboards' $installation picker and their derived
+  # namespace variables read canfar_installation_info, which `rules` records from this map.
+  # A namespace may belong to only one installation and one role, or the render fails.
+  # Example:
+  #   canfar-skaha-prod: {system: canfar-system-production, workloads: canfar-workloads}
+  #   canfar-skaha-staging: {system: canfar-system-staging, workloads: canfar-staging-workloads}
+  # -- Installation id (Skaha release name) to its `{system, workloads}` namespaces.
+  installations: {}
+  rules:
+    # A post-install/PostSync Job runs `mimirtool rules sync` into the Mimir rule namespace
+    # `canfar`, deleting any group there that it does not render, so enable this on exactly
+    # one release per Mimir: the one that carries the full `installations` map.
+    # -- Record `canfar_installation_info` from `installations`, plus the rollups in `dashboards/rules.yaml`, in the Mimir ruler.
+    enabled: false
+    # -- Mimir base URL for the ruler API (mimirtool adds the path), e.g. `http://mimir-distributed-gateway.monitoring.svc`. Required when enabled.
+    mimirAddress: ""
+    # -- mimirtool image the rules Job runs.
+    image: grafana/mimirtool:3.2.5
 
 # For caching images from the Image Repository and for the writing the POSIX Users and Groups to be shared with Job files
 redis:

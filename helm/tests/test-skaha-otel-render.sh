@@ -49,6 +49,33 @@ render_metrics_networkpolicy() {
         "$@"
 }
 
+render_mimir_rules() {
+    helm template mimir-rules-test "${chart_dir}" \
+        --show-only templates/mimir-rules.yaml \
+        "${metrics_required_args[@]}" \
+        --set deployment.skaha.sessions.userStorage.nodeURIPrefix=vos://storage.example.org~cavern \
+        "$@"
+}
+
+# assert_fails <render function> <expected error> [helm args...]
+assert_fails() {
+    local render="$1"
+    local expected="$2"
+    shift 2
+    local error
+    local status
+
+    set +e
+    error="$("${render}" "$@" 2>&1 >/dev/null)"
+    status=$?
+    set -e
+
+    if [[ ${status} -eq 0 ]] || ! grep -Fq -- "${expected}" <<<"${error}"; then
+        printf 'Expected %s to fail with:\n%s\nGot (status %s):\n%s\n' "${render}" "${expected}" "${status}" "${error}" >&2
+        exit 1
+    fi
+}
+
 assert_not_contains() {
     local content="$1"
     local unexpected="$2"
@@ -211,6 +238,12 @@ assert_env_value "${enabled_render}" "OTEL_EXPORTER_OTLP_PROTOCOL" "http/protobu
 assert_env_value "${enabled_render}" "OTEL_METRIC_EXPORT_INTERVAL" "15000"
 assert_env_value "${enabled_render}" "OTEL_TRACES_EXPORTER" "none"
 assert_env_value "${enabled_render}" "OTEL_LOGS_EXPORTER" "none"
+assert_env_value "${enabled_render}" "OTEL_RESOURCE_ATTRIBUTES" "service.namespace=otel-test"
+
+assert_render_fails \
+    "deployment.skaha.extraEnv cannot set OTEL_RESOURCE_ATTRIBUTES" \
+    --set 'deployment.skaha.extraEnv[0].name=OTEL_RESOURCE_ATTRIBUTES' \
+    --set 'deployment.skaha.extraEnv[0].value=service.namespace=other'
 
 assert_render_fails \
     "telemetry.controller is true but telemetry.otlp.destination is empty" \
@@ -489,6 +522,79 @@ assert_not_contains "${metrics_env_render}" 'unsafe-prometheus'
 assert_not_contains "${metrics_env_render}" 'unsafe-otel'
 assert_env_order "${metrics_env_render}" "METRICS_CUSTOM_A" "METRICS_CUSTOM_Z"
 assert_env_value "${metrics_env_render}" "SKAHA_METRICS_PLATFORM_NAME" "env-platform"
+
+identity_render="$(render_metrics_deployment --namespace canfar-system)"
+assert_env_value "${identity_render}" "METRICS_OTEL__SERVICE_NAME" "skaha-metrics"
+assert_env_value "${identity_render}" "METRICS_OTEL__KUBERNETES_NAMESPACE" "canfar-system"
+assert_env_value "${identity_render}" "OTEL_RESOURCE_ATTRIBUTES" "service.namespace=metrics-deployment-test"
+for key in OTEL_RESOURCE_ATTRIBUTES METRICS_OTEL__SERVICE_NAME METRICS_OTEL__KUBERNETES_NAMESPACE; do
+    assert_metrics_render_fails \
+        "metrics.env.${key} is set by the chart (installation identity)" \
+        --set "metrics.env.${key}=typed"
+done
+
+installations_values="$(mktemp)"
+cat >"${installations_values}" <<'EOF'
+grafanaDashboards:
+  installations:
+    canfar-skaha-prod: {system: canfar-system, workloads: canfar-workloads}
+    src-skaha-staging: {system: canfar-src-staging, workloads: canfar-src-workloads-staging}
+  rules:
+    enabled: true
+    mimirAddress: http://mimir.example.svc
+EOF
+mimir_rules_render="$(render_mimir_rules -f "${installations_values}")"
+assert_contains "${mimir_rules_render}" "$(cat <<'EOF'
+          - record: canfar_installation_info
+            expr: vector(1)
+            labels:
+              installation: "src-skaha-staging"
+              role: "workloads"
+              namespace: "canfar-src-workloads-staging"
+EOF
+)"
+assert_contains "${mimir_rules_render}" '    namespace: canfar'
+assert_contains "${mimir_rules_render}" 'argocd.argoproj.io/hook: PostSync'
+assert_contains "${mimir_rules_render}" 'helm.sh/hook: post-install,post-upgrade'
+assert_contains "${mimir_rules_render}" '- --address=http://mimir.example.svc'
+assert_contains "${mimir_rules_render}" '- --namespaces=canfar'
+if [[ $(grep -c -F 'record: canfar_installation_info' <<<"${mimir_rules_render}") -ne 4 ]]; then
+    printf 'Expected one canfar_installation_info rule per installation and role\n' >&2
+    exit 1
+fi
+# The static groups from dashboards/rules.yaml follow, in the same file and rule namespace.
+for group in canfar-sessions canfar-rollups canfar-daily; do
+    assert_contains "${mimir_rules_render}" "name: ${group}"
+done
+assert_contains "${mimir_rules_render}" 'record: canfar:session:info'
+assert_contains "${mimir_rules_render}" 'and on (namespace, pod) canfar:session:info'
+if [[ $(grep -c -F 'record: canfar:kind:cpu_used_cores:pod_max_1d' <<<"${mimir_rules_render}") -ne 6 ]]; then
+    printf 'Expected P10, P25, P50, P75, P90 and max of per-pod peak CPU used\n' >&2
+    exit 1
+fi
+
+assert_fails render_mimir_rules \
+    'namespace "canfar-system" is claimed by both canfar-skaha-prod.system and src-skaha-staging.workloads' \
+    -f "${installations_values}" \
+    --set grafanaDashboards.installations.src-skaha-staging.workloads=canfar-system
+assert_fails render_mimir_rules \
+    'namespace "canfar-system" is claimed by both canfar-skaha-prod.system and canfar-skaha-prod.workloads' \
+    -f "${installations_values}" \
+    --set grafanaDashboards.installations.canfar-skaha-prod.workloads=canfar-system
+assert_fails render_mimir_rules \
+    "grafanaDashboards.rules.mimirAddress is required" \
+    -f "${installations_values}" \
+    --set grafanaDashboards.rules.mimirAddress=
+assert_fails render_mimir_rules \
+    "grafanaDashboards.rules.enabled needs grafanaDashboards.installations" \
+    --set grafanaDashboards.rules.enabled=true
+# The map is checked even when the rules Job is off.
+assert_fails render_metrics_deployment \
+    'namespace "canfar-system" is claimed by both' \
+    -f "${installations_values}" \
+    --set grafanaDashboards.rules.enabled=false \
+    --set grafanaDashboards.installations.src-skaha-staging.system=canfar-system
+rm -f "${installations_values}"
 
 long_release="release-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
 long_name_render="$(

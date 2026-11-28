@@ -4,8 +4,7 @@
   "description": "Health of the CANFAR control plane itself \u2014 the Skaha API, the metrics backend, and their supporting Deployments. User workload namespaces are excluded throughout; for those see Sessions & Users. The Skaha and Metrics Server rows read OpenTelemetry metrics the services export themselves, which are not namespace-scoped and so ignore the namespace picker.",
   "tags": [
     "canfar",
-    "services",
-    "shared"
+    "services"
   ],
   "editable": true,
   "graphTooltip": 1,
@@ -42,26 +41,26 @@
         "description": "Metrics backend the panels query. Seeded at install time from grafanaDashboards.datasourceName; any other Prometheus-type datasource stays selectable here."
       },
       {
-        "name": "service_namespace",
+        "name": "installation",
         "type": "query",
-        "label": "Namespace",
-        "description": "Namespaces holding CANFAR platform Deployments. The session workload namespace is excluded: user sessions are not platform services and would dominate these numbers.",
+        "label": "Installation",
+        "description": "CANFAR installation(s) to show: the Skaha release names in canfar_installation_info, recorded in Mimir from grafanaDashboards.installations. An empty list means that rule group is not loaded.",
         "datasource": {
           "type": "prometheus",
           "uid": "${datasource}"
         },
-        "definition": "label_values(kube_deployment_spec_replicas{namespace!=\"__CANFAR_WORKLOAD_NS__\"}, namespace)",
+        "definition": "label_values(canfar_installation_info, installation)",
         "query": {
           "qryType": 1,
-          "query": "label_values(kube_deployment_spec_replicas{namespace!=\"__CANFAR_WORKLOAD_NS__\"}, namespace)",
-          "refId": "service_namespace-variable-query"
+          "query": "label_values(canfar_installation_info, installation)",
+          "refId": "installation-variable-query"
         },
         "refresh": 2,
         "regex": "",
         "sort": 1,
         "multi": true,
         "includeAll": true,
-        "allValue": ".*",
+        "allValue": null,
         "current": {
           "text": [
             "All"
@@ -73,6 +72,74 @@
         "options": [],
         "hide": 0,
         "skipUrlSync": false,
+        "allowCustomValue": false
+      },
+      {
+        "name": "namespace",
+        "type": "query",
+        "label": "Workload namespace",
+        "description": "Session namespaces of the selected installations. Derived from $installation, never picked.",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        },
+        "definition": "label_values(canfar_installation_info{installation=~\"$installation\", role=\"workloads\"}, namespace)",
+        "query": {
+          "qryType": 1,
+          "query": "label_values(canfar_installation_info{installation=~\"$installation\", role=\"workloads\"}, namespace)",
+          "refId": "namespace-variable-query"
+        },
+        "refresh": 2,
+        "regex": "",
+        "sort": 1,
+        "multi": true,
+        "includeAll": true,
+        "allValue": null,
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": [],
+        "hide": 2,
+        "skipUrlSync": true,
+        "allowCustomValue": false
+      },
+      {
+        "name": "system_namespace",
+        "type": "query",
+        "label": "System namespace",
+        "description": "Skaha and Metrics namespaces of the selected installations. Derived from $installation, never picked.",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        },
+        "definition": "label_values(canfar_installation_info{installation=~\"$installation\", role=\"system\"}, namespace)",
+        "query": {
+          "qryType": 1,
+          "query": "label_values(canfar_installation_info{installation=~\"$installation\", role=\"system\"}, namespace)",
+          "refId": "system_namespace-variable-query"
+        },
+        "refresh": 2,
+        "regex": "",
+        "sort": 1,
+        "multi": true,
+        "includeAll": true,
+        "allValue": null,
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": [],
+        "hide": 2,
+        "skipUrlSync": true,
         "allowCustomValue": false
       },
       {
@@ -84,10 +151,10 @@
           "type": "prometheus",
           "uid": "${datasource}"
         },
-        "definition": "label_values(kube_deployment_spec_replicas{namespace=~\"$service_namespace\"}, deployment)",
+        "definition": "label_values(kube_deployment_spec_replicas{namespace=~\"$system_namespace\"}, deployment)",
         "query": {
           "qryType": 1,
-          "query": "label_values(kube_deployment_spec_replicas{namespace=~\"$service_namespace\"}, deployment)",
+          "query": "label_values(kube_deployment_spec_replicas{namespace=~\"$system_namespace\"}, deployment)",
           "refId": "deployment-variable-query"
         },
         "refresh": 2,
@@ -96,72 +163,6 @@
         "multi": true,
         "includeAll": true,
         "allValue": ".*",
-        "current": {
-          "text": [
-            "All"
-          ],
-          "value": [
-            "$__all"
-          ]
-        },
-        "options": [],
-        "hide": 0,
-        "skipUrlSync": false,
-        "allowCustomValue": false
-      },
-      {
-        "name": "skaha_job",
-        "type": "query",
-        "label": "Skaha job",
-        "description": "OpenTelemetry job name for the Skaha controller, discovered from the JVM metrics only it exports.",
-        "datasource": {
-          "type": "prometheus",
-          "uid": "${datasource}"
-        },
-        "definition": "label_values({\"jvm.memory.used_bytes\"}, job)",
-        "query": {
-          "qryType": 1,
-          "query": "label_values({\"jvm.memory.used_bytes\"}, job)",
-          "refId": "skaha_job-variable-query"
-        },
-        "refresh": 2,
-        "regex": "",
-        "sort": 1,
-        "multi": true,
-        "includeAll": true,
-        "current": {
-          "text": [
-            "All"
-          ],
-          "value": [
-            "$__all"
-          ]
-        },
-        "options": [],
-        "hide": 0,
-        "skipUrlSync": false,
-        "allowCustomValue": false
-      },
-      {
-        "name": "metrics_job",
-        "type": "query",
-        "label": "Metrics job",
-        "description": "OpenTelemetry job name for the metrics API, discovered from its readiness instrument, which every replica exports from startup.",
-        "datasource": {
-          "type": "prometheus",
-          "uid": "${datasource}"
-        },
-        "definition": "label_values({\"canfar.metrics.readiness\"}, job)",
-        "query": {
-          "qryType": 1,
-          "query": "label_values({\"canfar.metrics.readiness\"}, job)",
-          "refId": "metrics_job-variable-query"
-        },
-        "refresh": 2,
-        "regex": "",
-        "sort": 1,
-        "multi": true,
-        "includeAll": true,
         "current": {
           "text": [
             "All"
@@ -194,6 +195,18 @@
     ]
   },
   "links": [
+    {
+      "title": "Home",
+      "type": "link",
+      "url": "/d/canfar-home",
+      "icon": "dashboard",
+      "tooltip": "CANFAR Home: one row per installation",
+      "includeVars": true,
+      "keepTime": true,
+      "asDropdown": false,
+      "targetBlank": false,
+      "tags": []
+    },
     {
       "type": "dashboards",
       "title": "CANFAR",
@@ -238,7 +251,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "count(kube_deployment_spec_replicas{namespace=~\"$service_namespace\", namespace!=\"__CANFAR_WORKLOAD_NS__\", deployment=~\"$deployment\"})",
+          "expr": "count(kube_deployment_spec_replicas{namespace=~\"$system_namespace\", deployment=~\"$deployment\"})",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": true,
@@ -302,7 +315,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(kube_deployment_status_replicas_unavailable{namespace=~\"$service_namespace\", namespace!=\"__CANFAR_WORKLOAD_NS__\", deployment=~\"$deployment\"})\nor vector(0)",
+          "expr": "sum(kube_deployment_status_replicas_unavailable{namespace=~\"$system_namespace\", deployment=~\"$deployment\"})\nor vector(0)",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": true,
@@ -371,7 +384,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "count(kube_pod_status_ready{namespace=~\"$service_namespace\", namespace!=\"__CANFAR_WORKLOAD_NS__\", condition=\"true\"} == 0)\nor vector(0)",
+          "expr": "count(kube_pod_status_ready{namespace=~\"$system_namespace\", condition=\"true\"} == 0)\nor vector(0)",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": true,
@@ -440,7 +453,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(increase(kube_pod_container_status_restarts_total{namespace=~\"$service_namespace\", namespace!=\"__CANFAR_WORKLOAD_NS__\"}[$__range]))\nor vector(0)",
+          "expr": "sum(increase(kube_pod_container_status_restarts_total{namespace=~\"$system_namespace\"}[$__range]))\nor vector(0)",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": false,
@@ -515,7 +528,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(kube_pod_container_status_waiting_reason{namespace=~\"$service_namespace\", namespace!=\"__CANFAR_WORKLOAD_NS__\", reason=~\"CrashLoopBackOff|ImagePullBackOff|ErrImagePull|CreateContainerError\"})\nor vector(0)",
+          "expr": "sum(kube_pod_container_status_waiting_reason{namespace=~\"$system_namespace\", reason=~\"CrashLoopBackOff|ImagePullBackOff|ErrImagePull|CreateContainerError\"})\nor vector(0)",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": true,
@@ -584,7 +597,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "time() - min(kube_pod_start_time{namespace=~\"$service_namespace\", namespace!=\"__CANFAR_WORKLOAD_NS__\"})\nor vector(0)",
+          "expr": "time() - min(kube_pod_start_time{namespace=~\"$system_namespace\"})\nor vector(0)",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": true,
@@ -666,7 +679,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (deployment) (kube_deployment_spec_replicas{namespace=~\"$service_namespace\", namespace!=\"__CANFAR_WORKLOAD_NS__\", deployment=~\"$deployment\"})",
+          "expr": "sum by (deployment) (kube_deployment_spec_replicas{namespace=~\"$system_namespace\", deployment=~\"$deployment\"})",
           "legendFormat": "desired \u00b7 {{deployment}}",
           "editorMode": "code",
           "range": true,
@@ -677,7 +690,7 @@
         },
         {
           "refId": "B",
-          "expr": "sum by (deployment) (kube_deployment_status_replicas_available{namespace=~\"$service_namespace\", namespace!=\"__CANFAR_WORKLOAD_NS__\", deployment=~\"$deployment\"})",
+          "expr": "sum by (deployment) (kube_deployment_status_replicas_available{namespace=~\"$system_namespace\", deployment=~\"$deployment\"})",
           "legendFormat": "available \u00b7 {{deployment}}",
           "editorMode": "code",
           "range": true,
@@ -773,7 +786,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (reason) (kube_pod_container_status_waiting_reason{namespace=~\"$service_namespace\", namespace!=\"__CANFAR_WORKLOAD_NS__\"} > 0)",
+          "expr": "sum by (reason) (kube_pod_container_status_waiting_reason{namespace=~\"$system_namespace\"} > 0)",
           "legendFormat": "{{reason}}",
           "editorMode": "code",
           "range": true,
@@ -873,7 +886,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (pod) (rate(container_cpu_usage_seconds_total{namespace=~\"$service_namespace\", namespace!=\"__CANFAR_WORKLOAD_NS__\", container!=\"\"}[$__rate_interval]))",
+          "expr": "sum by (pod) (rate(container_cpu_usage_seconds_total{namespace=~\"$system_namespace\", container!=\"\"}[$__rate_interval]))",
           "legendFormat": "{{pod}}",
           "editorMode": "code",
           "range": true,
@@ -884,7 +897,7 @@
         },
         {
           "refId": "B",
-          "expr": "sum(kube_pod_container_resource_requests{namespace=~\"$service_namespace\", namespace!=\"__CANFAR_WORKLOAD_NS__\", resource=\"cpu\"})",
+          "expr": "sum(kube_pod_container_resource_requests{namespace=~\"$system_namespace\", resource=\"cpu\"})",
           "legendFormat": "total requested",
           "editorMode": "code",
           "range": true,
@@ -1012,7 +1025,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (pod) (container_memory_working_set_bytes{namespace=~\"$service_namespace\", namespace!=\"__CANFAR_WORKLOAD_NS__\", container!=\"\"})",
+          "expr": "sum by (pod) (container_memory_working_set_bytes{namespace=~\"$system_namespace\", container!=\"\"})",
           "legendFormat": "{{pod}}",
           "editorMode": "code",
           "range": true,
@@ -1023,7 +1036,7 @@
         },
         {
           "refId": "B",
-          "expr": "sum(kube_pod_container_resource_limits{namespace=~\"$service_namespace\", namespace!=\"__CANFAR_WORKLOAD_NS__\", resource=\"memory\"})",
+          "expr": "sum(kube_pod_container_resource_limits{namespace=~\"$system_namespace\", resource=\"memory\"})",
           "legendFormat": "total limit",
           "editorMode": "code",
           "range": true,
@@ -1168,7 +1181,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (horizontalpodautoscaler) (kube_horizontalpodautoscaler_status_current_replicas{namespace=~\"$service_namespace\", namespace!=\"__CANFAR_WORKLOAD_NS__\"})",
+          "expr": "sum by (horizontalpodautoscaler) (kube_horizontalpodautoscaler_status_current_replicas{namespace=~\"$system_namespace\"})",
           "legendFormat": "current \u00b7 {{horizontalpodautoscaler}}",
           "editorMode": "code",
           "range": true,
@@ -1179,7 +1192,7 @@
         },
         {
           "refId": "B",
-          "expr": "sum by (horizontalpodautoscaler) (kube_horizontalpodautoscaler_status_desired_replicas{namespace=~\"$service_namespace\", namespace!=\"__CANFAR_WORKLOAD_NS__\"})",
+          "expr": "sum by (horizontalpodautoscaler) (kube_horizontalpodautoscaler_status_desired_replicas{namespace=~\"$system_namespace\"})",
           "legendFormat": "desired \u00b7 {{horizontalpodautoscaler}}",
           "editorMode": "code",
           "range": true,
@@ -1190,7 +1203,7 @@
         },
         {
           "refId": "C",
-          "expr": "sum by (horizontalpodautoscaler) (kube_horizontalpodautoscaler_spec_max_replicas{namespace=~\"$service_namespace\", namespace!=\"__CANFAR_WORKLOAD_NS__\"})",
+          "expr": "sum by (horizontalpodautoscaler) (kube_horizontalpodautoscaler_spec_max_replicas{namespace=~\"$system_namespace\"})",
           "legendFormat": "max \u00b7 {{horizontalpodautoscaler}}",
           "editorMode": "code",
           "range": true,
@@ -1307,7 +1320,7 @@
       "description": "Instances currently exporting telemetry. Compare with the Deployment replica count above: one that is running but silent here has a broken agent or a blocked exporter. This counts reporting instances, so a service whose SDK does not set `service.instance.id` reports 1 however many replicas it runs.",
       "targets": [
         {
-          "expr": "count(group by (instance) (target_info{job=~\"$skaha_job\"}))",
+          "expr": "count(group by (instance) (target_info{job=~\"${installation:regex}/skaha-controller\"}))",
           "refId": "A",
           "datasource": {
             "type": "prometheus",
@@ -1365,7 +1378,7 @@
       "description": "Inbound request rate across all replicas and routes. This is real application traffic, unlike the pod CPU panels which cannot distinguish a busy server from a spinning one.",
       "targets": [
         {
-          "expr": "sum(rate({\"http.server.request.duration_seconds_count\",job=~\"$skaha_job\"}[$__rate_interval]))",
+          "expr": "sum(rate({\"http.server.request.duration_seconds_count\",job=~\"${installation:regex}/skaha-controller\"}[$__rate_interval]))",
           "refId": "A",
           "datasource": {
             "type": "prometheus",
@@ -1419,7 +1432,7 @@
       "description": "Share of requests answered 5xx over the selected range. No 5xx series exists until the first failure, hence the `or vector(0)`: without it this would read as no data rather than as healthy.",
       "targets": [
         {
-          "expr": "(sum(rate({\"http.server.request.duration_seconds_count\",job=~\"$skaha_job\",\"http.response.status_code\"=~\"5..\"}[$__range]))\n  or vector(0))\n/ (sum(rate({\"http.server.request.duration_seconds_count\",job=~\"$skaha_job\"}[$__range])) > 0)",
+          "expr": "(sum(rate({\"http.server.request.duration_seconds_count\",job=~\"${installation:regex}/skaha-controller\",\"http.response.status_code\"=~\"5..\"}[$__range]))\n  or vector(0))\n/ (sum(rate({\"http.server.request.duration_seconds_count\",job=~\"${installation:regex}/skaha-controller\"}[$__range])) > 0)",
           "refId": "A",
           "datasource": {
             "type": "prometheus",
@@ -1484,7 +1497,7 @@
       "description": "95th percentile server-side duration over the whole selected range, not the refresh window \u2014 this traffic is sparse enough that a short window is often empty. Session listing dominates and is genuinely slow because it queries Kubernetes.",
       "targets": [
         {
-          "expr": "histogram_quantile(0.95, sum by (le) (rate({\"http.server.request.duration_seconds_bucket\",job=~\"$skaha_job\"}[$__range])))",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate({\"http.server.request.duration_seconds_bucket\",job=~\"${installation:regex}/skaha-controller\"}[$__range])))",
           "refId": "A",
           "datasource": {
             "type": "prometheus",
@@ -1548,7 +1561,7 @@
       "description": "Which endpoints carry the traffic. Routes are templated by the agent (/skaha/v1/session/* rather than one series per session id), so cardinality stays bounded. Stacked, because the parts sum to the total.",
       "targets": [
         {
-          "expr": "sum by (\"http.route\") (rate({\"http.server.request.duration_seconds_count\",job=~\"$skaha_job\"}[$__rate_interval]))",
+          "expr": "sum by (\"http.route\") (rate({\"http.server.request.duration_seconds_count\",job=~\"${installation:regex}/skaha-controller\"}[$__rate_interval]))",
           "refId": "A",
           "datasource": {
             "type": "prometheus",
@@ -1613,7 +1626,7 @@
       "description": "Server-side duration spread. Gaps are honest: a percentile over a window with no requests has no value, and drawing zero there would imply the API answered instantly. Watch p99 pulling away from p50 \u2014 that is queueing or a slow dependency, not uniform slowness.",
       "targets": [
         {
-          "expr": "histogram_quantile(0.50, sum by (le) (rate({\"http.server.request.duration_seconds_bucket\",job=~\"$skaha_job\"}[$__rate_interval])))",
+          "expr": "histogram_quantile(0.50, sum by (le) (rate({\"http.server.request.duration_seconds_bucket\",job=~\"${installation:regex}/skaha-controller\"}[$__rate_interval])))",
           "refId": "A",
           "datasource": {
             "type": "prometheus",
@@ -1622,7 +1635,7 @@
           "legendFormat": "p50"
         },
         {
-          "expr": "histogram_quantile(0.90, sum by (le) (rate({\"http.server.request.duration_seconds_bucket\",job=~\"$skaha_job\"}[$__rate_interval])))",
+          "expr": "histogram_quantile(0.90, sum by (le) (rate({\"http.server.request.duration_seconds_bucket\",job=~\"${installation:regex}/skaha-controller\"}[$__rate_interval])))",
           "refId": "B",
           "datasource": {
             "type": "prometheus",
@@ -1631,7 +1644,7 @@
           "legendFormat": "p90"
         },
         {
-          "expr": "histogram_quantile(0.99, sum by (le) (rate({\"http.server.request.duration_seconds_bucket\",job=~\"$skaha_job\"}[$__rate_interval])))",
+          "expr": "histogram_quantile(0.99, sum by (le) (rate({\"http.server.request.duration_seconds_bucket\",job=~\"${installation:regex}/skaha-controller\"}[$__rate_interval])))",
           "refId": "C",
           "datasource": {
             "type": "prometheus",
@@ -1710,7 +1723,7 @@
       "description": "Every route with its volume, tail latency and error share over the selected range. Sort by p95 to find what to optimise, by requests to find what matters. A blank p95 means the route saw no traffic in range.",
       "targets": [
         {
-          "expr": "sum by (\"http.route\") (increase({\"http.server.request.duration_seconds_count\",job=~\"$skaha_job\"}[$__range]))",
+          "expr": "sum by (\"http.route\") (increase({\"http.server.request.duration_seconds_count\",job=~\"${installation:regex}/skaha-controller\"}[$__range]))",
           "refId": "A",
           "datasource": {
             "type": "prometheus",
@@ -1720,7 +1733,7 @@
           "format": "table"
         },
         {
-          "expr": "histogram_quantile(0.95, sum by (\"http.route\",le) (rate({\"http.server.request.duration_seconds_bucket\",job=~\"$skaha_job\"}[$__range])))",
+          "expr": "histogram_quantile(0.95, sum by (\"http.route\",le) (rate({\"http.server.request.duration_seconds_bucket\",job=~\"${installation:regex}/skaha-controller\"}[$__range])))",
           "refId": "B",
           "datasource": {
             "type": "prometheus",
@@ -1730,7 +1743,7 @@
           "format": "table"
         },
         {
-          "expr": "(\n  sum by (\"http.route\") (rate({\"http.server.request.duration_seconds_count\",job=~\"$skaha_job\",\"http.response.status_code\"=~\"5..\"}[$__range]))\n  or\n  (sum by (\"http.route\") (rate({\"http.server.request.duration_seconds_count\",job=~\"$skaha_job\"}[$__range])) * 0)\n)\n/ clamp_min(sum by (\"http.route\") (rate({\"http.server.request.duration_seconds_count\",job=~\"$skaha_job\"}[$__range])), 0.0000001)",
+          "expr": "(\n  sum by (\"http.route\") (rate({\"http.server.request.duration_seconds_count\",job=~\"${installation:regex}/skaha-controller\",\"http.response.status_code\"=~\"5..\"}[$__range]))\n  or\n  (sum by (\"http.route\") (rate({\"http.server.request.duration_seconds_count\",job=~\"${installation:regex}/skaha-controller\"}[$__range])) * 0)\n)\n/ clamp_min(sum by (\"http.route\") (rate({\"http.server.request.duration_seconds_count\",job=~\"${installation:regex}/skaha-controller\"}[$__range])), 0.0000001)",
           "refId": "C",
           "datasource": {
             "type": "prometheus",
@@ -1910,7 +1923,7 @@
       "description": "How long Skaha waits on the services it calls, named by method and host:port. The request path is not available: OpenTelemetry's HTTP client metric convention deliberately omits the full URL to bound cardinality \u2014 it exists only as a span attribute, and traces are not exported. When request latency above rises, this panel says whether the cause is inside Skaha or downstream.",
       "targets": [
         {
-          "expr": "histogram_quantile(0.95, sum by (\"server.address\",\"server.port\",\"http.request.method\",le) (rate({\"http.client.request.duration_seconds_bucket\",job=~\"$skaha_job\"}[$__rate_interval])))",
+          "expr": "histogram_quantile(0.95, sum by (\"server.address\",\"server.port\",\"http.request.method\",le) (rate({\"http.client.request.duration_seconds_bucket\",job=~\"${installation:regex}/skaha-controller\"}[$__rate_interval])))",
           "refId": "A",
           "datasource": {
             "type": "prometheus",
@@ -2001,7 +2014,7 @@
           "description": "Highest heap utilisation across replicas, against the JVM's own -Xmx rather than the container limit. A JVM at its heap ceiling throws OutOfMemoryError while the container looks fine to Kubernetes, so this will not appear in the pod memory panels above.",
           "targets": [
             {
-              "expr": "max(\n  sum by (\"service.instance.id\") ({\"jvm.memory.used_bytes\",job=~\"$skaha_job\",\"jvm.memory.type\"=\"heap\"})\n  / sum by (\"service.instance.id\") ({\"jvm.memory.limit_bytes\",job=~\"$skaha_job\",\"jvm.memory.type\"=\"heap\"})\n)",
+              "expr": "max(\n  sum by (\"service.instance.id\") ({\"jvm.memory.used_bytes\",job=~\"${installation:regex}/skaha-controller\",\"jvm.memory.type\"=\"heap\"})\n  / sum by (\"service.instance.id\") ({\"jvm.memory.limit_bytes\",job=~\"${installation:regex}/skaha-controller\",\"jvm.memory.type\"=\"heap\"})\n)",
               "refId": "A",
               "datasource": {
                 "type": "prometheus",
@@ -2064,7 +2077,7 @@
           "description": "Fraction of wall-clock time the busiest JVM spends collecting garbage. Above a few percent, requests are paying for memory pressure. This is the cheapest early warning of an undersized heap.",
           "targets": [
             {
-              "expr": "max(sum by (\"service.instance.id\") (rate({\"jvm.gc.duration_seconds_sum\",job=~\"$skaha_job\"}[$__rate_interval])))",
+              "expr": "max(sum by (\"service.instance.id\") (rate({\"jvm.gc.duration_seconds_sum\",job=~\"${installation:regex}/skaha-controller\"}[$__rate_interval])))",
               "refId": "A",
               "datasource": {
                 "type": "prometheus",
@@ -2127,7 +2140,7 @@
           "description": "Live threads in the busiest JVM. Tomcat's pool is bounded, so a count that climbs and never falls means threads are stuck on something \u2014 usually a downstream call with no timeout.",
           "targets": [
             {
-              "expr": "max(sum by (\"service.instance.id\") ({\"jvm.thread.count\",job=~\"$skaha_job\"}))",
+              "expr": "max(sum by (\"service.instance.id\") ({\"jvm.thread.count\",job=~\"${installation:regex}/skaha-controller\"}))",
               "refId": "A",
               "datasource": {
                 "type": "prometheus",
@@ -2189,7 +2202,7 @@
           "description": "Heap per JVM with the ceiling drawn alongside. The sawtooth is normal \u2014 allocation then collection. What matters is the distance to the limit line, and whether the troughs stay level.",
           "targets": [
             {
-              "expr": "sum by (\"service.instance.id\") ({\"jvm.memory.used_bytes\",job=~\"$skaha_job\",\"jvm.memory.type\"=\"heap\"})",
+              "expr": "sum by (\"service.instance.id\") ({\"jvm.memory.used_bytes\",job=~\"${installation:regex}/skaha-controller\",\"jvm.memory.type\"=\"heap\"})",
               "refId": "A",
               "datasource": {
                 "type": "prometheus",
@@ -2198,7 +2211,7 @@
               "legendFormat": "{{service.instance.id}}"
             },
             {
-              "expr": "max({\"jvm.memory.limit_bytes\",job=~\"$skaha_job\",\"jvm.memory.type\"=\"heap\"})",
+              "expr": "max({\"jvm.memory.limit_bytes\",job=~\"${installation:regex}/skaha-controller\",\"jvm.memory.type\"=\"heap\"})",
               "refId": "B",
               "datasource": {
                 "type": "prometheus",
@@ -2260,7 +2273,7 @@
           "description": "Heap still held immediately after a collection \u2014 memory the JVM could not reclaim. This is the leak detector: raw heap above sawtooths whether or not anything is wrong, whereas a floor that climbs steadily here is a genuine leak, and predicts an OutOfMemoryError hours ahead.",
           "targets": [
             {
-              "expr": "sum by (\"service.instance.id\") ({\"jvm.memory.used_after_last_gc_bytes\",job=~\"$skaha_job\",\"jvm.memory.type\"=\"heap\"})",
+              "expr": "sum by (\"service.instance.id\") ({\"jvm.memory.used_after_last_gc_bytes\",job=~\"${installation:regex}/skaha-controller\",\"jvm.memory.type\"=\"heap\"})",
               "refId": "A",
               "datasource": {
                 "type": "prometheus",
@@ -2322,7 +2335,7 @@
           "description": "Mean pause per collector with the collection rate alongside. A p99 here would be empty in most windows because an idle JVM collects rarely; the mean is derived from counters and stays readable. Young-generation pauses should stay in the low tens of milliseconds. A pause is latency every in-flight request pays.",
           "targets": [
             {
-              "expr": "sum by (\"jvm.gc.name\") (rate({\"jvm.gc.duration_seconds_sum\",job=~\"$skaha_job\"}[$__rate_interval]))\n/ clamp_min(sum by (\"jvm.gc.name\") (rate({\"jvm.gc.duration_seconds_count\",job=~\"$skaha_job\"}[$__rate_interval])), 0.0000001)",
+              "expr": "sum by (\"jvm.gc.name\") (rate({\"jvm.gc.duration_seconds_sum\",job=~\"${installation:regex}/skaha-controller\"}[$__rate_interval]))\n/ clamp_min(sum by (\"jvm.gc.name\") (rate({\"jvm.gc.duration_seconds_count\",job=~\"${installation:regex}/skaha-controller\"}[$__rate_interval])), 0.0000001)",
               "legendFormat": "mean pause {{jvm.gc.name}}",
               "refId": "A",
               "datasource": {
@@ -2331,7 +2344,7 @@
               }
             },
             {
-              "expr": "sum by (\"jvm.gc.name\") (rate({\"jvm.gc.duration_seconds_count\",job=~\"$skaha_job\"}[$__rate_interval]))",
+              "expr": "sum by (\"jvm.gc.name\") (rate({\"jvm.gc.duration_seconds_count\",job=~\"${installation:regex}/skaha-controller\"}[$__rate_interval]))",
               "legendFormat": "collections/s {{jvm.gc.name}}",
               "refId": "B",
               "datasource": {
@@ -2431,7 +2444,7 @@
           "description": "Thread states summed across replicas. Growth in `waiting` or `timed_waiting` alongside flat `runnable` means threads are blocked on I/O rather than doing work \u2014 the signature of a stalled dependency.",
           "targets": [
             {
-              "expr": "sum by (\"jvm.thread.state\") ({\"jvm.thread.count\",job=~\"$skaha_job\"})",
+              "expr": "sum by (\"jvm.thread.state\") ({\"jvm.thread.count\",job=~\"${installation:regex}/skaha-controller\"})",
               "refId": "A",
               "datasource": {
                 "type": "prometheus",
@@ -2514,7 +2527,7 @@
       "description": "Metrics replicas currently exporting telemetry, one per `service.instance.id` (the chart sets it to the pod UID). Compare with the Deployment replica count above: a replica that runs but is missing here has a blocked exporter.",
       "targets": [
         {
-          "expr": "count(group by (instance) (target_info{job=~\"$metrics_job\"}))",
+          "expr": "count(group by (instance) (target_info{job=~\"${installation:regex}/skaha-metrics\"}))",
           "refId": "A",
           "datasource": {
             "type": "prometheus",
@@ -2572,7 +2585,7 @@
       "description": "Report requests answered per second across replicas, from the service's own request instrument. Health and readiness probes are not reports and are not counted.",
       "targets": [
         {
-          "expr": "sum(rate({\"canfar.metrics.compute.duration_seconds_count\",job=~\"$metrics_job\"}[$__rate_interval]))\nor vector(0)",
+          "expr": "sum(rate({\"canfar.metrics.compute.duration_seconds_count\",job=~\"${installation:regex}/skaha-metrics\"}[$__rate_interval]))\nor vector(0)",
           "refId": "A",
           "datasource": {
             "type": "prometheus",
@@ -2626,7 +2639,7 @@
       "description": "Share of report requests that failed with a sanitized 5xx over the selected range. An unknown subject is a `not_found`, not an error. Reads No data rather than 0% when no report was requested in range.",
       "targets": [
         {
-          "expr": "(sum(rate({\"canfar.metrics.compute.duration_seconds_count\",job=~\"$metrics_job\",\"result.status\"=\"error\"}[$__range]))\n  or vector(0))\n/ (sum(rate({\"canfar.metrics.compute.duration_seconds_count\",job=~\"$metrics_job\"}[$__range])) > 0)",
+          "expr": "(sum(rate({\"canfar.metrics.compute.duration_seconds_count\",job=~\"${installation:regex}/skaha-metrics\",\"result.status\"=\"error\"}[$__range]))\n  or vector(0))\n/ (sum(rate({\"canfar.metrics.compute.duration_seconds_count\",job=~\"${installation:regex}/skaha-metrics\"}[$__range])) > 0)",
           "refId": "A",
           "datasource": {
             "type": "prometheus",
@@ -2691,7 +2704,7 @@
       "description": "95th percentile time to answer a report over the selected range, including any wait for a cache fill. Answers from a stored snapshot take milliseconds, so the tail is cold fills.",
       "targets": [
         {
-          "expr": "histogram_quantile(0.95, sum by (le) (rate({\"canfar.metrics.compute.duration_seconds_bucket\",job=~\"$metrics_job\"}[$__range])))",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate({\"canfar.metrics.compute.duration_seconds_bucket\",job=~\"${installation:regex}/skaha-metrics\"}[$__range])))",
           "refId": "A",
           "datasource": {
             "type": "prometheus",
@@ -2755,7 +2768,7 @@
       "description": "Report requests per surface. Subjects are never labels, so this stays at four series however many users, communities, or sessions exist.",
       "targets": [
         {
-          "expr": "sum by (\"metrics.scope\") (rate({\"canfar.metrics.compute.duration_seconds_count\",job=~\"$metrics_job\"}[$__rate_interval]))",
+          "expr": "sum by (\"metrics.scope\") (rate({\"canfar.metrics.compute.duration_seconds_count\",job=~\"${installation:regex}/skaha-metrics\"}[$__rate_interval]))",
           "refId": "A",
           "datasource": {
             "type": "prometheus",
@@ -2820,7 +2833,7 @@
       "description": "Report response time spread. Gaps are honest: a percentile over a window with no requests has no value.",
       "targets": [
         {
-          "expr": "histogram_quantile(0.50, sum by (le) (rate({\"canfar.metrics.compute.duration_seconds_bucket\",job=~\"$metrics_job\"}[$__rate_interval])))",
+          "expr": "histogram_quantile(0.50, sum by (le) (rate({\"canfar.metrics.compute.duration_seconds_bucket\",job=~\"${installation:regex}/skaha-metrics\"}[$__rate_interval])))",
           "refId": "A",
           "datasource": {
             "type": "prometheus",
@@ -2829,7 +2842,7 @@
           "legendFormat": "p50"
         },
         {
-          "expr": "histogram_quantile(0.90, sum by (le) (rate({\"canfar.metrics.compute.duration_seconds_bucket\",job=~\"$metrics_job\"}[$__rate_interval])))",
+          "expr": "histogram_quantile(0.90, sum by (le) (rate({\"canfar.metrics.compute.duration_seconds_bucket\",job=~\"${installation:regex}/skaha-metrics\"}[$__rate_interval])))",
           "refId": "B",
           "datasource": {
             "type": "prometheus",
@@ -2838,7 +2851,7 @@
           "legendFormat": "p90"
         },
         {
-          "expr": "histogram_quantile(0.99, sum by (le) (rate({\"canfar.metrics.compute.duration_seconds_bucket\",job=~\"$metrics_job\"}[$__rate_interval])))",
+          "expr": "histogram_quantile(0.99, sum by (le) (rate({\"canfar.metrics.compute.duration_seconds_bucket\",job=~\"${installation:regex}/skaha-metrics\"}[$__rate_interval])))",
           "refId": "C",
           "datasource": {
             "type": "prometheus",
@@ -2917,7 +2930,7 @@
       "description": "Every surface with its volume, tail latency, and error share over the selected range, on the same basis as the headline stats. A blank p95 means no traffic in range.",
       "targets": [
         {
-          "expr": "sum by (\"metrics.scope\") (increase({\"canfar.metrics.compute.duration_seconds_count\",job=~\"$metrics_job\"}[$__range]))",
+          "expr": "sum by (\"metrics.scope\") (increase({\"canfar.metrics.compute.duration_seconds_count\",job=~\"${installation:regex}/skaha-metrics\"}[$__range]))",
           "refId": "A",
           "datasource": {
             "type": "prometheus",
@@ -2927,7 +2940,7 @@
           "format": "table"
         },
         {
-          "expr": "histogram_quantile(0.95, sum by (\"metrics.scope\",le) (rate({\"canfar.metrics.compute.duration_seconds_bucket\",job=~\"$metrics_job\"}[$__range])))",
+          "expr": "histogram_quantile(0.95, sum by (\"metrics.scope\",le) (rate({\"canfar.metrics.compute.duration_seconds_bucket\",job=~\"${installation:regex}/skaha-metrics\"}[$__range])))",
           "refId": "B",
           "datasource": {
             "type": "prometheus",
@@ -2937,7 +2950,7 @@
           "format": "table"
         },
         {
-          "expr": "(\n  sum by (\"metrics.scope\") (rate({\"canfar.metrics.compute.duration_seconds_count\",job=~\"$metrics_job\",\"result.status\"=\"error\"}[$__range]))\n  or\n  (sum by (\"metrics.scope\") (rate({\"canfar.metrics.compute.duration_seconds_count\",job=~\"$metrics_job\"}[$__range])) * 0)\n)\n/ clamp_min(sum by (\"metrics.scope\") (rate({\"canfar.metrics.compute.duration_seconds_count\",job=~\"$metrics_job\"}[$__range])), 0.0000001)",
+          "expr": "(\n  sum by (\"metrics.scope\") (rate({\"canfar.metrics.compute.duration_seconds_count\",job=~\"${installation:regex}/skaha-metrics\",\"result.status\"=\"error\"}[$__range]))\n  or\n  (sum by (\"metrics.scope\") (rate({\"canfar.metrics.compute.duration_seconds_count\",job=~\"${installation:regex}/skaha-metrics\"}[$__range])) * 0)\n)\n/ clamp_min(sum by (\"metrics.scope\") (rate({\"canfar.metrics.compute.duration_seconds_count\",job=~\"${installation:regex}/skaha-metrics\"}[$__range])), 0.0000001)",
           "refId": "C",
           "datasource": {
             "type": "prometheus",
@@ -3117,7 +3130,7 @@
       "description": "The shared Redis is the only outbound dependency on the request path: `observe` runs for every report, `publish`, `cooldown`, and `release` end a fill, and `ping` checks readiness. Each command is bounded at 0.5 s, so a p95 near that bound means Redis is the bottleneck. The right axis is failed commands per second.",
       "targets": [
         {
-          "expr": "histogram_quantile(0.95, sum by (\"db.operation.name\",le) (rate({\"canfar.metrics.redis.duration_seconds_bucket\",job=~\"$metrics_job\"}[$__rate_interval])))",
+          "expr": "histogram_quantile(0.95, sum by (\"db.operation.name\",le) (rate({\"canfar.metrics.redis.duration_seconds_bucket\",job=~\"${installation:regex}/skaha-metrics\"}[$__rate_interval])))",
           "refId": "A",
           "datasource": {
             "type": "prometheus",
@@ -3126,7 +3139,7 @@
           "legendFormat": "p95 {{db.operation.name}}"
         },
         {
-          "expr": "sum by (\"db.operation.name\") (rate({\"canfar.metrics.redis.duration_seconds_count\",job=~\"$metrics_job\",\"result.status\"=\"error\"}[$__rate_interval]))",
+          "expr": "sum by (\"db.operation.name\") (rate({\"canfar.metrics.redis.duration_seconds_count\",job=~\"${installation:regex}/skaha-metrics\",\"result.status\"=\"error\"}[$__rate_interval]))",
           "refId": "B",
           "datasource": {
             "type": "prometheus",
@@ -3236,7 +3249,7 @@
       "description": "Share of lookups answered from a stored snapshot, fresh or stale, over the selected range. The rest read the source (`miss`) or found a payload that failed authentication (`invalid`). One lookup is counted per group of concurrent requests on a replica. Reads No data rather than 0% when no lookup happened in range.",
       "targets": [
         {
-          "expr": "(sum(increase({\"canfar.metrics.cache.lookups_total\",job=~\"$metrics_job\",\"cache.result\"=~\"hit|stale\"}[$__range]))\n  or vector(0))\n/ (sum(increase({\"canfar.metrics.cache.lookups_total\",job=~\"$metrics_job\"}[$__range])) > 0)",
+          "expr": "(sum(increase({\"canfar.metrics.cache.lookups_total\",job=~\"${installation:regex}/skaha-metrics\",\"cache.result\"=~\"hit|stale\"}[$__range]))\n  or vector(0))\n/ (sum(increase({\"canfar.metrics.cache.lookups_total\",job=~\"${installation:regex}/skaha-metrics\"}[$__range])) > 0)",
           "refId": "A",
           "datasource": {
             "type": "prometheus",
@@ -3301,7 +3314,7 @@
       "description": "95th percentile time of one cache fill (the primary read plus optional usage and efficiency) over the range. Fills are cancelled at 10 s.",
       "targets": [
         {
-          "expr": "histogram_quantile(0.95, sum by (le) (rate({\"canfar.metrics.cache.fill.duration_seconds_bucket\",job=~\"$metrics_job\"}[$__range])))",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate({\"canfar.metrics.cache.fill.duration_seconds_bucket\",job=~\"${installation:regex}/skaha-metrics\"}[$__range])))",
           "refId": "A",
           "datasource": {
             "type": "prometheus",
@@ -3365,7 +3378,7 @@
       "description": "The source with the worst tail latency over the range, named: `kueue` for Platform, User, and Community, `session` for Session Jobs, `promql` for efficiency.",
       "targets": [
         {
-          "expr": "topk(1, histogram_quantile(0.95, sum by (\"provider.name\",le) (rate({\"canfar.metrics.provider.duration_seconds_bucket\",job=~\"$metrics_job\"}[$__range]))))",
+          "expr": "topk(1, histogram_quantile(0.95, sum by (\"provider.name\",le) (rate({\"canfar.metrics.provider.duration_seconds_bucket\",job=~\"${installation:regex}/skaha-metrics\"}[$__range]))))",
           "refId": "A",
           "datasource": {
             "type": "prometheus",
@@ -3430,7 +3443,7 @@
       "description": "Lookup rate by result: `hit` fresh, `stale` served while one request refreshes, `miss` read the source, `invalid` a payload that failed authentication. Rising misses against flat hits mean snapshots expire before they are reused.",
       "targets": [
         {
-          "expr": "sum by (\"cache.result\") (rate({\"canfar.metrics.cache.lookups_total\",job=~\"$metrics_job\"}[$__rate_interval]))",
+          "expr": "sum by (\"cache.result\") (rate({\"canfar.metrics.cache.lookups_total\",job=~\"${installation:regex}/skaha-metrics\"}[$__rate_interval]))",
           "refId": "A",
           "datasource": {
             "type": "prometheus",
@@ -3495,7 +3508,7 @@
       "description": "Time spent reading each source, with the read rate and outcome alongside. `result.status` separates a source that is slow from one that is failing.",
       "targets": [
         {
-          "expr": "histogram_quantile(0.95, sum by (\"provider.name\",le) (rate({\"canfar.metrics.provider.duration_seconds_bucket\",job=~\"$metrics_job\"}[$__rate_interval])))",
+          "expr": "histogram_quantile(0.95, sum by (\"provider.name\",le) (rate({\"canfar.metrics.provider.duration_seconds_bucket\",job=~\"${installation:regex}/skaha-metrics\"}[$__rate_interval])))",
           "refId": "A",
           "datasource": {
             "type": "prometheus",
@@ -3504,7 +3517,7 @@
           "legendFormat": "p95 {{provider.name}}"
         },
         {
-          "expr": "sum by (\"provider.name\",\"result.status\") (rate({\"canfar.metrics.provider.duration_seconds_count\",job=~\"$metrics_job\"}[$__rate_interval]))",
+          "expr": "sum by (\"provider.name\",\"result.status\") (rate({\"canfar.metrics.provider.duration_seconds_count\",job=~\"${installation:regex}/skaha-metrics\"}[$__rate_interval]))",
           "refId": "B",
           "datasource": {
             "type": "prometheus",
@@ -3600,7 +3613,7 @@
       "description": "Lookups over the range that met a failure cooldown and answered without calling the source. Non-zero means a source failed; the fill owner logged `cache fill failed` with the cause.",
       "targets": [
         {
-          "expr": "sum(increase({\"canfar.metrics.cache.leases_total\",job=~\"$metrics_job\",\"lease.outcome\"=\"cooldown\"}[$__range]))\nor vector(0)",
+          "expr": "sum(increase({\"canfar.metrics.cache.leases_total\",job=~\"${installation:regex}/skaha-metrics\",\"lease.outcome\"=\"cooldown\"}[$__range]))\nor vector(0)",
           "refId": "A",
           "datasource": {
             "type": "prometheus",
@@ -3660,7 +3673,7 @@
       "description": "Replicas whose readiness has latched. Readiness latches once Redis and the configured ClusterQueues validate and then stays set, so this does not drop during a later outage; compare it with Replicas reporting.",
       "targets": [
         {
-          "expr": "sum({\"canfar.metrics.readiness\",job=~\"$metrics_job\"})",
+          "expr": "sum({\"canfar.metrics.readiness\",job=~\"${installation:regex}/skaha-metrics\"})",
           "refId": "A",
           "datasource": {
             "type": "prometheus",
@@ -3718,7 +3731,7 @@
       "description": "Replicas whose latest Redis command succeeded. Fewer than Replicas ready means those replicas are serving their outage copy or answering 503.",
       "targets": [
         {
-          "expr": "sum({\"canfar.metrics.redis.health\",job=~\"$metrics_job\"})",
+          "expr": "sum({\"canfar.metrics.redis.health\",job=~\"${installation:regex}/skaha-metrics\"})",
           "refId": "A",
           "datasource": {
             "type": "prometheus",
@@ -3776,7 +3789,7 @@
       "description": "`acquired`: this request became the one refresher for its subject; `contended`: another request held the lease; `cooldown`: a recent failure stopped the read; `error`: Redis did not answer. Across all replicas, acquired can never exceed one per stale or missing snapshot.",
       "targets": [
         {
-          "expr": "sum by (\"lease.outcome\") (rate({\"canfar.metrics.cache.leases_total\",job=~\"$metrics_job\"}[$__rate_interval]))",
+          "expr": "sum by (\"lease.outcome\") (rate({\"canfar.metrics.cache.leases_total\",job=~\"${installation:regex}/skaha-metrics\"}[$__rate_interval]))",
           "refId": "A",
           "datasource": {
             "type": "prometheus",
@@ -3841,7 +3854,7 @@
       "description": "Source fills per second by outcome. `not_found` is a subject that does not exist and is cached for its fresh window; `timeout` and `error` start a failure cooldown.",
       "targets": [
         {
-          "expr": "sum by (\"result.status\") (rate({\"canfar.metrics.cache.fill.duration_seconds_count\",job=~\"$metrics_job\"}[$__rate_interval]))",
+          "expr": "sum by (\"result.status\") (rate({\"canfar.metrics.cache.fill.duration_seconds_count\",job=~\"${installation:regex}/skaha-metrics\"}[$__rate_interval]))",
           "refId": "A",
           "datasource": {
             "type": "prometheus",
@@ -3906,7 +3919,7 @@
       "description": "How old served snapshots are, per surface. Fresh windows are 300 s for platform and community, 120 s for user, and 30 s for session, and nothing is served past twice that. A p95 above the fresh window means stale data is being served while refreshes run or fail.",
       "targets": [
         {
-          "expr": "histogram_quantile(0.95, sum by (\"metrics.scope\",le) (rate({\"canfar.metrics.cache.age_seconds_bucket\",job=~\"$metrics_job\"}[$__rate_interval])))",
+          "expr": "histogram_quantile(0.95, sum by (\"metrics.scope\",le) (rate({\"canfar.metrics.cache.age_seconds_bucket\",job=~\"${installation:regex}/skaha-metrics\"}[$__rate_interval])))",
           "refId": "A",
           "datasource": {
             "type": "prometheus",
@@ -3985,7 +3998,7 @@
       "description": "Per replica: `ready` is 1 once readiness has latched; `redis` is 1 while the latest Redis command succeeded.",
       "targets": [
         {
-          "expr": "max by (instance) ({\"canfar.metrics.readiness\",job=~\"$metrics_job\"})",
+          "expr": "max by (instance) ({\"canfar.metrics.readiness\",job=~\"${installation:regex}/skaha-metrics\"})",
           "refId": "A",
           "datasource": {
             "type": "prometheus",
@@ -3994,7 +4007,7 @@
           "legendFormat": "ready {{instance}}"
         },
         {
-          "expr": "max by (instance) ({\"canfar.metrics.redis.health\",job=~\"$metrics_job\"})",
+          "expr": "max by (instance) ({\"canfar.metrics.redis.health\",job=~\"${installation:regex}/skaha-metrics\"})",
           "refId": "B",
           "datasource": {
             "type": "prometheus",

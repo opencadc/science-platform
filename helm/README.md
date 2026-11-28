@@ -78,10 +78,14 @@ A Helm chart to install the Skaha web service of the CANFAR Science Platform
 | grafanaDashboards.datasourceUid | string | `"mimir"` | Uid of the Prometheus-compatible data source the dashboards query. |
 | grafanaDashboards.enabled | bool | `false` | Render the CANFAR Grafana dashboard ConfigMaps. |
 | grafanaDashboards.folder | string | `"CANFAR Science Platform"` | Grafana folder the dashboards are filed under, via the `grafana_folder` annotation. |
+| grafanaDashboards.installations | object | `{}` | Installation id (Skaha release name) to its `{system, workloads}` namespaces. |
 | grafanaDashboards.lokiDatasourceName | string | `"Loki"` | Display name shown for `lokiDatasourceUid` in the logs source picker. |
 | grafanaDashboards.lokiDatasourceUid | string | `"loki"` | Uid of the Loki data source backing the Session Drilldown logs panel. |
 | grafanaDashboards.namespace | string | `"canfar-dashboards"` | Namespace the dashboard ConfigMaps are created in. Empty falls back to the release namespace. |
 | grafanaDashboards.namespaceCreate | bool | `false` | Create `namespace` if it differs from the release namespace. Leave false where namespaces are managed externally. |
+| grafanaDashboards.rules.enabled | bool | `false` | Record `canfar_installation_info` from `installations`, plus the rollups in `dashboards/rules.yaml`, in the Mimir ruler. |
+| grafanaDashboards.rules.image | string | `"grafana/mimirtool:3.2.5"` | mimirtool image the rules Job runs. |
+| grafanaDashboards.rules.mimirAddress | string | `""` | Mimir base URL for the ruler API (mimirtool adds the path), e.g. `http://mimir-distributed-gateway.monitoring.svc`. Required when enabled. |
 | grafanaDashboards.scrapeIntervalSeconds | int | `15` | Scrape interval of container metrics, in seconds, used to integrate gauges into hours. |
 | grafanaDashboards.sidecarLabel | string | `"grafana_dashboard"` | Label the Grafana sidecar selects on. |
 | grafanaDashboards.sidecarLabelValue | string | `"1"` | Value for `sidecarLabel`. |
