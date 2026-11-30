@@ -12,8 +12,9 @@ role, or the render fails. Two installations sharing a namespace would show each
 sessions.
 
 PrometheusRule is not allowed on keel-prod, so a post-install/PostSync Job pushes the group
-to the Mimir ruler with `mimirtool rules sync`. sync deletes every group in the `canfar`
-rule namespace that the file does not name, so exactly one release per Mimir enables this.
+to the Mimir ruler with `mimirtool rules sync`. sync deletes every group in its rule
+namespace (rules.namespace, default `canfar`) that the file does not name, so exactly one
+release per rule namespace enables this.
 */}}
 {{- $cfg := .Values.grafanaDashboards | default dict -}}
 {{- $inst := $cfg.installations | default dict -}}
@@ -45,6 +46,10 @@ rule namespace that the file does not name, so exactly one release per Mimir ena
   {{- fail "grafanaDashboards.rules.enabled needs grafanaDashboards.installations; an empty sync would delete every rule in the canfar namespace" -}}
 {{- end }}
 {{- $address := required "grafanaDashboards.rules.mimirAddress is required when grafanaDashboards.rules.enabled is true" $rules.mimirAddress }}
+{{- $ruleNamespace := $rules.namespace | default "canfar" }}
+{{- if not (regexMatch "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$" $ruleNamespace) }}
+  {{- fail (printf "grafanaDashboards.rules.namespace %q must be lowercase letters, digits and '-'" $ruleNamespace) -}}
+{{- end }}
 {{- $name := printf "%s-mimir-rules" .Release.Name | trunc 63 | trimSuffix "-" }}
 ---
 apiVersion: v1
@@ -56,7 +61,7 @@ metadata:
     {{- include "skaha.labels" . | nindent 4 }}
 data:
   canfar.yaml: |
-    namespace: canfar
+    namespace: {{ $ruleNamespace }}
     groups:
       - name: canfar-installations
         interval: 1m
@@ -108,7 +113,7 @@ spec:
             - sync
             - --address={{ $address }}
             - --id=anonymous
-            - --namespaces=canfar
+            - --namespaces={{ $ruleNamespace }}
             - /rules/canfar.yaml
           resources:
             requests:

@@ -756,6 +756,12 @@ grafanaDashboards:
   enabled: false
   # -- Grafana folder the dashboards are filed under, via the `grafana_folder` annotation.
   folder: CANFAR Science Platform
+  # A dashboard uid is global to a Grafana organisation, so a second set (a dev iteration
+  # beside the live one) needs its own uids. The suffix goes on every dashboard uid, every
+  # /d/<uid> link between them, and their `canfar` tag, so the second set links only to
+  # itself. Pair it with its own `folder`. Lowercase, starting with `-`, e.g. `-dev`.
+  # -- Suffix for every dashboard uid, cross-link and `canfar` tag. Empty ships the live set.
+  uidSuffix: ""
   # The dashboards describe every environment that shares a Grafana, not one release, so
   # they default to their own namespace rather than the release's. Set to "" to fall back
   # to the release namespace, or to any namespace the Grafana sidecar watches. If the
@@ -806,10 +812,14 @@ grafanaDashboards:
   installations: {}
   rules:
     # A post-install/PostSync Job runs `mimirtool rules sync` into the Mimir rule namespace
-    # `canfar`, deleting any group there that it does not render, so enable this on exactly
-    # one release per Mimir: the one that carries the full `installations` map.
+    # `namespace`, deleting any group there that it does not render, so enable this on
+    # exactly one release per rule namespace: the one that carries the full `installations`
+    # map. Two rule namespaces record the same series names; run a second one (`canfar-dev`)
+    # only while the first is not live, or every recorded series doubles.
     # -- Record `canfar_installation_info` from `installations`, plus the rollups in `dashboards/rules.yaml`, in the Mimir ruler.
     enabled: false
+    # -- Mimir rule namespace the Job syncs. Every group in it that the chart does not render is deleted.
+    namespace: canfar
     # -- Mimir base URL for the ruler API (mimirtool adds the path), e.g. `http://mimir-distributed-gateway.monitoring.svc`. Required when enabled.
     mimirAddress: ""
     # -- mimirtool image the rules Job runs.

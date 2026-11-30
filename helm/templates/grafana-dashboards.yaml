@@ -40,6 +40,14 @@ metadata:
       | replace "__CANFAR_SCRAPE_S__" ($cfg.scrapeIntervalSeconds | default 15 | toString)
       | replace "__CANFAR_LOKI_UID__" ($cfg.lokiDatasourceUid | default "loki")
       | replace "__CANFAR_LOKI_NAME__" ($cfg.lokiDatasourceName | default "Loki") }}
+{{- with $cfg.uidSuffix }}
+{{- if not (regexMatch "^(-[a-z0-9]+)+$" .) }}
+  {{- fail (printf "grafanaDashboards.uidSuffix %q must be lowercase and start with '-', e.g. -dev" .) -}}
+{{- end }}
+{{- $body = regexReplaceAll "\"uid\": \"(canfar-[a-z-]+)\"" $body (printf "\"uid\": \"${1}%s\"" .) }}
+{{- $body = regexReplaceAll "/d/(canfar-[a-z-]+)" $body (printf "/d/${1}%s" .) }}
+{{- $body = regexReplaceAll "\"canfar\"" $body (printf "\"canfar%s\"" .) }}
+{{- end }}
 {{- if regexMatch "__CANFAR_[A-Z_]+__" $body }}
   {{- fail (printf "%s still contains an unsubstituted __CANFAR_*__ placeholder; add it to the replace chain in templates/grafana-dashboards.yaml" $path) -}}
 {{- end }}
@@ -47,7 +55,7 @@ metadata:
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: {{ printf "%s-grafana-dashboard-%s" $ctx.Release.Name $stem | trunc 63 | trimSuffix "-" }}
+  name: {{ printf "%s-grafana-dashboard-%s%s" $ctx.Release.Name $stem ($cfg.uidSuffix | default "") | trunc 63 | trimSuffix "-" }}
   namespace: {{ $namespace }}
   labels:
     {{- include "skaha.labels" $ctx | nindent 4 }}
@@ -63,7 +71,7 @@ metadata:
   {{- end }}
 data:
   {{/* Prefixed so the key is unique in the sidecar's shared dashboard directory. */}}
-  canfar-{{ $stem }}.json: |-
+  canfar-{{ $stem }}{{ $cfg.uidSuffix | default "" }}.json: |-
     {{- $body | nindent 4 }}
 {{- end }}
 {{- end }}

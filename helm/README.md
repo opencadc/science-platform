@@ -86,9 +86,11 @@ A Helm chart to install the Skaha web service of the CANFAR Science Platform
 | grafanaDashboards.rules.enabled | bool | `false` | Record `canfar_installation_info` from `installations`, plus the rollups in `dashboards/rules.yaml`, in the Mimir ruler. |
 | grafanaDashboards.rules.image | string | `"grafana/mimirtool:3.2.5"` | mimirtool image the rules Job runs. |
 | grafanaDashboards.rules.mimirAddress | string | `""` | Mimir base URL for the ruler API (mimirtool adds the path), e.g. `http://mimir-distributed-gateway.monitoring.svc`. Required when enabled. |
+| grafanaDashboards.rules.namespace | string | `"canfar"` | Mimir rule namespace the Job syncs. Every group in it that the chart does not render is deleted. |
 | grafanaDashboards.scrapeIntervalSeconds | int | `15` | Scrape interval of container metrics, in seconds, used to integrate gauges into hours. |
 | grafanaDashboards.sidecarLabel | string | `"grafana_dashboard"` | Label the Grafana sidecar selects on. |
 | grafanaDashboards.sidecarLabelValue | string | `"1"` | Value for `sidecarLabel`. |
+| grafanaDashboards.uidSuffix | string | `""` | Suffix for every dashboard uid, cross-link and `canfar` tag. Empty ships the live set. |
 | ingress.enabled | bool | `true` | Enable ingress routing for the Skaha API. |
 | ingress.path | string | `"/skaha"` | Ingress path prefix routed to the Skaha API Service. |
 | kubernetesClusterDomain | string | `"cluster.local"` | Kubernetes DNS domain used when building internal service hostnames. |

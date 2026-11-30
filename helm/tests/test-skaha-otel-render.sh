@@ -594,7 +594,43 @@ assert_fails render_metrics_deployment \
     -f "${installations_values}" \
     --set grafanaDashboards.rules.enabled=false \
     --set grafanaDashboards.installations.src-skaha-staging.system=canfar-system
+dev_rules_render="$(render_mimir_rules -f "${installations_values}" --set grafanaDashboards.rules.namespace=canfar-dev)"
+assert_contains "${dev_rules_render}" '    namespace: canfar-dev'
+assert_contains "${dev_rules_render}" '- --namespaces=canfar-dev'
+assert_fails render_mimir_rules \
+    'grafanaDashboards.rules.namespace "Canfar Dev" must be' \
+    -f "${installations_values}" \
+    --set-string 'grafanaDashboards.rules.namespace=Canfar Dev'
 rm -f "${installations_values}"
+
+# A second dashboard set (dev) gets its own uids, links and tag, so it never replaces the live set.
+render_dashboards() {
+    helm template dashboards-test "${chart_dir}" \
+        --show-only templates/grafana-dashboards.yaml \
+        "${metrics_required_args[@]}" \
+        --set deployment.skaha.sessions.userStorage.nodeURIPrefix=vos://storage.example.org~cavern \
+        --set grafanaDashboards.enabled=true \
+        "$@"
+}
+live_dashboards="$(render_dashboards)"
+dev_dashboards="$(render_dashboards --set grafanaDashboards.uidSuffix=-dev --set 'grafanaDashboards.folder=CANFAR Dev')"
+assert_contains "${live_dashboards}" '"uid": "canfar-home"'
+assert_contains "${dev_dashboards}" 'grafana_folder: "CANFAR Dev"'
+assert_contains "${dev_dashboards}" 'canfar-home-dev.json: |-'
+assert_contains "${dev_dashboards}" '"uid": "canfar-home-dev"'
+assert_contains "${dev_dashboards}" '/d/canfar-drilldown-dev'
+assert_contains "${dev_dashboards}" '"canfar-dev"'
+if grep -Eo '"uid": "canfar-[a-z-]+"|/d/canfar-[a-z-]+' <<<"${dev_dashboards}" | grep -Ev -- '-dev"?$'; then
+    printf 'Expected every dev dashboard uid and link above to carry -dev\n' >&2
+    exit 1
+fi
+if [[ $(grep -c '^kind: ConfigMap' <<<"${dev_dashboards}") -ne $(grep -c '"uid": "canfar-[a-z-]*-dev"' <<<"${dev_dashboards}") ]]; then
+    printf 'Expected one -dev uid per dashboard ConfigMap\n' >&2
+    exit 1
+fi
+assert_fails render_dashboards \
+    'grafanaDashboards.uidSuffix "dev" must be lowercase' \
+    --set grafanaDashboards.uidSuffix=dev
 
 long_release="release-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
 long_name_render="$(
