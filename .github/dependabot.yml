@@ -47,3 +47,10 @@ updates:
       metrics-docker-images:
         patterns:
           - "*"
+    # A new Python minor can ship before wheels for compiled dependencies such as
+    # pydantic-core; move it by hand once uv.lock has wheels for it.
+    ignore:
+      - dependency-name: python
+        update-types:
+          - "version-update:semver-major"
+          - "version-update:semver-minor"
