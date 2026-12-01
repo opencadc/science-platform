@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.8](https://github.com/opencadc/science-platform/compare/metrics-v0.1.7...metrics-v0.1.8) (2026-12-01)
+
+
+### Bug Fixes
+
+* **metrics:** build the image on Python 3.14 ([edd927d](https://github.com/opencadc/science-platform/commit/edd927d21d81c96bc4922d347803cf0e7ca3abe7))
+* **metrics:** build the image on Python 3.14 ([368d034](https://github.com/opencadc/science-platform/commit/368d034006fa6ad1019a57164cd10bb00fb26f17))
+
 ## [0.1.7](https://github.com/opencadc/science-platform/compare/metrics-v0.1.6...metrics-v0.1.7) (2026-10-01)
 
 
