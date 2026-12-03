@@ -1854,7 +1854,7 @@
       "options": {
         "showHeader": true,
         "cellHeight": "sm",
-        "enablePagination": true,
+        "enablePagination": false,
         "sortBy": [
           {
             "displayName": "CPU requested",
@@ -1874,7 +1874,7 @@
         "x": 0,
         "y": 34,
         "w": 24,
-        "h": 7
+        "h": 10
       },
       "transformations": [
         {
@@ -1914,7 +1914,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 41,
+        "y": 44,
         "w": 24,
         "h": 1
       },
@@ -2280,7 +2280,7 @@
       "options": {
         "showHeader": true,
         "cellHeight": "sm",
-        "enablePagination": true,
+        "enablePagination": false,
         "sortBy": [
           {
             "displayName": "CPU requested",
@@ -2293,7 +2293,14 @@
             "sum"
           ],
           "countRows": false,
-          "fields": ""
+          "fields": [
+            "Sessions",
+            "CPU requested",
+            "CPU used",
+            "RAM requested",
+            "RAM used",
+            "GPUs requested"
+          ]
         }
       },
       "transformations": [
@@ -2345,7 +2352,7 @@
       ],
       "gridPos": {
         "x": 0,
-        "y": 42,
+        "y": 45,
         "w": 24,
         "h": 12
       },
@@ -2711,7 +2718,7 @@
       "options": {
         "showHeader": true,
         "cellHeight": "sm",
-        "enablePagination": true,
+        "enablePagination": false,
         "sortBy": [
           {
             "displayName": "CPU requested",
@@ -2724,7 +2731,14 @@
             "sum"
           ],
           "countRows": false,
-          "fields": ""
+          "fields": [
+            "Sessions",
+            "CPU requested",
+            "CPU used",
+            "RAM requested",
+            "RAM used",
+            "GPUs requested"
+          ]
         }
       },
       "transformations": [
@@ -2776,9 +2790,9 @@
       ],
       "gridPos": {
         "x": 0,
-        "y": 54,
+        "y": 57,
         "w": 24,
-        "h": 9
+        "h": 10
       },
       "id": 19
     },
@@ -2793,7 +2807,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 63,
+        "y": 67,
         "w": 24,
         "h": 1
       },
@@ -2856,7 +2870,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 64,
+        "y": 68,
         "w": 8,
         "h": 8
       },
@@ -2919,7 +2933,7 @@
       },
       "gridPos": {
         "x": 8,
-        "y": 64,
+        "y": 68,
         "w": 8,
         "h": 8
       },
@@ -2982,7 +2996,7 @@
       },
       "gridPos": {
         "x": 16,
-        "y": 64,
+        "y": 68,
         "w": 8,
         "h": 8
       },
@@ -3259,7 +3273,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 72,
+        "y": 76,
         "w": 24,
         "h": 1
       },
@@ -3423,7 +3437,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 73,
+        "y": 77,
         "w": 24,
         "h": 1
       },
@@ -3811,7 +3825,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 74,
+        "y": 78,
         "w": 24,
         "h": 1
       },
@@ -4279,7 +4293,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 75,
+        "y": 79,
         "w": 24,
         "h": 1
       },
@@ -4650,7 +4664,7 @@
           "options": {
             "showHeader": true,
             "cellHeight": "sm",
-            "enablePagination": true,
+            "enablePagination": false,
             "sortBy": [
               {
                 "displayName": "CPU requested",
@@ -4663,7 +4677,14 @@
                 "sum"
               ],
               "countRows": false,
-              "fields": ""
+              "fields": [
+                "Sessions",
+                "CPU requested",
+                "CPU used",
+                "RAM requested",
+                "RAM used",
+                "GPUs requested"
+              ]
             }
           },
           "transformations": [
@@ -4728,7 +4749,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 76,
+        "y": 80,
         "w": 24,
         "h": 1
       },
@@ -4918,7 +4939,7 @@
           "options": {
             "showHeader": true,
             "cellHeight": "sm",
-            "enablePagination": true,
+            "enablePagination": false,
             "sortBy": [],
             "footer": {
               "show": false,
@@ -5155,7 +5176,7 @@
           "options": {
             "showHeader": true,
             "cellHeight": "sm",
-            "enablePagination": true,
+            "enablePagination": false,
             "sortBy": [],
             "footer": {
               "show": false,
@@ -5220,7 +5241,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 77,
+        "y": 81,
         "w": 24,
         "h": 1
       },
@@ -5838,7 +5859,7 @@
           "options": {
             "showHeader": true,
             "cellHeight": "sm",
-            "enablePagination": true,
+            "enablePagination": false,
             "sortBy": [
               {
                 "displayName": "CPU requested",
@@ -5851,7 +5872,14 @@
                 "sum"
               ],
               "countRows": false,
-              "fields": ""
+              "fields": [
+                "Sessions",
+                "CPU requested",
+                "CPU used",
+                "RAM requested",
+                "RAM used",
+                "GPUs requested"
+              ]
             }
           },
           "transformations": [
@@ -6016,7 +6044,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 78,
+        "y": 82,
         "w": 24,
         "h": 1
       },
@@ -6370,7 +6398,7 @@
           "options": {
             "showHeader": true,
             "cellHeight": "sm",
-            "enablePagination": true,
+            "enablePagination": false,
             "sortBy": [
               {
                 "displayName": "CPU requested",
@@ -6383,7 +6411,14 @@
                 "sum"
               ],
               "countRows": false,
-              "fields": ""
+              "fields": [
+                "Sessions",
+                "CPU requested",
+                "CPU used",
+                "RAM requested",
+                "RAM used",
+                "GPUs requested"
+              ]
             }
           },
           "transformations": [
@@ -6548,7 +6583,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 79,
+        "y": 83,
         "w": 24,
         "h": 1
       },
@@ -6902,7 +6937,7 @@
           "options": {
             "showHeader": true,
             "cellHeight": "sm",
-            "enablePagination": true,
+            "enablePagination": false,
             "sortBy": [
               {
                 "displayName": "CPU requested",
@@ -6915,7 +6950,14 @@
                 "sum"
               ],
               "countRows": false,
-              "fields": ""
+              "fields": [
+                "Sessions",
+                "CPU requested",
+                "CPU used",
+                "RAM requested",
+                "RAM used",
+                "GPUs requested"
+              ]
             }
           },
           "transformations": [
@@ -7180,7 +7222,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 80,
+        "y": 84,
         "w": 24,
         "h": 1
       },

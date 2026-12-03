@@ -589,7 +589,7 @@
       "options": {
         "showHeader": true,
         "cellHeight": "sm",
-        "enablePagination": true,
+        "enablePagination": false,
         "sortBy": [],
         "footer": {
           "show": false,

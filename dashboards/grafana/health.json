@@ -500,7 +500,7 @@
       "options": {
         "showHeader": true,
         "cellHeight": "sm",
-        "enablePagination": true,
+        "enablePagination": false,
         "sortBy": [
           {
             "displayName": "CPU requested",
@@ -508,7 +508,7 @@
           }
         ],
         "footer": {
-          "show": true,
+          "show": false,
           "reducer": [
             "sum"
           ],
@@ -1216,7 +1216,7 @@
         {
           "refId": "A",
           "expr": "count(\n  kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\"}\n  and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Pending\"} == 1)\n)\nor vector(0)",
-          "legendFormat": "__auto",
+          "legendFormat": "Pending",
           "editorMode": "code",
           "datasource": {
             "type": "prometheus",
@@ -2196,7 +2196,7 @@
       "description": "How many distinct users saw at least one session OOM-killed. A small number against a large kill count points at one user to help; a large number points at the platform. Counts containers whose last termination was OOMKilled, deduplicated over the range, so it is sessions affected rather than kill events \u2014 it will not reconcile with Total OOM kills above, which counts kernel events including non-session processes and repeat kills of one container.",
       "targets": [
         {
-          "expr": "count(\n  count by (label_canfar_net_username) (\n  (max_over_time(kube_pod_container_status_last_terminated_reason{namespace=~\"$namespace\", reason=\"OOMKilled\"}[$__range]) == 1)\n  * on (namespace, pod) group_left (label_canfar_net_username) max_over_time(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\"}[$__range])\n)\n) or vector(0)",
+          "expr": "count(\n  count by (label_canfar_net_username) (\n  (max_over_time(kube_pod_container_status_last_terminated_reason{namespace=~\"$namespace\", reason=\"OOMKilled\"}[$__range]) == 1)\n  * on (namespace, pod) group_left (label_canfar_net_username) max by (namespace, pod, label_canfar_net_username) (max_over_time(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\"}[$__range]))\n)\n) or vector(0)",
           "refId": "A",
           "datasource": {
             "type": "prometheus",
@@ -2391,7 +2391,7 @@
       "description": "Which users are hitting OOM, largest first, from `canfar.net/username`. Counts containers whose last termination was OOMKilled, deduplicated over the range, so it is sessions affected rather than kill events \u2014 it will not reconcile with Total OOM kills above, which counts kernel events including non-session processes and repeat kills of one container.",
       "targets": [
         {
-          "expr": "count by (label_canfar_net_username) (\n  (max_over_time(kube_pod_container_status_last_terminated_reason{namespace=~\"$namespace\", reason=\"OOMKilled\"}[$__range]) == 1)\n  * on (namespace, pod) group_left (label_canfar_net_username) max_over_time(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\"}[$__range])\n)",
+          "expr": "count by (label_canfar_net_username) (\n  (max_over_time(kube_pod_container_status_last_terminated_reason{namespace=~\"$namespace\", reason=\"OOMKilled\"}[$__range]) == 1)\n  * on (namespace, pod) group_left (label_canfar_net_username) max by (namespace, pod, label_canfar_net_username) (max_over_time(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\"}[$__range]))\n)",
           "refId": "A",
           "datasource": {
             "type": "prometheus",
@@ -2492,7 +2492,7 @@
       "description": "`canfar.net/flavor`: fixed means memory request equals limit, flexible means the limit sits above the request. Comparing the two says whether OOM is under-requesting or over-growing. Counts containers whose last termination was OOMKilled, deduplicated over the range, so it is sessions affected rather than kill events \u2014 it will not reconcile with Total OOM kills above, which counts kernel events including non-session processes and repeat kills of one container.",
       "targets": [
         {
-          "expr": "count by (label_canfar_net_flavor) (\n  (max_over_time(kube_pod_container_status_last_terminated_reason{namespace=~\"$namespace\", reason=\"OOMKilled\"}[$__range]) == 1)\n  * on (namespace, pod) group_left (label_canfar_net_flavor) max_over_time(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\"}[$__range])\n)",
+          "expr": "count by (label_canfar_net_flavor) (\n  (max_over_time(kube_pod_container_status_last_terminated_reason{namespace=~\"$namespace\", reason=\"OOMKilled\"}[$__range]) == 1)\n  * on (namespace, pod) group_left (label_canfar_net_flavor) max by (namespace, pod, label_canfar_net_flavor) (max_over_time(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\"}[$__range]))\n)",
           "refId": "A",
           "datasource": {
             "type": "prometheus",
@@ -2593,7 +2593,7 @@
       "description": "`canfar.net/kind` \u2014 notebook, desktop, headless and so on. Usually the quickest explanation for a change in the other two. Counts containers whose last termination was OOMKilled, deduplicated over the range, so it is sessions affected rather than kill events \u2014 it will not reconcile with Total OOM kills above, which counts kernel events including non-session processes and repeat kills of one container.",
       "targets": [
         {
-          "expr": "count by (label_canfar_net_kind) (\n  (max_over_time(kube_pod_container_status_last_terminated_reason{namespace=~\"$namespace\", reason=\"OOMKilled\"}[$__range]) == 1)\n  * on (namespace, pod) group_left (label_canfar_net_kind) max_over_time(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\"}[$__range])\n)",
+          "expr": "count by (label_canfar_net_kind) (\n  (max_over_time(kube_pod_container_status_last_terminated_reason{namespace=~\"$namespace\", reason=\"OOMKilled\"}[$__range]) == 1)\n  * on (namespace, pod) group_left (label_canfar_net_kind) max by (namespace, pod, label_canfar_net_kind) (max_over_time(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\"}[$__range]))\n)",
           "refId": "A",
           "datasource": {
             "type": "prometheus",
@@ -2694,7 +2694,7 @@
       "description": "The three breakdowns crossed, so a pattern that only shows up in combination \u2014 one user's notebooks on a fixed flavour, say \u2014 is visible. Sortable by any column. Counts containers whose last termination was OOMKilled, deduplicated over the range, so it is sessions affected rather than kill events \u2014 it will not reconcile with Total OOM kills above, which counts kernel events including non-session processes and repeat kills of one container.",
       "targets": [
         {
-          "expr": "count by (label_canfar_net_username, label_canfar_net_flavor, label_canfar_net_kind) (\n  ((max_over_time(kube_pod_container_status_last_terminated_reason{namespace=~\"$namespace\", reason=\"OOMKilled\"}[$__range]) == 1)\n  and on (namespace, pod) max_over_time(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\"}[$__range]))\n  * on (namespace, pod) group_left (label_canfar_net_username, label_canfar_net_flavor, label_canfar_net_kind) max_over_time(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\"}[$__range])\n)",
+          "expr": "count by (label_canfar_net_username, label_canfar_net_flavor, label_canfar_net_kind) (\n  ((max_over_time(kube_pod_container_status_last_terminated_reason{namespace=~\"$namespace\", reason=\"OOMKilled\"}[$__range]) == 1)\n  and on (namespace, pod) max_over_time(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\"}[$__range]))\n  * on (namespace, pod) group_left (label_canfar_net_username, label_canfar_net_flavor, label_canfar_net_kind) max by (namespace, pod, label_canfar_net_username, label_canfar_net_flavor, label_canfar_net_kind) (max_over_time(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\"}[$__range]))\n)",
           "refId": "A",
           "datasource": {
             "type": "prometheus",
@@ -2927,7 +2927,7 @@
           "options": {
             "showHeader": true,
             "cellHeight": "sm",
-            "enablePagination": true,
+            "enablePagination": false,
             "sortBy": [
               {
                 "displayName": "Capacity",
@@ -3457,7 +3457,7 @@
       "options": {
         "showHeader": true,
         "cellHeight": "sm",
-        "enablePagination": true,
+        "enablePagination": false,
         "sortBy": [
           {
             "displayName": "CPU requested",
@@ -3477,7 +3477,7 @@
         "x": 0,
         "y": 94,
         "w": 24,
-        "h": 6
+        "h": 8
       },
       "transformations": [
         {

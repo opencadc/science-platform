@@ -1400,7 +1400,7 @@
       "options": {
         "showHeader": true,
         "cellHeight": "sm",
-        "enablePagination": true,
+        "enablePagination": false,
         "sortBy": [
           {
             "displayName": "CPU requested",
@@ -3431,7 +3431,7 @@
       "options": {
         "showHeader": true,
         "cellHeight": "sm",
-        "enablePagination": true,
+        "enablePagination": false,
         "sortBy": [
           {
             "displayName": "Used",
@@ -4585,7 +4585,7 @@
       "options": {
         "showHeader": true,
         "cellHeight": "sm",
-        "enablePagination": true,
+        "enablePagination": false,
         "sortBy": [
           {
             "displayName": "CPU requested",
@@ -4593,7 +4593,7 @@
           }
         ],
         "footer": {
-          "show": true,
+          "show": false,
           "reducer": [
             "sum"
           ],
@@ -4699,7 +4699,7 @@
       "options": {
         "showHeader": true,
         "cellHeight": "sm",
-        "enablePagination": true,
+        "enablePagination": false,
         "sortBy": [
           {
             "displayName": "CPU requested",
@@ -4794,7 +4794,7 @@
       "options": {
         "showHeader": true,
         "cellHeight": "sm",
-        "enablePagination": true,
+        "enablePagination": false,
         "sortBy": [
           {
             "displayName": "CPU requested",

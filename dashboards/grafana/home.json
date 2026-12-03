@@ -929,7 +929,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(canfar:kind:cpu_used_cores{installation=~\"$installation\"})\n  / sum(canfar:kind:cpu_requested_cores{installation=~\"$installation\"})",
+          "expr": "(\n  sum(canfar:kind:cpu_used_cores{installation=~\"$installation\"})\n    / sum(canfar:kind:cpu_requested_cores{installation=~\"$installation\"})\n)\nor vector(0)",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": false,
@@ -1009,7 +1009,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(canfar:kind:memory_used_bytes{installation=~\"$installation\"})\n  / sum(canfar:kind:memory_requested_bytes{installation=~\"$installation\"})",
+          "expr": "(\n  sum(canfar:kind:memory_used_bytes{installation=~\"$installation\"})\n    / sum(canfar:kind:memory_requested_bytes{installation=~\"$installation\"})\n)\nor vector(0)",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": false,

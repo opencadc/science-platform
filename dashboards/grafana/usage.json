@@ -754,7 +754,7 @@
       "description": "GPU-hours consumed per user over the window, largest first. Ranked highest first and capped at the top 25; on a busy window far more users than that will have usage, so read this as the leaderboard rather than the whole population.",
       "targets": [
         {
-          "expr": "topk(25,\nsum by (label_canfar_net_username) (\n  sum_over_time(kube_pod_container_resource_requests{namespace=~\"$namespace\", resource=\"nvidia_com_gpu\"}[$window])\n  * on (namespace, pod) group_left (label_canfar_net_username) max_over_time(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\"}[$window])\n) * $scrape / 3600\n\n> 0\n)",
+          "expr": "topk(25,\nsum by (label_canfar_net_username) (\n  sum_over_time(kube_pod_container_resource_requests{namespace=~\"$namespace\", resource=\"nvidia_com_gpu\"}[$window])\n  * on (namespace, pod) group_left (label_canfar_net_username) max by (namespace, pod, label_canfar_net_username) (max_over_time(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\"}[$window]))\n) * $scrape / 3600\n\n> 0\n)",
           "refId": "A",
           "datasource": {
             "type": "prometheus",
@@ -970,7 +970,7 @@
       "description": "CPU core-hours per community, largest first. A single `default` bar means attribution is not being set at launch, not that the dimension is unused.",
       "targets": [
         {
-          "expr": "topk(25,\nsum by (label_canfar_net_community) (\n  increase(container_cpu_usage_seconds_total{namespace=~\"$namespace\", container!=\"\", container!=\"POD\"}[$window])\n  * on (namespace, pod) group_left (label_canfar_net_community) max_over_time(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community!=\"\"}[$window])\n) / 3600\n\n> 0\n)",
+          "expr": "topk(25,\nsum by (label_canfar_net_community) (\n  increase(container_cpu_usage_seconds_total{namespace=~\"$namespace\", container!=\"\", container!=\"POD\"}[$window])\n  * on (namespace, pod) group_left (label_canfar_net_community) max by (namespace, pod, label_canfar_net_community) (max_over_time(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community!=\"\"}[$window]))\n) / 3600\n\n> 0\n)",
           "refId": "A",
           "datasource": {
             "type": "prometheus",
@@ -1071,7 +1071,7 @@
       "description": "CPU core-hours per ClusterQueue, largest first. Kueue adds this label to the pod at admission; it is not written by Skaha.",
       "targets": [
         {
-          "expr": "topk(25,\nsum by (label_kueue_x_k8s_io_cluster_queue_name) (\n  increase(container_cpu_usage_seconds_total{namespace=~\"$namespace\", container!=\"\", container!=\"POD\"}[$window])\n  * on (namespace, pod) group_left (label_kueue_x_k8s_io_cluster_queue_name) max_over_time(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_kueue_x_k8s_io_cluster_queue_name!=\"\"}[$window])\n) / 3600\n\n> 0\n)",
+          "expr": "topk(25,\nsum by (label_kueue_x_k8s_io_cluster_queue_name) (\n  increase(container_cpu_usage_seconds_total{namespace=~\"$namespace\", container!=\"\", container!=\"POD\"}[$window])\n  * on (namespace, pod) group_left (label_kueue_x_k8s_io_cluster_queue_name) max by (namespace, pod, label_kueue_x_k8s_io_cluster_queue_name) (max_over_time(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_kueue_x_k8s_io_cluster_queue_name!=\"\"}[$window]))\n) / 3600\n\n> 0\n)",
           "refId": "A",
           "datasource": {
             "type": "prometheus",
@@ -1172,7 +1172,7 @@
       "description": "Memory GiB-hours per community, largest first. A single `default` bar means attribution is not being set at launch, not that the dimension is unused.",
       "targets": [
         {
-          "expr": "topk(25,\nsum by (label_canfar_net_community) (\n  sum_over_time(container_memory_working_set_bytes{namespace=~\"$namespace\", container!=\"\", container!=\"POD\"}[$window])\n  * on (namespace, pod) group_left (label_canfar_net_community) max_over_time(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community!=\"\"}[$window])\n) * $scrape / 3600 / 1024^3\n\n> 0\n)",
+          "expr": "topk(25,\nsum by (label_canfar_net_community) (\n  sum_over_time(container_memory_working_set_bytes{namespace=~\"$namespace\", container!=\"\", container!=\"POD\"}[$window])\n  * on (namespace, pod) group_left (label_canfar_net_community) max by (namespace, pod, label_canfar_net_community) (max_over_time(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community!=\"\"}[$window]))\n) * $scrape / 3600 / 1024^3\n\n> 0\n)",
           "refId": "A",
           "datasource": {
             "type": "prometheus",
@@ -1273,7 +1273,7 @@
       "description": "Memory GiB-hours per ClusterQueue, largest first. Kueue adds this label to the pod at admission; it is not written by Skaha.",
       "targets": [
         {
-          "expr": "topk(25,\nsum by (label_kueue_x_k8s_io_cluster_queue_name) (\n  sum_over_time(container_memory_working_set_bytes{namespace=~\"$namespace\", container!=\"\", container!=\"POD\"}[$window])\n  * on (namespace, pod) group_left (label_kueue_x_k8s_io_cluster_queue_name) max_over_time(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_kueue_x_k8s_io_cluster_queue_name!=\"\"}[$window])\n) * $scrape / 3600 / 1024^3\n\n> 0\n)",
+          "expr": "topk(25,\nsum by (label_kueue_x_k8s_io_cluster_queue_name) (\n  sum_over_time(container_memory_working_set_bytes{namespace=~\"$namespace\", container!=\"\", container!=\"POD\"}[$window])\n  * on (namespace, pod) group_left (label_kueue_x_k8s_io_cluster_queue_name) max by (namespace, pod, label_kueue_x_k8s_io_cluster_queue_name) (max_over_time(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_kueue_x_k8s_io_cluster_queue_name!=\"\"}[$window]))\n) * $scrape / 3600 / 1024^3\n\n> 0\n)",
           "refId": "A",
           "datasource": {
             "type": "prometheus",
@@ -1590,7 +1590,7 @@
       "description": "GPU-hours per session kind over the window, largest first.",
       "targets": [
         {
-          "expr": "sum by (label_canfar_net_kind) (\n  sum_over_time(kube_pod_container_resource_requests{namespace=~\"$namespace\", resource=\"nvidia_com_gpu\"}[$window])\n  * on (namespace, pod) group_left (label_canfar_net_kind) max_over_time(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_kind!=\"\"}[$window])\n) * $scrape / 3600\n> 0",
+          "expr": "sum by (label_canfar_net_kind) (\n  sum_over_time(kube_pod_container_resource_requests{namespace=~\"$namespace\", resource=\"nvidia_com_gpu\"}[$window])\n  * on (namespace, pod) group_left (label_canfar_net_kind) max by (namespace, pod, label_canfar_net_kind) (max_over_time(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_kind!=\"\"}[$window]))\n) * $scrape / 3600\n> 0",
           "refId": "A",
           "datasource": {
             "type": "prometheus",
@@ -1906,7 +1906,7 @@
       "description": "Session-hours divided by distinct sessions launched. A platform of many short sessions behaves very differently from one of few long ones, and the two totals beside this cannot show which you have. From the canfar:* rollups (one sample a minute), so it covers only the time since the recording rules were deployed.",
       "targets": [
         {
-          "expr": "sum(sum_over_time(canfar:kind:sessions{installation=~\"$installation\"}[$window])) * 60\n/ (count(count by (label_canfar_net_id) (max_over_time(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\"}[$window]))) > 0)",
+          "expr": "sum(sum_over_time(canfar:kind:sessions{installation=~\"$installation\"}[$window])) * 60\n/ (count(count by (installation, namespace, pod) (max_over_time(canfar:session:info{installation=~\"$installation\"}[$window]))) > 0)",
           "refId": "A",
           "datasource": {
             "type": "prometheus",
@@ -2313,7 +2313,7 @@
       "options": {
         "showHeader": true,
         "cellHeight": "sm",
-        "enablePagination": true,
+        "enablePagination": false,
         "sortBy": [
           {
             "displayName": "CPU requested",
@@ -2321,7 +2321,7 @@
           }
         ],
         "footer": {
-          "show": true,
+          "show": false,
           "reducer": [
             "sum"
           ],
@@ -2439,7 +2439,7 @@
       "options": {
         "showHeader": true,
         "cellHeight": "sm",
-        "enablePagination": true,
+        "enablePagination": false,
         "sortBy": [
           {
             "displayName": "CPU requested",
@@ -2452,14 +2452,17 @@
             "sum"
           ],
           "countRows": false,
-          "fields": ""
+          "fields": [
+            "Pods",
+            "Pods under 10% CPU"
+          ]
         }
       },
       "gridPos": {
         "x": 0,
         "y": 86,
         "w": 24,
-        "h": 6
+        "h": 8
       },
       "transformations": [
         {
