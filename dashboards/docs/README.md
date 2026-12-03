@@ -139,7 +139,7 @@ so every output carries `installation`.
 |---|---|---|
 | `canfar-sessions` | 1m | `canfar:session:info`, one series per running session pod with `user`, `kind`, `flavor`, `community`, `project`; per-pod CPU and memory requested, limit and used; `queue_wait_seconds` (Job start minus creation) |
 | `canfar-rollups` | 1m | `canfar:kind:*` and `canfar:user:*` sums; `canfar:kind:idle_sessions` (under 0.05 cores averaged over an hour, still running); `canfar:installation:queued_sessions` and `oldest_queued_seconds` |
-| `canfar-daily` | 1h | per kind over a trailing day: pods, users, pods under 10% CPU, and P10, P25, P50, P75, P90 and max of each pod's own peak CPU and memory, requested and used |
+| `canfar-daily`, `canfar-daily-memory` | 1h | per kind over a trailing day: pods, users, pods under 10% CPU, and P10, P25, P50, P75, P90 and max of each pod's own peak CPU and memory, requested and used |
 
 Home, Sessions' trends, Usage and Health's queue-wait panel read these. Rollups start when
 the rules are first synced, so anything reading them has no history before that, and how

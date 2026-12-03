@@ -250,3 +250,9 @@ def test_probe_series_are_range_reads(path: Path) -> None:
         if PROBE.search(body) and not ranged
     ]
     assert not bare, f"{path.name}: probe series read without a range: {bare}"
+
+
+def test_rule_groups_fit_the_ruler_limit() -> None:
+    """The Mimir ruler on keel-prod rejects a group of more than 20 rules."""
+    rules = yaml.safe_load((DASHBOARDS.parent / "mimir" / "rules.yaml").read_text(encoding="utf-8"))
+    assert {g["name"]: len(g["rules"]) for g in rules["groups"] if len(g["rules"]) > 20} == {}

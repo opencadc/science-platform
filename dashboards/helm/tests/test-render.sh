@@ -70,7 +70,7 @@ if [[ $(grep -c -F 'record: canfar_installation_info' <<<"${live}") -ne 4 ]]; th
     exit 1
 fi
 # The static groups from mimir/rules.yaml follow, in the same file and rule namespace.
-for group in canfar-sessions canfar-rollups canfar-daily; do
+for group in canfar-sessions canfar-rollups canfar-daily canfar-daily-memory; do
     assert_contains "${live}" "name: ${group}"
 done
 assert_contains "${live}" 'and on (namespace, pod) canfar:session:info'

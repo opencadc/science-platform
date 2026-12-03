@@ -169,6 +169,11 @@ groups:
       - record: canfar:kind:cpu_used_cores:pod_max_1d
         expr: max by (installation, kind) (max_over_time(canfar:session:cpu_used_cores[1d]))
         labels: {quantile: "1"}
+
+  # The memory half of the daily summary: the Mimir ruler on keel-prod allows 20 rules a group.
+  - name: canfar-daily-memory
+    interval: 1h
+    rules:
       - record: canfar:kind:memory_requested_bytes:pod_max_1d
         expr: quantile by (installation, kind) (0.1, max_over_time(canfar:session:memory_requested_bytes[1d]))
         labels: {quantile: "0.1"}

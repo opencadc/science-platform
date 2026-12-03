@@ -45,6 +45,9 @@ this. A dev install also gets a pre-delete Job that removes its rule namespace o
 {{- if not $inst }}
   {{- fail "rules.enabled needs installations; an empty sync would delete every rule in the rule namespace" -}}
 {{- end }}
+{{- if gt (len $inst) 10 }}
+  {{- fail "installations: at most 10; canfar_installation_info records 2 rules each and the Mimir ruler allows 20 rules a group" -}}
+{{- end }}
 {{- $address := required "rules.mimirAddress is required when rules.enabled is true" $rules.mimirAddress }}
 {{- $ruleNamespace := include "canfar-dashboards.ruleNamespace" . }}
 {{- $name := printf "%s-rules" (include "canfar-dashboards.fullname" .) | trunc 63 | trimSuffix "-" }}
