@@ -30,7 +30,8 @@ _UNIT_SUFFIXES = {"s": "_seconds", "1": ""}
 _SERIES = re.compile(r'\{"(canfar\.metrics\.[a-z_.]+)"([^}]*)\}')
 _MATCHER = re.compile(r'"?([A-Za-z_][A-Za-z0-9_.]*)"?\s*(=~|!~|!=|=)\s*"([^"]*)"')
 _GROUPING = re.compile(r"\b(?:by|without)\s*\(([^)]*)\)")
-_PROMETHEUS_LABELS = {"job", "instance", "le"}
+# k8s.namespace.name is a resource attribute the receiver promotes to a label.
+_PROMETHEUS_LABELS = {"job", "instance", "le", "k8s.namespace.name"}
 _ALLOWED_VALUES = {
     "cache.backend": instruments._BACKENDS,  # noqa: SLF001
     "cache.result": instruments._CACHE_RESULTS,  # noqa: SLF001

@@ -17,7 +17,7 @@ in [`../mimir`](../mimir) to the Mimir ruler.
 | **Usage** | `canfar-usage` | installation | Who consumed what over the last day, week, month or all time, and what does a typical session of each kind use? |
 | **Session Drilldown** | `canfar-drilldown` | installation | What exactly did this one session do? |
 | **Health** | `canfar-health` | installation | Are the probes passing, is anything queued, terminated, evicted or OOM-killed, and does every installation report? |
-| **Platform Services** | `canfar-services` | installation | Is the Skaha API and its supporting deployment healthy, and what is the application itself reporting? |
+| **Platform Services** | `canfar-services` | installation | Is every workload in the system namespace up, what traffic reaches it, and what do Skaha and the Metrics API report? |
 | **Cluster** | `canfar-cluster` | shared | Do we have room, is Kueue admitting, is any node in an OOM loop, and how do the nodes benchmark? |
 
 209 panels across seven dashboards. Every dashboard links to Home, and Home's "Where
@@ -98,13 +98,15 @@ install owns each rule namespace. The Job only talks to Mimir over HTTP: its Ser
 has no Role and no mounted token. The render fails if two installations, or both roles of
 one, claim the same namespace: they would show each other's sessions.
 
-The identity reaches a query one of three ways, and every selector on an
+The identity reaches a query one of these ways, and every selector on an
 installation-scoped dashboard uses one:
 
 | Series | Scoped by | How |
 |---|---|---|
 | Scraped (kube-state-metrics, cAdvisor, kubelet, Kueue LocalQueue) | `namespace=~"$namespace"` or `"$system_namespace"` | hidden variables derived from `$installation` through `canfar_installation_info` |
-| OTLP from Skaha and Metrics | `job=~"${installation:regex}/skaha-controller"` / `…/skaha-metrics"` | the chart sets `OTEL_RESOURCE_ATTRIBUTES=service.namespace=<id>`, so the receiver builds `job` as `<id>/<service.name>` |
+| OTLP from the Metrics API | `"k8s.namespace.name"=~"$system_namespace"` | the service sets the resource attribute and the receiver promotes it to a label |
+| OTLP from Skaha | `job=~"(.+/)?skaha-controller"` joined to `kube_pod_info{namespace=~"$system_namespace"}` | Skaha's series carry no namespace; `target_info`'s `host.name` is the pod name, so the join finds the namespace |
+| Traefik (`traefik_service_*`) | `service=~"(${system_namespace:regex})-.+"` | Traefik names each backend `<namespace>-<service>-<port>@kubernetes` |
 | Recorded per installation | `installation=~"$installation"` | the rule stamps the label |
 
 `$installation` is multi-select with All; its `allValue` is unset, so All expands to the
@@ -258,27 +260,29 @@ LocalQueue backlog need Kueue.
 
 ## Application metrics over OpenTelemetry
 
-Platform Services carries four rows fed by OpenTelemetry rather than by the exporters
-above. Skaha is instrumented by the OpenTelemetry Java agent baked into its image; the
+Platform Services opens with the system namespace's workloads (kube-state-metrics and
+cAdvisor) and the traffic Traefik routes to them, which covers every service whether or not
+it exports anything. Four rows then come from OpenTelemetry. Skaha is instrumented by the OpenTelemetry Java agent baked into its image; the
 metrics service records its own instruments with the Python SDK and has no HTTP-framework
 instrumentation, because a raw request path would put user and session names into labels.
 Both push OTLP.
 
 | Row | Kind | Collapsed |
 |---|---|---|
-| Skaha API — requests and latency | generic | no |
+| Skaha API | generic | no |
 | Skaha JVM runtime | runtime, Java-only | **yes** |
-| Metrics API — requests and latency | generic | no |
-| Metrics API — cache and sources | bespoke | no |
+| Metrics API | generic plus cache and sources | no |
+| Metrics API cache internals | bespoke | **yes** |
 
 **The generic row is a template, deliberately identical per service.** Adding a third
 instrumented service means copying that row and changing two things: the service name in
-`job=~"${installation:regex}/<service>"` and the metric flavour. Panel titles repeat across rows on purpose — the row header is what
+the scope (the Metrics form when the service sets `k8s.namespace.name`, the Skaha join when
+it does not) and the metric flavour. Panel titles repeat across rows on purpose — the row header is what
 disambiguates them, and Grafana keys panels by id, not title.
 
 | Panel | Expression shape |
 |---|---|
-| Replicas reporting | `count(group by (instance) (target_info{job=~"${installation:regex}/<service>"}))` — the job must name the service, since `target_info` is emitted by every OTLP service |
+| Replicas reporting | `count(target_info{…})` — the selector must name the service, since `target_info` is emitted by every OTLP service |
 | Requests per second | `sum(rate({"<count metric>"}[$__rate_interval]))` |
 | Server error ratio | 5xx over total, numerator `or vector(0)` so no-errors reads as 0%, denominator guarded `> 0` so no-traffic reads as No data |
 | p95 | `histogram_quantile(0.95, …[$__range])` — whole range, since sparse traffic empties a short window |
@@ -364,10 +368,10 @@ as method plus `server.address:server.port`, which is as specific as the metric 
 The metrics service's only outbound dependency on the request path is Redis, shown per
 operation (`observe`, `publish`, `cooldown`, `release`, `ping`).
 
-The service names are fixed by the chart (`skaha-controller`, `skaha-metrics`), and the
-installation id prefixes them as `service.namespace`, so `job` is
-`<installation>/<service>` and two installations never merge. A service exporting without
-that resource attribute has a bare `job` and does not appear here at all.
+The service names are fixed by the chart (`skaha-controller`, `skaha-metrics`). The new
+chart also prefixes them with the installation id as `service.namespace`, making `job`
+`<installation>/<service>`; installations deployed before that export a bare `job`. The
+selectors accept both forms, and scope by namespace instead, so either reports here.
 
 A health probe can dominate request volume — on one deployment during development the
 readiness probe was over 99.9% of all requests the metrics service saw. Skaha's rate and

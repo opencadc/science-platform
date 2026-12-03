@@ -4,8 +4,11 @@ All CANFAR installations share one Prometheus, Mimir and Grafana, so a selector 
 names no installation silently sums them all. Each dashboard is exactly one of:
 
 - installation-scoped: it has the ``$installation`` variable, and every selector carries
-  ``namespace=~"$namespace"`` / ``"$system_namespace"``, ``job=~"$installation/<service>"``
-  or ``installation=~"$installation"``;
+  ``namespace=~"$namespace"`` / ``"$system_namespace"``, ``job=~"$installation/<service>"``,
+  ``installation=~"$installation"``, the Metrics API's ``"k8s.namespace.name"`` or Traefik's
+  ``service=~"($system_namespace)-..."``. Skaha's OpenTelemetry series carry no namespace, so
+  a ``job=~"(.+/)?<service>"`` selector counts as scoped when its query joins target_info's
+  pod to ``kube_pod_info{namespace=~"$system_namespace"}``;
 - tagged ``shared``: cluster-wide, and it references none of those variables.
 
 Probe series are pushed once per run, so they are read only through a range function.
@@ -41,6 +44,12 @@ SCOPE = re.compile(
     r'(?<![a-z_])(?:exported_)?namespace=~"\$(?:system_)?namespace"'
     r'|(?<![a-z_])job=~"\$installation/[a-z0-9-]+"'
     r'|(?<![a-z_])installation=~"\$installation"'
+    r'|"k8s\.namespace\.name"=~"\$system_namespace"'
+    r'|(?<![a-z_])service=~"\(\$system_namespace\)-[^"]*"'
+)
+OTLP_JOB = re.compile(r'job=~"\(\.\+/\)\?[a-z0-9-]+"')
+POD_JOIN = re.compile(
+    r'on \(pod\) group_left \(\) max by \(pod\) \(kube_pod_info\{namespace=~"\$system_namespace"\}\)'
 )
 PROBE = re.compile(r'job=~"[^"]*/perfpulse"')
 UNSCOPED_OK = {"canfar_installation_info"}
@@ -138,7 +147,9 @@ def _unscoped(path: Path) -> list[tuple[int | None, str, str]]:
         (panel, where, f"{metric}{body[:90]}")
         for panel, where, expr in queries(_load(path))
         for metric, body, _ in selectors(expr)
-        if metric not in UNSCOPED_OK and not SCOPE.search(body)
+        if metric not in UNSCOPED_OK
+        and not SCOPE.search(body)
+        and not (OTLP_JOB.search(body) and POD_JOIN.search(expr))
     ]
 
 
