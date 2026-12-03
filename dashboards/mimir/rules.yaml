@@ -1,7 +1,8 @@
-# Recording rules for the CANFAR dashboards, in the Mimir ruler namespace `canfar`.
+# Recording rules for the CANFAR dashboards, in the Mimir ruler namespace `canfar`
+# (`canfar-dev` for a dev install).
 #
-# templates/mimir-rules.yaml renders these groups after `canfar-installations` (recorded
-# from grafanaDashboards.installations) and syncs both with `mimirtool rules sync`. Every
+# helm/templates/rules.yaml renders these groups after `canfar-installations` (recorded
+# from `installations`) and syncs both with `mimirtool rules sync`. Every
 # rule here joins on canfar_installation_info, so each output carries `installation`.
 # Rules in one group run in order, so later rules may read earlier ones.
 groups:

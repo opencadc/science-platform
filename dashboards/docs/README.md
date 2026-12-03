@@ -5,8 +5,10 @@ row per installation, sessions and their efficiency, cumulative usage, one sessi
 detail, platform health with synthetic probes, the CANFAR control plane, and the shared
 cluster underneath.
 
-Plain Grafana JSON. Edit here, or edit in the Grafana UI and export back over the file.
-The Helm chart turns each one into a ConfigMap that the Grafana sidecar collects.
+Plain Grafana JSON in [`../grafana`](../grafana). Edit there, or edit in the Grafana UI
+and export back over the file. The `canfar-dashboards` chart in [`../helm`](../helm) turns
+each one into a ConfigMap that the Grafana sidecar collects, and pushes the recording rules
+in [`../mimir`](../mimir) to the Mimir ruler.
 
 | Dashboard | uid | Scope | Question it answers |
 |---|---|---|---|
@@ -29,68 +31,72 @@ upgrade; delete any copy Grafana keeps by hand.
 
 ## Deploying
 
-Off by default:
+The `canfar-dashboards` chart installs on its own, or through the Skaha chart, which
+imports it under the `grafanaDashboards` key (off by default). Either way, install it
+**once** per Grafana. Dashboard uids are fixed strings and global to a Grafana
+organisation, so two installs pointing at the same Grafana write ConfigMaps with the same
+uids, and the sidecar imports whichever it wrote last. The `grafana_folder` annotation
+files them differently but does **not** separate a uid.
 
-```yaml
-grafanaDashboards:
-  enabled: true
-  folder: CANFAR Science Platform
-  datasourceUid: mimir
-  datasourceName: Mimir
-```
+The dashboards describe every installation sharing a Grafana, so one install carries an
+`installations` map spanning them all. Where they share one cluster and one Grafana, their
+metrics are already in one backend and differ only by namespace and OTLP job, so the
+`$installation` picker spans them, rather than one install per environment.
 
-Enable on **one** release only. Dashboard uids are fixed strings, and a uid is global to
-a Grafana organisation, so two releases pointing at the same Grafana render ConfigMaps
-carrying identical uids and the sidecar imports whichever it wrote last. The
-`grafana_folder` annotation files them differently but does **not** disambiguate a uid —
-installing per environment into separate folders does not work without templating the
-uids as well.
-
-That is why the ConfigMaps default to a namespace of their own rather than a release's.
-Where several installations share one cluster and one Grafana, their metrics are already
-in one backend and differ only by namespace and OTLP job, so the right shape is one
-install whose `$installation` picker spans them — not one install per environment. The
-dashboards are a cluster-scoped artifact, and `canfar-dashboards` says so.
-
-```yaml
-grafanaDashboards:
-  namespace: canfar-dashboards   # "" falls back to the release namespace
-  namespaceCreate: false         # true to have the chart create it
-```
-
-The namespace must be one the Grafana sidecar watches. If the sidecar is namespace-scoped
-(`SIDECAR_DASHBOARDS_NAMESPACE`, or `sidecar.dashboards.searchNamespace` in the Grafana
-chart) and does not watch it, the ConfigMaps are collected by nobody and **nothing reports
-an error** — the dashboards simply never appear.
+The ConfigMaps go in the release namespace unless `namespace` names another; through the
+Skaha chart they default to `canfar-dashboards`. That namespace must be one the Grafana
+sidecar watches. If the sidecar is namespace-scoped (`SIDECAR_DASHBOARDS_NAMESPACE`, or
+`sidecar.dashboards.searchNamespace` in the Grafana chart) and does not watch it, nobody
+collects the ConfigMaps and **nothing reports an error**: the dashboards never appear.
 
 `datasourceUid` must name a Prometheus-type data source that exists in the target
 Grafana. See the note on the seeded data source under [Conventions](#conventions-worth-preserving-when-editing)
 for why an unresolvable value fails silently rather than loudly.
 
+### A dev set beside the live one
+
+`dev: true` installs a second set that the live one never sees. The dashboards go in the
+`CANFAR Science Platform Dev` folder with `-dev` on every uid, link and tag, and the rules
+go in the `canfar-dev` Mimir rule namespace. `folder`, `uidSuffix` and `rules.namespace`
+override any of the three. On keel-prod, from the repository root:
+
+```bash
+helm upgrade --install canfar-dashboards-dev dashboards/helm -n canfar-dashboards-dev \
+  --create-namespace -f dashboards/helm/keel-prod-values.yaml --set dev=true
+```
+
+Edit, add or delete a JSON file under `grafana/` and run the same command again: Helm
+updates, adds or removes the matching ConfigMap, and the rules Job re-syncs. `helm
+uninstall canfar-dashboards-dev -n canfar-dashboards-dev` removes the dashboards and, in a
+dev install only, runs a Job that deletes the `canfar-dev` rule namespace. A recorded
+series does not carry its rule namespace, so the dev and live rules write the same series:
+run one set of rules at a time.
+
 ## Installation identity
 
 An installation is one Skaha release; its id is the release name (`canfar-skaha-prod`,
 `src-skaha-staging`, …). All installations sharing a Grafana are listed once, on the
-release that ships the dashboards:
+install that ships the dashboards ([`../helm/keel-prod-values.yaml`](../helm/keel-prod-values.yaml)
+lists keel-prod's):
 
 ```yaml
-grafanaDashboards:
-  installations:
-    canfar-skaha-prod: {system: canfar-system-production, workloads: canfar-workloads}
-    canfar-skaha-staging: {system: canfar-system-staging, workloads: canfar-staging-workloads}
-  rules:
-    enabled: true
-    mimirAddress: http://mimir-distributed-gateway.monitoring.svc
+installations:
+  canfar-skaha-prod: {system: canfar-system-production, workloads: canfar-workloads}
+  canfar-skaha-staging: {system: canfar-system-staging, workloads: canfar-staging-workloads}
+rules:
+  enabled: true
+  mimirAddress: http://mimir-distributed-gateway.monitoring.svc
 ```
 
-`helm/templates/mimir-rules.yaml` renders the map into one Mimir rule group recording
+`templates/rules.yaml` renders the map into one Mimir rule group recording
 `canfar_installation_info{installation, role, namespace} 1`, one series per installation
 and role (`system` is where Skaha and Metrics run, `workloads` where sessions run). A
-post-install / Argo CD PostSync Job pushes it with `mimirtool rules sync --id=anonymous
---namespaces=canfar`, because PrometheusRule is forbidden on keel-prod. sync deletes any
-group in the `canfar` rule namespace that it did not render, so enable `rules` on exactly
-one release. The render fails if two installations, or both roles of one, claim the same
-namespace: they would show each other's sessions.
+post-install / Argo CD PostSync Job pushes it with `mimirtool rules sync --id=anonymous`,
+because PrometheusRule is forbidden on keel-prod. sync deletes any group in its rule
+namespace (`canfar`, or `canfar-dev` for a dev install) that it did not render, so one
+install owns each rule namespace. The Job only talks to Mimir over HTTP: its ServiceAccount
+has no Role and no mounted token. The render fails if two installations, or both roles of
+one, claim the same namespace: they would show each other's sessions.
 
 The identity reaches a query one of three ways, and every selector on an
 installation-scoped dashboard uses one:
@@ -120,11 +126,11 @@ map entries that report nothing.
 - a variable a query uses but the dashboard does not define;
 - a Home query using any variable other than `$installation` (its first row repeats per
   installation);
-- a `canfar:*` series a dashboard reads that `rules.yaml` does not record.
+- a `canfar:*` series a dashboard reads that `mimir/rules.yaml` does not record.
 
 ## Recording rules
 
-[`rules.yaml`](rules.yaml) holds the static recording rules; the chart appends them to
+[`mimir/rules.yaml`](../mimir/rules.yaml) holds the static recording rules; the chart appends them to
 the `canfar_installation_info` group in the same Mimir rule namespace, so one
 `mimirtool rules sync` owns all of it. Every rule joins on the installation info series,
 so every output carries `installation`.
@@ -150,14 +156,14 @@ probe's CronJob last succeeded and last ran) and the probe trends; Cluster shows
 benchmarks. Freshness reads `kube_cronjob_status_*` joined on the CronJob's
 `perfpulse.opencadc.org/probe` label, so a probe that stopped pushing still shows its age.
 
-The remaining placeholders are substituted by `helm/templates/grafana-dashboards.yaml` at
+The remaining placeholders are substituted by `helm/templates/dashboards.yaml` at
 render time:
 
 | Placeholder | Substituted with |
 |---|---|
-| `__CANFAR_DS_UID__` / `__CANFAR_DS_NAME__` | `grafanaDashboards.datasourceUid` / `datasourceName` |
-| `__CANFAR_LOKI_UID__` / `__CANFAR_LOKI_NAME__` | `grafanaDashboards.lokiDatasourceUid` / `lokiDatasourceName` |
-| `__CANFAR_SCRAPE_S__` | `grafanaDashboards.scrapeIntervalSeconds` |
+| `__CANFAR_DS_UID__` / `__CANFAR_DS_NAME__` | `datasourceUid` / `datasourceName` |
+| `__CANFAR_LOKI_UID__` / `__CANFAR_LOKI_NAME__` | `lokiDatasourceUid` / `lokiDatasourceName` |
+| `__CANFAR_SCRAPE_S__` | `scrapeIntervalSeconds` |
 
 Substitution uses Helm's `replace`, **not `tpl`**. Grafana legend formats are written
 `{{label}}`, and `tpl` would try to evaluate them as Helm template actions. The template
@@ -515,7 +521,7 @@ CephFS's own recursive counters from inside a session.
 - **Rollups cover kind and user only.** The
   [CANFAR Metrics Collection](https://herzberg.atlassian.net/wiki/spaces/C/pages/2335047722/CANFAR+Metrics+Collection)
   page specifies a `canfar:id:*` to `canfar:user:*` to `canfar:project:*` to
-  `canfar:community:*` chain with tiered retention. [`rules.yaml`](rules.yaml) records the
+  `canfar:community:*` chain with tiered retention. [`mimir/rules.yaml`](../mimir/rules.yaml) records the
   session, kind and user levels; project, community and GPU rollups are unwritten, so
   those Usage panels still read raw series. Retention is a Mimir tenant setting.
 - **Ephemeral (local) storage usage is not measurable.** Requests and limits are exposed

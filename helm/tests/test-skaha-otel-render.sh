@@ -49,14 +49,6 @@ render_metrics_networkpolicy() {
         "$@"
 }
 
-render_mimir_rules() {
-    helm template mimir-rules-test "${chart_dir}" \
-        --show-only templates/mimir-rules.yaml \
-        "${metrics_required_args[@]}" \
-        --set deployment.skaha.sessions.userStorage.nodeURIPrefix=vos://storage.example.org~cavern \
-        "$@"
-}
-
 # assert_fails <render function> <expected error> [helm args...]
 assert_fails() {
     local render="$1"
@@ -533,104 +525,20 @@ for key in OTEL_RESOURCE_ATTRIBUTES METRICS_OTEL__SERVICE_NAME METRICS_OTEL__KUB
         --set "metrics.env.${key}=typed"
 done
 
-installations_values="$(mktemp)"
-cat >"${installations_values}" <<'EOF'
-grafanaDashboards:
-  installations:
-    canfar-skaha-prod: {system: canfar-system, workloads: canfar-workloads}
-    src-skaha-staging: {system: canfar-src-staging, workloads: canfar-src-workloads-staging}
-  rules:
-    enabled: true
-    mimirAddress: http://mimir.example.svc
-EOF
-mimir_rules_render="$(render_mimir_rules -f "${installations_values}")"
-assert_contains "${mimir_rules_render}" "$(cat <<'EOF'
-          - record: canfar_installation_info
-            expr: vector(1)
-            labels:
-              installation: "src-skaha-staging"
-              role: "workloads"
-              namespace: "canfar-src-workloads-staging"
-EOF
-)"
-assert_contains "${mimir_rules_render}" '    namespace: canfar'
-assert_contains "${mimir_rules_render}" 'argocd.argoproj.io/hook: PostSync'
-assert_contains "${mimir_rules_render}" 'helm.sh/hook: post-install,post-upgrade'
-assert_contains "${mimir_rules_render}" '- --address=http://mimir.example.svc'
-assert_contains "${mimir_rules_render}" '- --namespaces=canfar'
-if [[ $(grep -c -F 'record: canfar_installation_info' <<<"${mimir_rules_render}") -ne 4 ]]; then
-    printf 'Expected one canfar_installation_info rule per installation and role\n' >&2
-    exit 1
-fi
-# The static groups from dashboards/rules.yaml follow, in the same file and rule namespace.
-for group in canfar-sessions canfar-rollups canfar-daily; do
-    assert_contains "${mimir_rules_render}" "name: ${group}"
-done
-assert_contains "${mimir_rules_render}" 'record: canfar:session:info'
-assert_contains "${mimir_rules_render}" 'and on (namespace, pod) canfar:session:info'
-if [[ $(grep -c -F 'record: canfar:kind:cpu_used_cores:pod_max_1d' <<<"${mimir_rules_render}") -ne 6 ]]; then
-    printf 'Expected P10, P25, P50, P75, P90 and max of per-pod peak CPU used\n' >&2
-    exit 1
-fi
-
-assert_fails render_mimir_rules \
-    'namespace "canfar-system" is claimed by both canfar-skaha-prod.system and src-skaha-staging.workloads' \
-    -f "${installations_values}" \
-    --set grafanaDashboards.installations.src-skaha-staging.workloads=canfar-system
-assert_fails render_mimir_rules \
-    'namespace "canfar-system" is claimed by both canfar-skaha-prod.system and canfar-skaha-prod.workloads' \
-    -f "${installations_values}" \
-    --set grafanaDashboards.installations.canfar-skaha-prod.workloads=canfar-system
-assert_fails render_mimir_rules \
-    "grafanaDashboards.rules.mimirAddress is required" \
-    -f "${installations_values}" \
-    --set grafanaDashboards.rules.mimirAddress=
-assert_fails render_mimir_rules \
-    "grafanaDashboards.rules.enabled needs grafanaDashboards.installations" \
-    --set grafanaDashboards.rules.enabled=true
-# The map is checked even when the rules Job is off.
-assert_fails render_metrics_deployment \
-    'namespace "canfar-system" is claimed by both' \
-    -f "${installations_values}" \
-    --set grafanaDashboards.rules.enabled=false \
-    --set grafanaDashboards.installations.src-skaha-staging.system=canfar-system
-dev_rules_render="$(render_mimir_rules -f "${installations_values}" --set grafanaDashboards.rules.namespace=canfar-dev)"
-assert_contains "${dev_rules_render}" '    namespace: canfar-dev'
-assert_contains "${dev_rules_render}" '- --namespaces=canfar-dev'
-assert_fails render_mimir_rules \
-    'grafanaDashboards.rules.namespace "Canfar Dev" must be' \
-    -f "${installations_values}" \
-    --set-string 'grafanaDashboards.rules.namespace=Canfar Dev'
-rm -f "${installations_values}"
-
-# A second dashboard set (dev) gets its own uids, links and tag, so it never replaces the live set.
+# The canfar-dashboards chart (dashboards/helm, with its own tests) renders through the
+# grafanaDashboards alias only when enabled, into the configured namespace.
 render_dashboards() {
     helm template dashboards-test "${chart_dir}" \
-        --show-only templates/grafana-dashboards.yaml \
         "${metrics_required_args[@]}" \
         --set deployment.skaha.sessions.userStorage.nodeURIPrefix=vos://storage.example.org~cavern \
-        --set grafanaDashboards.enabled=true \
         "$@"
 }
-live_dashboards="$(render_dashboards)"
-dev_dashboards="$(render_dashboards --set grafanaDashboards.uidSuffix=-dev --set 'grafanaDashboards.folder=CANFAR Dev')"
-assert_contains "${live_dashboards}" '"uid": "canfar-home"'
-assert_contains "${dev_dashboards}" 'grafana_folder: "CANFAR Dev"'
-assert_contains "${dev_dashboards}" 'canfar-home-dev.json: |-'
-assert_contains "${dev_dashboards}" '"uid": "canfar-home-dev"'
-assert_contains "${dev_dashboards}" '/d/canfar-drilldown-dev'
-assert_contains "${dev_dashboards}" '"canfar-dev"'
-if grep -Eo '"uid": "canfar-[a-z-]+"|/d/canfar-[a-z-]+' <<<"${dev_dashboards}" | grep -Ev -- '-dev"?$'; then
-    printf 'Expected every dev dashboard uid and link above to carry -dev\n' >&2
-    exit 1
-fi
-if [[ $(grep -c '^kind: ConfigMap' <<<"${dev_dashboards}") -ne $(grep -c '"uid": "canfar-[a-z-]*-dev"' <<<"${dev_dashboards}") ]]; then
-    printf 'Expected one -dev uid per dashboard ConfigMap\n' >&2
-    exit 1
-fi
-assert_fails render_dashboards \
-    'grafanaDashboards.uidSuffix "dev" must be lowercase' \
-    --set grafanaDashboards.uidSuffix=dev
+assert_not_contains "$(render_dashboards)" 'grafana_folder:'
+dashboards_render="$(render_dashboards --set grafanaDashboards.enabled=true)"
+assert_contains "${dashboards_render}" '# Source: skaha/charts/grafanaDashboards/templates/dashboards.yaml'
+assert_contains "${dashboards_render}" 'grafana_folder: "CANFAR Science Platform"'
+assert_contains "${dashboards_render}" 'name: dashboards-test-canfar-dashboards-home'
+assert_contains "${dashboards_render}" '  namespace: canfar-dashboards'
 
 long_release="release-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
 long_name_render="$(

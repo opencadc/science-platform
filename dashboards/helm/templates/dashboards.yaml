@@ -1,0 +1,61 @@
+{{/*
+One ConfigMap per dashboard in grafana/, labelled for the Grafana sidecar to collect and
+annotated with the folder to file it under.
+
+Nothing about one installation is baked into the JSON: the dashboards pick an installation
+from canfar_installation_info (templates/rules.yaml). The remaining data source and scrape
+placeholders are substituted with `replace` rather than `tpl`: Grafana legend formats are
+written as {{ "{{" }}label{{ "}}" }} and Helm would try to evaluate them.
+*/}}
+{{- $ctx := . -}}
+{{- $cfg := .Values -}}
+{{- $namespace := $cfg.namespace | default .Release.Namespace -}}
+{{- $suffix := include "canfar-dashboards.uidSuffix" . -}}
+{{- $files := .Files.Glob "grafana/*.json" -}}
+{{- if not $files }}
+  {{- fail "no dashboard JSON found under grafana/" -}}
+{{- end -}}
+{{- if and $cfg.namespaceCreate (ne .Release.Namespace $namespace) }}
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: {{ $namespace }}
+  labels:
+    {{- include "canfar-dashboards.labels" $ctx | nindent 4 }}
+{{- end }}
+{{- range $path, $_ := $files }}
+{{- $stem := trimSuffix ".json" (base $path) }}
+{{- $body := $ctx.Files.Get $path
+      | replace "__CANFAR_DS_UID__" $cfg.datasourceUid
+      | replace "__CANFAR_DS_NAME__" $cfg.datasourceName
+      | replace "__CANFAR_SCRAPE_S__" ($cfg.scrapeIntervalSeconds | toString)
+      | replace "__CANFAR_LOKI_UID__" $cfg.lokiDatasourceUid
+      | replace "__CANFAR_LOKI_NAME__" $cfg.lokiDatasourceName }}
+{{- with $suffix }}
+{{- $body = regexReplaceAll "\"uid\": \"(canfar-[a-z-]+)\"" $body (printf "\"uid\": \"${1}%s\"" .) }}
+{{- $body = regexReplaceAll "/d/(canfar-[a-z-]+)" $body (printf "/d/${1}%s" .) }}
+{{- $body = regexReplaceAll "\"canfar\"" $body (printf "\"canfar%s\"" .) }}
+{{- end }}
+{{- if regexMatch "__CANFAR_[A-Z_]+__" $body }}
+  {{- fail (printf "%s still contains an unsubstituted __CANFAR_*__ placeholder; add it to the replace chain in templates/dashboards.yaml" $path) -}}
+{{- end }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ printf "%s-%s%s" (include "canfar-dashboards.fullname" $ctx) $stem $suffix | trunc 63 | trimSuffix "-" }}
+  namespace: {{ $namespace }}
+  labels:
+    {{- include "canfar-dashboards.labels" $ctx | nindent 4 }}
+    {{ $cfg.sidecarLabel }}: {{ $cfg.sidecarLabelValue | quote }}
+  annotations:
+    grafana_folder: {{ include "canfar-dashboards.folder" $ctx | quote }}
+    {{- with $cfg.annotations }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+data:
+  {{/* Prefixed so the key is unique in the sidecar's shared dashboard directory. */}}
+  canfar-{{ $stem }}{{ $suffix }}.json: |-
+    {{- $body | nindent 4 }}
+{{- end }}

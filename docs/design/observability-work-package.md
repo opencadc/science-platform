@@ -282,10 +282,9 @@ against the code:
 
   In exchange, there are no cross-release lookups. Every wrong copy fails loudly, as an
   empty coverage row or a failing probe.
-- We accept that dashboards ship from the canfar prod Skaha chart: every edit needs a chart
-  release, and staging cannot preview them under the same uids. In exchange, there is no
-  new chart or release pipeline. If that cadence hurts, move dashboards and rules to their
-  own small chart.
+- Dashboards and rules live in their own small chart (`dashboards/helm`), which the Skaha
+  chart imports. A `dev` install of that chart previews changes beside the live set under
+  its own uids, folder and rule namespace, without a Skaha release.
 - We accept that scoped panels go empty for time ranges before the info rule existed.
 - We accept a hand-set `nodes: N`. In exchange, there is no DaemonSet and no node listing.
   Cluster shows nodes reporting against nodes in the pool.

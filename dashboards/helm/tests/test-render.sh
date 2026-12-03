@@ -1,0 +1,119 @@
+#!/usr/bin/env bash
+# Render checks for the canfar-dashboards chart.
+set -euo pipefail
+
+chart_dir="${1:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
+
+render() { helm template dashboards-test "${chart_dir}" "$@" 2>/dev/null; }
+
+assert_contains() {
+    if ! grep -Fq -- "$2" <<<"$1"; then
+        printf 'Expected render to contain:\n%s\n' "$2" >&2
+        exit 1
+    fi
+}
+
+assert_not_contains() {
+    if grep -Fq -- "$2" <<<"$1"; then
+        printf 'Expected render not to contain:\n%s\n' "$2" >&2
+        exit 1
+    fi
+}
+
+# assert_fails <expected error> [helm args...]
+assert_fails() {
+    local expected="$1" error
+    shift
+    if error="$(helm template dashboards-test "${chart_dir}" "$@" 2>&1 >/dev/null)"; then
+        printf 'Expected render to fail with: %s\n' "${expected}" >&2
+        exit 1
+    fi
+    if ! grep -Fq -- "${expected}" <<<"${error}"; then
+        printf 'Expected error %q, got:\n%s\n' "${expected}" "${error}" >&2
+        exit 1
+    fi
+}
+
+values="$(mktemp)"
+trap 'rm -f "${values}"' EXIT
+cat >"${values}" <<'EOF'
+installations:
+  canfar-skaha-prod: {system: canfar-system, workloads: canfar-workloads}
+  src-skaha-staging: {system: canfar-src-staging, workloads: canfar-src-workloads-staging}
+rules:
+  enabled: true
+  mimirAddress: http://mimir.example.svc
+EOF
+
+# Live set: plain uids, the live folder and the canfar rule namespace, no delete hook.
+live="$(render -f "${values}")"
+assert_contains "${live}" '"uid": "canfar-home"'
+assert_contains "${live}" 'grafana_folder: "CANFAR Science Platform"'
+assert_contains "${live}" '    namespace: canfar'
+assert_contains "${live}" '- --namespaces=canfar'
+assert_contains "${live}" 'argocd.argoproj.io/hook: PostSync'
+assert_contains "${live}" 'helm.sh/hook: post-install,post-upgrade'
+assert_contains "${live}" '- --address=http://mimir.example.svc'
+assert_contains "${live}" 'automountServiceAccountToken: false'
+assert_not_contains "${live}" 'delete-namespace'
+assert_contains "${live}" "$(cat <<'EOF'
+          - record: canfar_installation_info
+            expr: vector(1)
+            labels:
+              installation: "src-skaha-staging"
+              role: "workloads"
+              namespace: "canfar-src-workloads-staging"
+EOF
+)"
+if [[ $(grep -c -F 'record: canfar_installation_info' <<<"${live}") -ne 4 ]]; then
+    printf 'Expected one canfar_installation_info rule per installation and role\n' >&2
+    exit 1
+fi
+# The static groups from mimir/rules.yaml follow, in the same file and rule namespace.
+for group in canfar-sessions canfar-rollups canfar-daily; do
+    assert_contains "${live}" "name: ${group}"
+done
+assert_contains "${live}" 'and on (namespace, pod) canfar:session:info'
+if [[ $(grep -c -F 'record: canfar:kind:cpu_used_cores:pod_max_1d' <<<"${live}") -ne 6 ]]; then
+    printf 'Expected P10, P25, P50, P75, P90 and max of per-pod peak CPU used\n' >&2
+    exit 1
+fi
+
+# Dev set: its own uids, links, tag, folder and rule namespace, and a delete hook.
+dev="$(render -f "${values}" --set dev=true)"
+assert_contains "${dev}" 'grafana_folder: "CANFAR Science Platform Dev"'
+assert_contains "${dev}" 'canfar-home-dev.json: |-'
+assert_contains "${dev}" '"uid": "canfar-home-dev"'
+assert_contains "${dev}" '/d/canfar-drilldown-dev'
+assert_contains "${dev}" '"canfar-dev"'
+assert_contains "${dev}" '    namespace: canfar-dev'
+assert_contains "${dev}" '- --namespaces=canfar-dev'
+assert_contains "${dev}" 'helm.sh/hook: pre-delete'
+assert_contains "${dev}" '- delete-namespace'
+if grep -Eo '"uid": "canfar-[a-z-]+"|/d/canfar-[a-z-]+' <<<"${dev}" | grep -Ev -- '-dev"?$'; then
+    printf 'Expected every dev dashboard uid and link above to carry -dev\n' >&2
+    exit 1
+fi
+if [[ $(grep -c '"uid": "canfar-[a-z-]*-dev"' <<<"${dev}") -ne $(grep -c '^  canfar-.*-dev.json: |-' <<<"${dev}") ]]; then
+    printf 'Expected one -dev uid per dashboard ConfigMap\n' >&2
+    exit 1
+fi
+# Explicit settings win over the dev defaults.
+custom="$(render -f "${values}" --set dev=true --set folder=Mine --set uidSuffix=-try --set rules.namespace=canfar-try)"
+assert_contains "${custom}" 'grafana_folder: "Mine"'
+assert_contains "${custom}" '"uid": "canfar-home-try"'
+assert_contains "${custom}" '- --namespaces=canfar-try'
+
+assert_fails 'uidSuffix "dev" must be lowercase' --set uidSuffix=dev
+assert_fails 'rules.namespace "Canfar Dev" must be' -f "${values}" --set-string 'rules.namespace=Canfar Dev'
+assert_fails 'namespace "canfar-system" is claimed by both canfar-skaha-prod.system and src-skaha-staging.workloads' \
+    -f "${values}" --set installations.src-skaha-staging.workloads=canfar-system
+assert_fails 'namespace "canfar-system" is claimed by both canfar-skaha-prod.system and canfar-skaha-prod.workloads' \
+    -f "${values}" --set installations.canfar-skaha-prod.workloads=canfar-system
+assert_fails 'rules.mimirAddress is required' -f "${values}" --set rules.mimirAddress=
+assert_fails 'rules.enabled needs installations' --set rules.enabled=true
+# The map is checked even when the rules Job is off.
+assert_fails 'namespace "canfar-system" is claimed by both' \
+    -f "${values}" --set rules.enabled=false --set installations.src-skaha-staging.system=canfar-system
+
+printf 'canfar-dashboards render tests passed\n'

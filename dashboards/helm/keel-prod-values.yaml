@@ -1,0 +1,11 @@
+# keel-prod: the four installations sharing its Grafana and Mimir. Not packaged with the chart.
+#   helm upgrade --install canfar-dashboards-dev dashboards/helm -n canfar-dashboards-dev \
+#     --create-namespace -f dashboards/helm/keel-prod-values.yaml --set dev=true
+installations:
+  canfar-skaha-prod: {system: canfar-system-production, workloads: canfar-workloads}
+  canfar-skaha-staging: {system: canfar-system-staging, workloads: canfar-staging-workloads}
+  src-skaha-prod: {system: canfar-src-production, workloads: canfar-src-workloads}
+  src-skaha-staging: {system: canfar-src-staging, workloads: canfar-staging-src-workloads}
+rules:
+  enabled: true
+  mimirAddress: http://mimir-distributed-gateway.monitoring.svc

@@ -25,7 +25,7 @@ from opentelemetry.sdk.metrics.export import Histogram, InMemoryMetricReader, Su
 from metrics.telemetry import instruments
 from metrics.telemetry.instruments import OpenTelemetryMetricsRecorder
 
-DASHBOARDS = Path(__file__).parents[2] / "helm" / "dashboards"
+DASHBOARDS = Path(__file__).parents[2] / "dashboards" / "grafana"
 _UNIT_SUFFIXES = {"s": "_seconds", "1": ""}
 _SERIES = re.compile(r'\{"(canfar\.metrics\.[a-z_.]+)"([^}]*)\}')
 _MATCHER = re.compile(r'"?([A-Za-z_][A-Za-z0-9_.]*)"?\s*(=~|!~|!=|=)\s*"([^"]*)"')

@@ -34,7 +34,7 @@ from typing import Any
 import pytest
 import yaml
 
-DASHBOARDS = Path(__file__).parents[2] / "helm" / "dashboards"
+DASHBOARDS = Path(__file__).parents[2] / "dashboards" / "grafana"
 PATHS = sorted(DASHBOARDS.glob("*.json"))
 SCOPE_VARIABLES = re.compile(r"\$\{?(installation|namespace|system_namespace)\b")
 SCOPE = re.compile(
@@ -228,7 +228,7 @@ def test_variables_are_defined(path: Path) -> None:
 
 
 def test_dashboards_read_recorded_series() -> None:
-    rules = yaml.safe_load((DASHBOARDS / "rules.yaml").read_text(encoding="utf-8"))
+    rules = yaml.safe_load((DASHBOARDS.parent / "mimir" / "rules.yaml").read_text(encoding="utf-8"))
     recorded = {rule["record"] for group in rules["groups"] for rule in group["rules"]}
     read = {
         (path.name, metric)
