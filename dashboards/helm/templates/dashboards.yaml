@@ -3,8 +3,8 @@ One ConfigMap per dashboard in grafana/, labelled for the Grafana sidecar to col
 annotated with the folder to file it under.
 
 Nothing about one installation is baked into the JSON: the dashboards pick an installation
-from canfar_installation_info (templates/rules.yaml). The remaining data source and scrape
-placeholders are substituted with `replace` rather than `tpl`: Grafana legend formats are
+from canfar_installation_info (templates/rules.yaml). The Mimir data source uid and the scrape
+interval placeholders are substituted with `replace` rather than `tpl`: Grafana legend formats are
 written as {{ "{{" }}label{{ "}}" }} and Helm would try to evaluate them.
 */}}
 {{- $ctx := . -}}
@@ -28,10 +28,7 @@ metadata:
 {{- $stem := trimSuffix ".json" (base $path) }}
 {{- $body := $ctx.Files.Get $path
       | replace "__CANFAR_DS_UID__" $cfg.datasourceUid
-      | replace "__CANFAR_DS_NAME__" $cfg.datasourceName
-      | replace "__CANFAR_SCRAPE_S__" ($cfg.scrapeIntervalSeconds | toString)
-      | replace "__CANFAR_LOKI_UID__" $cfg.lokiDatasourceUid
-      | replace "__CANFAR_LOKI_NAME__" $cfg.lokiDatasourceName }}
+      | replace "__CANFAR_SCRAPE_S__" ($cfg.scrapeIntervalSeconds | toString) }}
 {{- with $suffix }}
 {{- $body = regexReplaceAll "\"uid\": \"(canfar-[a-z-]+)\"" $body (printf "\"uid\": \"${1}%s\"" .) }}
 {{- $body = regexReplaceAll "/d/(canfar-[a-z-]+)" $body (printf "/d/${1}%s" .) }}

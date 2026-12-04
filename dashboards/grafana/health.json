@@ -23,32 +23,13 @@
   "templating": {
     "list": [
       {
-        "name": "datasource",
-        "type": "datasource",
-        "label": "Data source",
-        "query": "prometheus",
-        "pluginId": "prometheus",
-        "refresh": 1,
-        "current": {
-          "text": "__CANFAR_DS_NAME__",
-          "value": "__CANFAR_DS_UID__"
-        },
-        "hide": 0,
-        "includeAll": false,
-        "multi": false,
-        "options": [],
-        "regex": "",
-        "skipUrlSync": false,
-        "description": "Metrics backend the panels query. Seeded at install time from grafanaDashboards.datasourceName; any other Prometheus-type datasource stays selectable here."
-      },
-      {
         "name": "installation",
         "type": "query",
         "label": "Installation",
         "description": "CANFAR installation(s) to show: the Skaha release names in canfar_installation_info, recorded in Mimir from grafanaDashboards.installations. An empty list means that rule group is not loaded.",
         "datasource": {
           "type": "prometheus",
-          "uid": "${datasource}"
+          "uid": "__CANFAR_DS_UID__"
         },
         "definition": "label_values(canfar_installation_info, installation)",
         "query": {
@@ -82,7 +63,7 @@
         "description": "Session namespaces of the selected installations. Derived from $installation, never picked.",
         "datasource": {
           "type": "prometheus",
-          "uid": "${datasource}"
+          "uid": "__CANFAR_DS_UID__"
         },
         "definition": "label_values(canfar_installation_info{installation=~\"$installation\", role=\"workloads\"}, namespace)",
         "query": {
@@ -116,7 +97,7 @@
         "description": "Skaha and Metrics namespaces of the selected installations. Derived from $installation, never picked.",
         "datasource": {
           "type": "prometheus",
-          "uid": "${datasource}"
+          "uid": "__CANFAR_DS_UID__"
         },
         "definition": "label_values(canfar_installation_info{installation=~\"$installation\", role=\"system\"}, namespace)",
         "query": {
@@ -150,7 +131,7 @@
         "description": "CANFAR `canfar-net-userid` pod label.",
         "datasource": {
           "type": "prometheus",
-          "uid": "${datasource}"
+          "uid": "__CANFAR_DS_UID__"
         },
         "definition": "label_values(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\"}, label_canfar_net_username)",
         "query": {
@@ -184,7 +165,7 @@
         "description": "CANFAR `canfar-net-sessionType` pod label.",
         "datasource": {
           "type": "prometheus",
-          "uid": "${datasource}"
+          "uid": "__CANFAR_DS_UID__"
         },
         "definition": "label_values(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_kind!=\"\"}, label_canfar_net_kind)",
         "query": {
@@ -265,7 +246,7 @@
       "panels": [],
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "gridPos": {
         "x": 0,
@@ -281,7 +262,7 @@
       "description": "One row per probe and installation. Success is the share of runs in the last day that passed; the last two columns come from the probe's CronJob, so a probe that stopped pushing still shows its age here.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -292,7 +273,7 @@
           "range": false,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "format": "table"
@@ -305,7 +286,7 @@
           "range": false,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "format": "table"
@@ -318,7 +299,7 @@
           "range": false,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "format": "table"
@@ -331,7 +312,7 @@
           "range": false,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "format": "table"
@@ -344,7 +325,7 @@
           "range": false,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "format": "table"
@@ -554,7 +535,7 @@
       "description": "Create, Running and ready times of each launch probe run.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -565,7 +546,7 @@
           "range": true,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         },
         {
@@ -576,7 +557,7 @@
           "range": true,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         },
         {
@@ -587,7 +568,7 @@
           "range": true,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         }
       ],
@@ -674,7 +655,7 @@
       "description": "Listing time of /home and /projects, and copy times between /arc and scratch, per run.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -685,7 +666,7 @@
           "range": true,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         },
         {
@@ -696,7 +677,7 @@
           "range": true,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         },
         {
@@ -707,7 +688,7 @@
           "range": true,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         },
         {
@@ -718,7 +699,7 @@
           "range": true,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         },
         {
@@ -729,7 +710,7 @@
           "range": true,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         },
         {
@@ -740,7 +721,7 @@
           "range": true,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         }
       ],
@@ -827,7 +808,7 @@
       "description": "Bytes on user storage, total and under /home and /projects, from the arc-usage probe.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -838,7 +819,7 @@
           "range": true,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         },
         {
@@ -849,7 +830,7 @@
           "range": true,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         },
         {
@@ -860,7 +841,7 @@
           "range": true,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         },
         {
@@ -871,7 +852,7 @@
           "range": true,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         }
       ],
@@ -959,7 +940,7 @@
       "panels": [],
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "gridPos": {
         "x": 0,
@@ -975,7 +956,7 @@
       "description": "Running CANFAR sessions right now.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -986,7 +967,7 @@
           "range": true,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         }
       ],
@@ -1039,7 +1020,7 @@
       "description": "How the session count got to where it is. A number without its trend cannot tell you whether the platform is filling up or draining.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -1050,7 +1031,7 @@
           "range": true,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         }
       ],
@@ -1137,7 +1118,7 @@
       "description": "Sessions accepted but not yet running: unscheduled, queued, or pulling an image.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -1148,7 +1129,7 @@
           "range": true,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         }
       ],
@@ -1210,7 +1191,7 @@
       "description": "Sessions accepted but not yet Running, over time. A brief spike is normal scheduling latency; a level that stays above zero means sessions cannot be placed \u2014 compare with the queue backlog below and node readiness.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -1220,7 +1201,7 @@
           "editorMode": "code",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         }
       ],
@@ -1307,7 +1288,7 @@
       "description": "Session Jobs created but not yet started, from canfar:installation:queued_sessions.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -1318,7 +1299,7 @@
           "range": true,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         }
       ],
@@ -1379,7 +1360,7 @@
       "description": "Workloads per state in the selected installations' LocalQueues (one per user and community).",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -1390,7 +1371,7 @@
           "range": true,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         },
         {
@@ -1401,7 +1382,7 @@
           "range": true,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         },
         {
@@ -1412,7 +1393,7 @@
           "range": true,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         }
       ],
@@ -1499,7 +1480,7 @@
       "panels": [],
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "gridPos": {
         "x": 0,
@@ -1515,7 +1496,7 @@
       "description": "Session containers whose current state is terminated, by kind and reason (Completed excluded). Job pods never restart, so last_terminated_reason is never set; this reads the current terminated state.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -1526,7 +1507,7 @@
           "range": true,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         }
       ],
@@ -1658,7 +1639,7 @@
       "description": "Restarts inside session containers, by kind.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -1669,7 +1650,7 @@
           "range": true,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         }
       ],
@@ -1759,7 +1740,7 @@
       "description": "Session pods the kubelet evicted (node pressure, often scratch), by kind.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -1770,7 +1751,7 @@
           "range": true,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         }
       ],
@@ -1857,7 +1838,7 @@
       "description": "Ephemeral storage requested by running sessions, by kind. Usage itself is not observable without an ops exporter.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -1868,7 +1849,7 @@
           "range": true,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         }
       ],
@@ -1956,7 +1937,7 @@
       "panels": [],
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "gridPos": {
         "x": 0,
@@ -1972,7 +1953,7 @@
       "description": "90th percentile of how long running sessions waited in Kueue, by how many cores they asked for.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -1983,7 +1964,7 @@
           "range": true,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         },
         {
@@ -1994,7 +1975,7 @@
           "range": true,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         },
         {
@@ -2005,7 +1986,7 @@
           "range": true,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         },
         {
@@ -2016,7 +1997,7 @@
           "range": true,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         }
       ],
@@ -2104,7 +2085,7 @@
       "panels": [],
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "gridPos": {
         "x": 0,
@@ -2126,7 +2107,7 @@
       },
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "description": "Distinct session containers whose last termination was OOMKilled in the selected range. Counts containers whose last termination was OOMKilled, deduplicated over the range, so it is sessions affected rather than kill events \u2014 it will not reconcile with Total OOM kills above, which counts kernel events including non-session processes and repeat kills of one container.",
       "targets": [
@@ -2135,7 +2116,7 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "range": false
@@ -2191,7 +2172,7 @@
       },
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "description": "How many distinct users saw at least one session OOM-killed. A small number against a large kill count points at one user to help; a large number points at the platform. Counts containers whose last termination was OOMKilled, deduplicated over the range, so it is sessions affected rather than kill events \u2014 it will not reconcile with Total OOM kills above, which counts kernel events including non-session processes and repeat kills of one container.",
       "targets": [
@@ -2200,7 +2181,7 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "range": false
@@ -2256,7 +2237,7 @@
       },
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "description": "Sessions with `canfar.net/flavor=fixed` \u2014 memory request equals limit \u2014 that were OOM-killed. A fixed session dying means the user asked for too little, not that the platform overcommitted. Counts containers whose last termination was OOMKilled, deduplicated over the range, so it is sessions affected rather than kill events \u2014 it will not reconcile with Total OOM kills above, which counts kernel events including non-session processes and repeat kills of one container.",
       "targets": [
@@ -2265,7 +2246,7 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "range": false
@@ -2321,7 +2302,7 @@
       },
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "description": "Sessions with `canfar.net/flavor=flexible` \u2014 limit above request \u2014 that were OOM-killed. Flexible sessions can be killed for exceeding a limit they were allowed to grow into, so these are the ones worth comparing against fixed. Counts containers whose last termination was OOMKilled, deduplicated over the range, so it is sessions affected rather than kill events \u2014 it will not reconcile with Total OOM kills above, which counts kernel events including non-session processes and repeat kills of one container.",
       "targets": [
@@ -2330,7 +2311,7 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "range": false
@@ -2386,7 +2367,7 @@
       },
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "description": "Which users are hitting OOM, largest first, from `canfar.net/username`. Counts containers whose last termination was OOMKilled, deduplicated over the range, so it is sessions affected rather than kill events \u2014 it will not reconcile with Total OOM kills above, which counts kernel events including non-session processes and repeat kills of one container.",
       "targets": [
@@ -2395,7 +2376,7 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "range": false,
@@ -2487,7 +2468,7 @@
       },
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "description": "`canfar.net/flavor`: fixed means memory request equals limit, flexible means the limit sits above the request. Comparing the two says whether OOM is under-requesting or over-growing. Counts containers whose last termination was OOMKilled, deduplicated over the range, so it is sessions affected rather than kill events \u2014 it will not reconcile with Total OOM kills above, which counts kernel events including non-session processes and repeat kills of one container.",
       "targets": [
@@ -2496,7 +2477,7 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "range": false,
@@ -2588,7 +2569,7 @@
       },
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "description": "`canfar.net/kind` \u2014 notebook, desktop, headless and so on. Usually the quickest explanation for a change in the other two. Counts containers whose last termination was OOMKilled, deduplicated over the range, so it is sessions affected rather than kill events \u2014 it will not reconcile with Total OOM kills above, which counts kernel events including non-session processes and repeat kills of one container.",
       "targets": [
@@ -2597,7 +2578,7 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "range": false,
@@ -2689,7 +2670,7 @@
       },
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "description": "The three breakdowns crossed, so a pattern that only shows up in combination \u2014 one user's notebooks on a fixed flavour, say \u2014 is visible. Sortable by any column. Counts containers whose last termination was OOMKilled, deduplicated over the range, so it is sessions affected rather than kill events \u2014 it will not reconcile with Total OOM kills above, which counts kernel events including non-session processes and repeat kills of one container.",
       "targets": [
@@ -2698,7 +2679,7 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "range": false,
@@ -2802,7 +2783,7 @@
           "title": "Volume inventory",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "description": "Claims in the selected installations' system and session namespaces. Every PersistentVolumeClaim in scope, whether or not usage can be measured. Capacity comes from the claim itself so it is always present; Used and Fill come from kubelet volume stats, which the kubelet only emits for some volumes \u2014 a blank Used is a measurement gap, not an empty volume. Sorted by capacity.",
           "targets": [
@@ -2815,7 +2796,7 @@
               "format": "table",
               "datasource": {
                 "type": "prometheus",
-                "uid": "${datasource}"
+                "uid": "__CANFAR_DS_UID__"
               },
               "legendFormat": "__auto"
             },
@@ -2828,7 +2809,7 @@
               "format": "table",
               "datasource": {
                 "type": "prometheus",
-                "uid": "${datasource}"
+                "uid": "__CANFAR_DS_UID__"
               },
               "legendFormat": "__auto"
             },
@@ -2841,7 +2822,7 @@
               "format": "table",
               "datasource": {
                 "type": "prometheus",
-                "uid": "${datasource}"
+                "uid": "__CANFAR_DS_UID__"
               },
               "legendFormat": "__auto"
             },
@@ -2854,7 +2835,7 @@
               "format": "table",
               "datasource": {
                 "type": "prometheus",
-                "uid": "${datasource}"
+                "uid": "__CANFAR_DS_UID__"
               },
               "legendFormat": "__auto"
             }
@@ -3102,7 +3083,7 @@
           "description": "Trend matters more than the instantaneous number: a volume climbing steadily will page someone at 3am.",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "targets": [
             {
@@ -3113,7 +3094,7 @@
               "range": true,
               "datasource": {
                 "type": "prometheus",
-                "uid": "${datasource}"
+                "uid": "__CANFAR_DS_UID__"
               }
             }
           ],
@@ -3205,7 +3186,7 @@
       ],
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "gridPos": {
         "x": 0,
@@ -3222,7 +3203,7 @@
       "panels": [],
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "gridPos": {
         "x": 0,
@@ -3238,7 +3219,7 @@
       "description": "Each installation in grafanaDashboards.installations and what reports for it: Skaha and Metrics OTLP replicas, perfpulse probes seen in the last day, and session pods. A 0 means a dashboard row for it will be empty. Series outside the map are on Cluster.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -3249,7 +3230,7 @@
           "range": false,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "format": "table"
@@ -3262,7 +3243,7 @@
           "range": false,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "format": "table"
@@ -3275,7 +3256,7 @@
           "range": false,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "format": "table"
@@ -3288,7 +3269,7 @@
           "range": false,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "format": "table"
@@ -3301,7 +3282,7 @@
           "range": false,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "format": "table"

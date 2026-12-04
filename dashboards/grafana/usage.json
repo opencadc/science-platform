@@ -48,32 +48,13 @@
   "templating": {
     "list": [
       {
-        "name": "datasource",
-        "type": "datasource",
-        "label": "Data source",
-        "query": "prometheus",
-        "pluginId": "prometheus",
-        "refresh": 1,
-        "current": {
-          "text": "__CANFAR_DS_NAME__",
-          "value": "__CANFAR_DS_UID__"
-        },
-        "hide": 0,
-        "includeAll": false,
-        "multi": false,
-        "options": [],
-        "regex": "",
-        "skipUrlSync": false,
-        "description": "Metrics backend the panels query. Seeded at install time."
-      },
-      {
         "name": "installation",
         "type": "query",
         "label": "Installation",
         "description": "CANFAR installation(s) to show: the Skaha release names in canfar_installation_info, recorded in Mimir from grafanaDashboards.installations. An empty list means that rule group is not loaded.",
         "datasource": {
           "type": "prometheus",
-          "uid": "${datasource}"
+          "uid": "__CANFAR_DS_UID__"
         },
         "definition": "label_values(canfar_installation_info, installation)",
         "query": {
@@ -107,7 +88,7 @@
         "description": "Session namespaces of the selected installations. Derived from $installation, never picked.",
         "datasource": {
           "type": "prometheus",
-          "uid": "${datasource}"
+          "uid": "__CANFAR_DS_UID__"
         },
         "definition": "label_values(canfar_installation_info{installation=~\"$installation\", role=\"workloads\"}, namespace)",
         "query": {
@@ -141,7 +122,7 @@
         "description": "Skaha and Metrics namespaces of the selected installations. Derived from $installation, never picked.",
         "datasource": {
           "type": "prometheus",
-          "uid": "${datasource}"
+          "uid": "__CANFAR_DS_UID__"
         },
         "definition": "label_values(canfar_installation_info{installation=~\"$installation\", role=\"system\"}, namespace)",
         "query": {
@@ -248,7 +229,7 @@
       },
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "description": "Total CPU actually consumed, from the container CPU counter, so this is measured usage rather than what was requested. Exact: a counter needs no sampling assumption. From the canfar:* rollups (one sample a minute), so it covers only the time since the recording rules were deployed.",
       "targets": [
@@ -257,7 +238,7 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "range": false
@@ -305,7 +286,7 @@
       },
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "description": "Working set integrated over the window. Memory has no counter, so this is a Riemann sum of the gauge multiplied by the scrape interval; a step with no sample contributes zero, which is correct because the session did not exist. From the canfar:* rollups (one sample a minute), so it covers only the time since the recording rules were deployed.",
       "targets": [
@@ -314,7 +295,7 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "range": false
@@ -362,7 +343,7 @@
       },
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "description": "GPU time held, from the nvidia.com/gpu resource request. This is allocation, not utilisation \u2014 a held GPU may be idle. Real utilisation needs a DCGM exporter, which is not deployed.",
       "targets": [
@@ -371,7 +352,7 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "range": false
@@ -419,7 +400,7 @@
       },
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "description": "Total wall-clock time sessions spent Running, summed across sessions. From the canfar:* rollups (one sample a minute), so it covers only the time since the recording rules were deployed.",
       "targets": [
@@ -428,7 +409,7 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "range": false
@@ -476,7 +457,7 @@
       },
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "description": "Distinct sessions seen in the window, counted by session id, so a session that restarted is still one session.",
       "targets": [
@@ -485,7 +466,7 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "range": false
@@ -547,7 +528,7 @@
       },
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "description": "CPU core-hours consumed per user over the window, largest first. Ranked highest first and capped at the top 25; on a busy window far more users than that will have usage, so read this as the leaderboard rather than the whole population. From the canfar:* rollups (one sample a minute), so it covers only the time since the recording rules were deployed.",
       "targets": [
@@ -556,7 +537,7 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "range": false,
@@ -648,7 +629,7 @@
       },
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "description": "Memory GiB-hours consumed per user over the window, largest first. Ranked highest first and capped at the top 25; on a busy window far more users than that will have usage, so read this as the leaderboard rather than the whole population. From the canfar:* rollups (one sample a minute), so it covers only the time since the recording rules were deployed.",
       "targets": [
@@ -657,7 +638,7 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "range": false,
@@ -749,7 +730,7 @@
       },
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "description": "GPU-hours consumed per user over the window, largest first. Ranked highest first and capped at the top 25; on a busy window far more users than that will have usage, so read this as the leaderboard rather than the whole population.",
       "targets": [
@@ -758,7 +739,7 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "range": false,
@@ -850,7 +831,7 @@
       },
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "description": "Session-hours consumed per user over the window, largest first. Ranked highest first and capped at the top 25; on a busy window far more users than that will have usage, so read this as the leaderboard rather than the whole population. From the canfar:* rollups (one sample a minute), so it covers only the time since the recording rules were deployed.",
       "targets": [
@@ -859,7 +840,7 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "range": false,
@@ -965,7 +946,7 @@
       },
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "description": "CPU core-hours per community, largest first. A single `default` bar means attribution is not being set at launch, not that the dimension is unused.",
       "targets": [
@@ -974,7 +955,7 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "range": false,
@@ -1066,7 +1047,7 @@
       },
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "description": "CPU core-hours per ClusterQueue, largest first. Kueue adds this label to the pod at admission; it is not written by Skaha.",
       "targets": [
@@ -1075,7 +1056,7 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "range": false,
@@ -1167,7 +1148,7 @@
       },
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "description": "Memory GiB-hours per community, largest first. A single `default` bar means attribution is not being set at launch, not that the dimension is unused.",
       "targets": [
@@ -1176,7 +1157,7 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "range": false,
@@ -1268,7 +1249,7 @@
       },
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "description": "Memory GiB-hours per ClusterQueue, largest first. Kueue adds this label to the pod at admission; it is not written by Skaha.",
       "targets": [
@@ -1277,7 +1258,7 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "range": false,
@@ -1383,7 +1364,7 @@
       },
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "description": "CPU core-hours per session kind over the window, largest first. From the canfar:* rollups (one sample a minute), so it covers only the time since the recording rules were deployed.",
       "targets": [
@@ -1392,7 +1373,7 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "range": false,
@@ -1484,7 +1465,7 @@
       },
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "description": "Memory GiB-hours per session kind over the window, largest first. From the canfar:* rollups (one sample a minute), so it covers only the time since the recording rules were deployed.",
       "targets": [
@@ -1493,7 +1474,7 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "range": false,
@@ -1585,7 +1566,7 @@
       },
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "description": "GPU-hours per session kind over the window, largest first.",
       "targets": [
@@ -1594,7 +1575,7 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "range": false,
@@ -1686,7 +1667,7 @@
       },
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "description": "Session-hours per session kind over the window, largest first. From the canfar:* rollups (one sample a minute), so it covers only the time since the recording rules were deployed.",
       "targets": [
@@ -1695,7 +1676,7 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "range": false,
@@ -1787,7 +1768,7 @@
       },
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "description": "Requested CPU integrated over the window, minus what was actually consumed. Computed from the request gauge and the usage counter directly rather than from an average, so an idle period counts as idle instead of being skipped. From the canfar:* rollups (one sample a minute), so it covers only the time since the recording rules were deployed.",
       "targets": [
@@ -1796,7 +1777,7 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "range": false
@@ -1844,7 +1825,7 @@
       },
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "description": "Requested memory integrated over the window, minus the working set actually held. From the canfar:* rollups (one sample a minute), so it covers only the time since the recording rules were deployed.",
       "targets": [
@@ -1853,7 +1834,7 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "range": false
@@ -1901,7 +1882,7 @@
       },
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "description": "Session-hours divided by distinct sessions launched. A platform of many short sessions behaves very differently from one of few long ones, and the two totals beside this cannot show which you have. From the canfar:* rollups (one sample a minute), so it covers only the time since the recording rules were deployed.",
       "targets": [
@@ -1910,7 +1891,7 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "range": false
@@ -1972,7 +1953,7 @@
       },
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "description": "CPU consumed divided by CPU requested, over the window. Sessions reserve cores at launch and are charged for them whether or not they burn them; this says how much of that reservation did any work. From the canfar:* rollups (one sample a minute), so it covers only the time since the recording rules were deployed.",
       "targets": [
@@ -1981,7 +1962,7 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "range": false
@@ -2045,7 +2026,7 @@
       },
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "description": "Working set held divided by memory requested, over the window. Lower than CPU efficiency usually means sessions are sized for a peak they rarely reach. From the canfar:* rollups (one sample a minute), so it covers only the time since the recording rules were deployed.",
       "targets": [
@@ -2054,7 +2035,7 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "range": false
@@ -2113,7 +2094,7 @@
       "panels": [],
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "gridPos": {
         "x": 0,
@@ -2129,7 +2110,7 @@
       "description": "Each pod of the last 24 hours collapsed to its own peak, then P10 to P90 and the max across pods of each kind. Recomputed hourly by the canfar-daily rules.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -2140,7 +2121,7 @@
           "range": false,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "format": "table"
@@ -2153,7 +2134,7 @@
           "range": false,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "format": "table"
@@ -2166,7 +2147,7 @@
           "range": false,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "format": "table"
@@ -2179,7 +2160,7 @@
           "range": false,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "format": "table"
@@ -2367,7 +2348,7 @@
       "description": "Distinct session pods and users of each kind in the last 24 hours, and pods whose peak CPU use stayed under a tenth of their peak request.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -2378,7 +2359,7 @@
           "range": false,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "format": "table"
@@ -2391,7 +2372,7 @@
           "range": false,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "format": "table"
@@ -2404,7 +2385,7 @@
           "range": false,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "format": "table"

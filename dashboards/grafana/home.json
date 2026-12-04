@@ -21,32 +21,13 @@
   "templating": {
     "list": [
       {
-        "name": "datasource",
-        "type": "datasource",
-        "label": "Data source",
-        "query": "prometheus",
-        "pluginId": "prometheus",
-        "refresh": 1,
-        "current": {
-          "text": "__CANFAR_DS_NAME__",
-          "value": "__CANFAR_DS_UID__"
-        },
-        "hide": 0,
-        "includeAll": false,
-        "multi": false,
-        "options": [],
-        "regex": "",
-        "skipUrlSync": false,
-        "description": "Metrics backend the panels query. Seeded at install time from grafanaDashboards.datasourceName; any other Prometheus-type datasource stays selectable here."
-      },
-      {
         "name": "installation",
         "type": "query",
         "label": "Installation",
         "description": "CANFAR installation(s) to show: the Skaha release names in canfar_installation_info, recorded in Mimir from grafanaDashboards.installations. An empty list means that rule group is not loaded.",
         "datasource": {
           "type": "prometheus",
-          "uid": "${datasource}"
+          "uid": "__CANFAR_DS_UID__"
         },
         "definition": "label_values(canfar_installation_info, installation)",
         "query": {
@@ -80,7 +61,7 @@
         "description": "Session namespaces of the selected installations. Derived from $installation, never picked.",
         "datasource": {
           "type": "prometheus",
-          "uid": "${datasource}"
+          "uid": "__CANFAR_DS_UID__"
         },
         "definition": "label_values(canfar_installation_info{installation=~\"$installation\", role=\"workloads\"}, namespace)",
         "query": {
@@ -114,7 +95,7 @@
         "description": "Skaha and Metrics namespaces of the selected installations. Derived from $installation, never picked.",
         "datasource": {
           "type": "prometheus",
-          "uid": "${datasource}"
+          "uid": "__CANFAR_DS_UID__"
         },
         "definition": "label_values(canfar_installation_info{installation=~\"$installation\", role=\"system\"}, namespace)",
         "query": {
@@ -195,7 +176,7 @@
       "panels": [],
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "gridPos": {
         "x": 0,
@@ -212,7 +193,7 @@
       "description": "Share of synthetic notebook and headless launches that reached Running in the last day.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -223,7 +204,7 @@
           "range": false,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true
         }
@@ -292,7 +273,7 @@
       "description": "Create call to Running for the headless launch probe, latest run.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -303,7 +284,7 @@
           "range": false,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true
         }
@@ -372,7 +353,7 @@
       "description": "Seconds to copy the large file (1 GB by default) from user storage to scratch inside a session, latest run.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -383,7 +364,7 @@
           "range": false,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true
         }
@@ -452,7 +433,7 @@
       "description": "Seconds to copy 100 files of 1 KB from scratch to user storage, latest run.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -463,7 +444,7 @@
           "range": false,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true
         }
@@ -532,7 +513,7 @@
       "description": "Seconds for the storage API to list the home container, permissions included, latest run.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -543,7 +524,7 @@
           "range": false,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true
         }
@@ -612,7 +593,7 @@
       "description": "Used share of the user storage filesystem, as a session sees it.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -623,7 +604,7 @@
           "range": false,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true
         }
@@ -692,7 +673,7 @@
       "description": "Sessions running now.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -703,7 +684,7 @@
           "range": false,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true
         }
@@ -764,7 +745,7 @@
       "description": "Session Jobs created but not yet started: waiting in Kueue.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -775,7 +756,7 @@
           "range": false,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true
         }
@@ -844,7 +825,7 @@
       "description": "Age of the oldest queued session.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -855,7 +836,7 @@
           "range": false,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true
         }
@@ -924,7 +905,7 @@
       "description": "Cores in use over cores requested by running sessions.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -935,7 +916,7 @@
           "range": false,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true
         }
@@ -1004,7 +985,7 @@
       "description": "Working set over memory requested by running sessions.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -1015,7 +996,7 @@
           "range": false,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true
         }
@@ -1084,7 +1065,7 @@
       "description": "Share of Skaha API requests answered 5xx in the last hour.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -1095,7 +1076,7 @@
           "range": false,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true
         }
@@ -1165,7 +1146,7 @@
       "panels": [],
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "gridPos": {
         "x": 0,
@@ -1181,7 +1162,7 @@
       "description": "Running sessions per kind, from the canfar:kind:sessions rollup.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -1192,7 +1173,7 @@
           "range": true,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         }
       ],
@@ -1279,7 +1260,7 @@
       "description": "Requested is stacked by kind; limit and used are totals. Notebooks filling the cluster shows here.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -1290,7 +1271,7 @@
           "range": true,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         },
         {
@@ -1301,7 +1282,7 @@
           "range": true,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         },
         {
@@ -1312,7 +1293,7 @@
           "range": true,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         }
       ],
@@ -1419,7 +1400,7 @@
       "description": "Requested is stacked by kind; limit and used are totals.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -1430,7 +1411,7 @@
           "range": true,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         },
         {
@@ -1441,7 +1422,7 @@
           "range": true,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         },
         {
@@ -1452,7 +1433,7 @@
           "range": true,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         }
       ],
@@ -1559,7 +1540,7 @@
       "description": "Create to Running for each launch probe, and the 90th percentile of how long running sessions waited in Kueue.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -1570,7 +1551,7 @@
           "range": true,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         },
         {
@@ -1581,7 +1562,7 @@
           "range": true,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         }
       ],
@@ -1669,7 +1650,7 @@
       "panels": [],
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "gridPos": {
         "x": 0,
@@ -1697,7 +1678,7 @@
           "showLineNumbers": false,
           "showMiniMap": false
         },
-        "content": "- [Who is running what, and is it wasted?](/d/canfar-sessions?${installation:queryparam}&from=${__from}&to=${__to})\n- [What did this one session do?](/d/canfar-drilldown?${installation:queryparam}&from=${__from}&to=${__to})\n- [Why is it slow or failing?](/d/canfar-health?${installation:queryparam}&from=${__from}&to=${__to})\n- [Is the Skaha or Metrics API healthy?](/d/canfar-services?${installation:queryparam}&from=${__from}&to=${__to})\n- [Nodes, queues and capacity for the whole cluster](/d/canfar-cluster?from=${__from}&to=${__to})\n- [Numbers for a month, a quarter or a year](/d/canfar-usage?${installation:queryparam}&from=${__from}&to=${__to})"
+        "content": "- [Who is running what, and is it wasted?](/d/canfar-sessions?${installation:queryparam}&from=${__from}&to=${__to})\n- [What has one user held, used and run?](/d/canfar-user?${installation:queryparam}&from=${__from}&to=${__to})\n- [What did this one session do?](/d/canfar-drilldown?${installation:queryparam}&from=${__from}&to=${__to})\n- [Why is it slow or failing?](/d/canfar-health?${installation:queryparam}&from=${__from}&to=${__to})\n- [Is the Skaha or Metrics API healthy?](/d/canfar-services?${installation:queryparam}&from=${__from}&to=${__to})\n- [Nodes, queues and capacity for the whole cluster](/d/canfar-cluster?from=${__from}&to=${__to})\n- [Numbers for a month, a quarter or a year](/d/canfar-usage?${installation:queryparam}&from=${__from}&to=${__to})"
       }
     }
   ]

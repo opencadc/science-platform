@@ -26,17 +26,11 @@ sidecarLabel: grafana_dashboard
 # -- Value for `sidecarLabel`.
 sidecarLabelValue: "1"
 
-# The data source picker is seeded with this uid. A uid that does not resolve leaves every
-# panel silently empty, so it must name a Prometheus-type data source in the target Grafana.
-# -- Uid of the Prometheus-compatible data source the dashboards query.
+# Every panel reads this one data source; there is no picker. It must be Mimir (or another
+# Prometheus API that holds the recording rules): a uid that does not resolve leaves every
+# panel silently empty.
+# -- Uid of the Mimir data source every panel queries.
 datasourceUid: mimir
-# -- Display name shown for `datasourceUid` in the data source picker.
-datasourceName: Mimir
-# Only the Session Drilldown logs panel reads Loki; without it that one panel is empty.
-# -- Uid of the Loki data source backing the Session Drilldown logs panel.
-lokiDatasourceUid: loki
-# -- Display name shown for `lokiDatasourceUid` in the logs source picker.
-lokiDatasourceName: Loki
 
 # The Usage panels that still read raw gauges integrate them as sum_over_time x this value,
 # so a wrong setting scales them by the wrong factor. Panels on the 1m rollups are unaffected.

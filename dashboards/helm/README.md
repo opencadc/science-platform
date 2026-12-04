@@ -25,13 +25,10 @@ Mimir rules.
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
 | annotations | object | `{}` | Extra annotations on every dashboard ConfigMap. |
-| datasourceName | string | `"Mimir"` | Display name shown for `datasourceUid` in the data source picker. |
-| datasourceUid | string | `"mimir"` | Uid of the Prometheus-compatible data source the dashboards query. |
+| datasourceUid | string | `"mimir"` | Uid of the Mimir data source every panel queries. |
 | dev | bool | `false` | Deploy the dev set beside the live one. |
 | folder | string | `""` | Grafana folder, via the `grafana_folder` annotation. Empty: `CANFAR Science Platform`, or `CANFAR Science Platform Dev` when `dev`. |
 | installations | object | `{}` | Installation id (Skaha release name) to its `{system, workloads}` namespaces. |
-| lokiDatasourceName | string | `"Loki"` | Display name shown for `lokiDatasourceUid` in the logs source picker. |
-| lokiDatasourceUid | string | `"loki"` | Uid of the Loki data source backing the Session Drilldown logs panel. |
 | namespace | string | `""` | Namespace for the dashboard ConfigMaps. Empty: the release namespace. |
 | namespaceCreate | bool | `false` | Create `namespace` when it differs from the release namespace. |
 | rules.enabled | bool | `false` | Record `canfar_installation_info` from `installations`, plus `mimir/rules.yaml`, in the Mimir ruler. |

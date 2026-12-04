@@ -22,32 +22,13 @@
   "templating": {
     "list": [
       {
-        "name": "datasource",
-        "type": "datasource",
-        "label": "Data source",
-        "query": "prometheus",
-        "pluginId": "prometheus",
-        "refresh": 1,
-        "current": {
-          "text": "__CANFAR_DS_NAME__",
-          "value": "__CANFAR_DS_UID__"
-        },
-        "hide": 0,
-        "includeAll": false,
-        "multi": false,
-        "options": [],
-        "regex": "",
-        "skipUrlSync": false,
-        "description": "Metrics backend the panels query. Seeded at install time from grafanaDashboards.datasourceName; any other Prometheus-type datasource stays selectable here."
-      },
-      {
         "name": "installation",
         "type": "query",
         "label": "Installation",
         "description": "CANFAR installation(s) to show: the Skaha release names in canfar_installation_info, recorded in Mimir from grafanaDashboards.installations. An empty list means that rule group is not loaded.",
         "datasource": {
           "type": "prometheus",
-          "uid": "${datasource}"
+          "uid": "__CANFAR_DS_UID__"
         },
         "definition": "label_values(canfar_installation_info, installation)",
         "query": {
@@ -81,7 +62,7 @@
         "description": "Session namespaces of the selected installations. Derived from $installation, never picked.",
         "datasource": {
           "type": "prometheus",
-          "uid": "${datasource}"
+          "uid": "__CANFAR_DS_UID__"
         },
         "definition": "label_values(canfar_installation_info{installation=~\"$installation\", role=\"workloads\"}, namespace)",
         "query": {
@@ -115,7 +96,7 @@
         "description": "Skaha and Metrics namespaces of the selected installations. Derived from $installation, never picked.",
         "datasource": {
           "type": "prometheus",
-          "uid": "${datasource}"
+          "uid": "__CANFAR_DS_UID__"
         },
         "definition": "label_values(canfar_installation_info{installation=~\"$installation\", role=\"system\"}, namespace)",
         "query": {
@@ -195,7 +176,7 @@
       "collapsed": false,
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "gridPos": {
         "x": 0,
@@ -211,7 +192,7 @@
       "description": "Deployments and StatefulSets in the installation's system namespace.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -219,7 +200,7 @@
           "expr": "count(kube_deployment_spec_replicas{namespace=~\"$system_namespace\"}) + (count(kube_statefulset_replicas{namespace=~\"$system_namespace\"}) or vector(0))",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "editorMode": "code",
           "range": true
@@ -274,7 +255,7 @@
       "description": "Desired replicas that are not ready, across Deployments and StatefulSets.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -282,7 +263,7 @@
           "expr": "(sum(kube_deployment_status_replicas_unavailable{namespace=~\"$system_namespace\"}) or vector(0)) + (sum(kube_statefulset_replicas{namespace=~\"$system_namespace\"} - kube_statefulset_status_replicas_ready{namespace=~\"$system_namespace\"}) or vector(0))",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "editorMode": "code",
           "range": true
@@ -341,7 +322,7 @@
       "description": "Pods that are Pending, waiting to start, or not ready at any point in the last 5 minutes. Finished CronJob pods are not counted.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -349,7 +330,7 @@
           "expr": "count(count by (namespace, pod) (max by (namespace, pod, reason) (max_over_time(kube_pod_container_status_waiting_reason{namespace=~\"$system_namespace\"}[5m]) > 0) or max by (namespace, pod, reason) (label_replace(kube_pod_status_phase{namespace=~\"$system_namespace\", phase=\"Pending\"} == 1, \"reason\", \"Pending\", \"\", \"\")) or max by (namespace, pod, reason) (label_replace((min_over_time(kube_pod_status_ready{namespace=~\"$system_namespace\", condition=\"true\"}[5m]) == 0) and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$system_namespace\", phase=\"Running\"} == 1), \"reason\", \"NotReady\", \"\", \"\") unless on (namespace, pod) max by (namespace, pod, reason) (max_over_time(kube_pod_container_status_waiting_reason{namespace=~\"$system_namespace\"}[5m]) > 0)))) or vector(0)",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "editorMode": "code",
           "range": true
@@ -408,7 +389,7 @@
       "description": "Container restarts over the selected range.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -416,7 +397,7 @@
           "expr": "sum(increase(kube_pod_container_status_restarts_total{namespace=~\"$system_namespace\"}[$__range])) or vector(0)",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "editorMode": "code",
           "range": true
@@ -479,7 +460,7 @@
       "description": "Containers in CrashLoopBackOff, image pull or create errors at any point in the last 5 minutes.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -487,7 +468,7 @@
           "expr": "count(max by (namespace, pod, container) (max_over_time(kube_pod_container_status_waiting_reason{namespace=~\"$system_namespace\", reason=~\"CrashLoopBackOff|ImagePullBackOff|ErrImagePull|CreateContainerError|CreateContainerConfigError\"}[5m]) > 0)) or vector(0)",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "editorMode": "code",
           "range": true
@@ -546,7 +527,7 @@
       "description": "Share of requests through Traefik to this installation's services that returned 5xx over the range.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -554,7 +535,7 @@
           "expr": "(sum(rate(traefik_service_requests_total{service=~\"(${system_namespace:regex})-.+\", code=~\"5..\"}[$__range])) or vector(0)) / (sum(rate(traefik_service_requests_total{service=~\"(${system_namespace:regex})-.+\"}[$__range])) > 0)",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "editorMode": "code",
           "range": true
@@ -617,7 +598,7 @@
       "collapsed": false,
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "gridPos": {
         "x": 0,
@@ -639,7 +620,7 @@
       },
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "description": "Every Deployment, StatefulSet and CronJob in the system namespace, unavailable first. Desired, Ready and Unavailable are blank for CronJobs. Restarts cover the selected range; CPU and memory are now.",
       "targets": [
@@ -648,7 +629,7 @@
           "expr": "max by (namespace, workload) (label_replace(kube_deployment_spec_replicas{namespace=~\"$system_namespace\"}, \"workload\", \"$1\", \"deployment\", \"(.+)\") or label_replace(kube_statefulset_replicas{namespace=~\"$system_namespace\"}, \"workload\", \"$1\", \"statefulset\", \"(.+)\"))",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "editorMode": "code",
           "instant": true,
@@ -660,7 +641,7 @@
           "expr": "max by (namespace, workload) (label_replace(kube_deployment_status_replicas_ready{namespace=~\"$system_namespace\"}, \"workload\", \"$1\", \"deployment\", \"(.+)\") or label_replace(kube_statefulset_status_replicas_ready{namespace=~\"$system_namespace\"}, \"workload\", \"$1\", \"statefulset\", \"(.+)\"))",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "editorMode": "code",
           "instant": true,
@@ -672,7 +653,7 @@
           "expr": "sum by (namespace, workload) (label_replace(label_replace(increase(kube_pod_container_status_restarts_total{namespace=~\"$system_namespace\"}[$__range]), \"workload\", \"$1\", \"pod\", \"(.+)-[a-z0-9]{6,10}-[a-z0-9]{5}\"), \"workload\", \"$1\", \"pod\", \"(.+)-[0-9]+\"))",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "editorMode": "code",
           "instant": true,
@@ -684,7 +665,7 @@
           "expr": "sum by (namespace, workload) (label_replace(label_replace(rate(container_cpu_usage_seconds_total{namespace=~\"$system_namespace\", container!=\"\"}[5m]), \"workload\", \"$1\", \"pod\", \"(.+)-[a-z0-9]{6,10}-[a-z0-9]{5}\"), \"workload\", \"$1\", \"pod\", \"(.+)-[0-9]+\"))",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "editorMode": "code",
           "instant": true,
@@ -696,7 +677,7 @@
           "expr": "sum by (namespace, workload) (label_replace(label_replace(kube_pod_container_resource_requests{namespace=~\"$system_namespace\", resource=\"cpu\"}, \"workload\", \"$1\", \"pod\", \"(.+)-[a-z0-9]{6,10}-[a-z0-9]{5}\"), \"workload\", \"$1\", \"pod\", \"(.+)-[0-9]+\"))",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "editorMode": "code",
           "instant": true,
@@ -708,7 +689,7 @@
           "expr": "sum by (namespace, workload) (label_replace(label_replace(container_memory_working_set_bytes{namespace=~\"$system_namespace\", container!=\"\"}, \"workload\", \"$1\", \"pod\", \"(.+)-[a-z0-9]{6,10}-[a-z0-9]{5}\"), \"workload\", \"$1\", \"pod\", \"(.+)-[0-9]+\"))",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "editorMode": "code",
           "instant": true,
@@ -720,7 +701,7 @@
           "expr": "sum by (namespace, workload) (label_replace(label_replace(kube_pod_container_resource_limits{namespace=~\"$system_namespace\", resource=\"memory\"}, \"workload\", \"$1\", \"pod\", \"(.+)-[a-z0-9]{6,10}-[a-z0-9]{5}\"), \"workload\", \"$1\", \"pod\", \"(.+)-[0-9]+\"))",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "editorMode": "code",
           "instant": true,
@@ -732,7 +713,7 @@
           "expr": "max by (namespace, workload) (label_replace(kube_deployment_status_replicas_unavailable{namespace=~\"$system_namespace\"}, \"workload\", \"$1\", \"deployment\", \"(.+)\") or label_replace(kube_statefulset_replicas{namespace=~\"$system_namespace\"} - kube_statefulset_status_replicas_ready{namespace=~\"$system_namespace\"}, \"workload\", \"$1\", \"statefulset\", \"(.+)\"))",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "editorMode": "code",
           "instant": true,
@@ -958,7 +939,7 @@
       },
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "description": "Pending, waiting to start (with the container's reason) or not ready in the last 5 minutes.",
       "targets": [
@@ -967,7 +948,7 @@
           "expr": "max by (namespace, pod, reason) (max_over_time(kube_pod_container_status_waiting_reason{namespace=~\"$system_namespace\"}[5m]) > 0) or max by (namespace, pod, reason) (label_replace(kube_pod_status_phase{namespace=~\"$system_namespace\", phase=\"Pending\"} == 1, \"reason\", \"Pending\", \"\", \"\")) or max by (namespace, pod, reason) (label_replace((min_over_time(kube_pod_status_ready{namespace=~\"$system_namespace\", condition=\"true\"}[5m]) == 0) and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$system_namespace\", phase=\"Running\"} == 1), \"reason\", \"NotReady\", \"\", \"\") unless on (namespace, pod) max by (namespace, pod, reason) (max_over_time(kube_pod_container_status_waiting_reason{namespace=~\"$system_namespace\"}[5m]) > 0))",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "editorMode": "code",
           "instant": true,
@@ -1055,7 +1036,7 @@
       },
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "description": "The image each workload's containers run now, with the pod count. Versions that differ between installations show up here.",
       "targets": [
@@ -1064,7 +1045,7 @@
           "expr": "count by (namespace, workload, container, image) (label_replace(label_replace(kube_pod_container_info{namespace=~\"$system_namespace\"}, \"workload\", \"$1\", \"pod\", \"(.+)-[a-z0-9]{6,10}-[a-z0-9]{5}\"), \"workload\", \"$1\", \"pod\", \"(.+)-[0-9]+\"))",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "editorMode": "code",
           "instant": true,
@@ -1149,7 +1130,7 @@
       "description": "Top 10 workloads by CPU, summed over their pods.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -1157,7 +1138,7 @@
           "expr": "topk(10, sum by (namespace, workload) (label_replace(label_replace(rate(container_cpu_usage_seconds_total{namespace=~\"$system_namespace\", container!=\"\"}[$__rate_interval]), \"workload\", \"$1\", \"pod\", \"(.+)-[a-z0-9]{6,10}-[a-z0-9]{5}\"), \"workload\", \"$1\", \"pod\", \"(.+)-[0-9]+\")))",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "editorMode": "code",
           "range": true,
@@ -1245,7 +1226,7 @@
       "description": "Working set over the memory limit for each workload's fullest container. Near 100% the container is OOM-killed.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -1253,7 +1234,7 @@
           "expr": "topk(10, max by (namespace, workload) (label_replace(label_replace(max by (namespace, pod, container) (container_memory_working_set_bytes{namespace=~\"$system_namespace\", container!=\"\"}) / on (namespace, pod, container) max by (namespace, pod, container) (kube_pod_container_resource_limits{namespace=~\"$system_namespace\", resource=\"memory\"}), \"workload\", \"$1\", \"pod\", \"(.+)-[a-z0-9]{6,10}-[a-z0-9]{5}\"), \"workload\", \"$1\", \"pod\", \"(.+)-[0-9]+\")))",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "editorMode": "code",
           "range": true,
@@ -1341,7 +1322,7 @@
       "description": "Container restarts per workload. Steps up mean a crash loop or OOM kill.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -1349,7 +1330,7 @@
           "expr": "sum by (namespace, workload) (label_replace(label_replace(increase(kube_pod_container_status_restarts_total{namespace=~\"$system_namespace\"}[$__rate_interval]), \"workload\", \"$1\", \"pod\", \"(.+)-[a-z0-9]{6,10}-[a-z0-9]{5}\"), \"workload\", \"$1\", \"pod\", \"(.+)-[0-9]+\")) > 0",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "editorMode": "code",
           "range": true,
@@ -1437,7 +1418,7 @@
       "description": "A lasting value is a rollout that never finished or a crash loop.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -1445,7 +1426,7 @@
           "expr": "max by (namespace, workload) (label_replace(kube_deployment_status_replicas_unavailable{namespace=~\"$system_namespace\"}, \"workload\", \"$1\", \"deployment\", \"(.+)\") or label_replace(kube_statefulset_replicas{namespace=~\"$system_namespace\"} - kube_statefulset_status_replicas_ready{namespace=~\"$system_namespace\"}, \"workload\", \"$1\", \"statefulset\", \"(.+)\")) > 0",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "editorMode": "code",
           "range": true,
@@ -1533,7 +1514,7 @@
       "collapsed": false,
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "gridPos": {
         "x": 0,
@@ -1550,7 +1531,7 @@
       "description": "Through Traefik to this installation's services.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -1558,7 +1539,7 @@
           "expr": "sum(rate(traefik_service_requests_total{service=~\"(${system_namespace:regex})-.+\"}[$__rate_interval]))",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "editorMode": "code",
           "range": true
@@ -1613,7 +1594,7 @@
       "description": "Server errors through Traefik.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -1621,7 +1602,7 @@
           "expr": "sum(rate(traefik_service_requests_total{service=~\"(${system_namespace:regex})-.+\", code=~\"5..\"}[$__rate_interval])) or vector(0)",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "editorMode": "code",
           "range": true
@@ -1680,7 +1661,7 @@
       "description": "Across all services over the range.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -1688,7 +1669,7 @@
           "expr": "histogram_quantile(0.95, sum by (le) (label_replace(rate(traefik_service_request_duration_seconds_bucket{service=~\"(${system_namespace:regex})-.+\"}[$__range]), \"service\", \"$1\", \"service\", \"(.+)-[0-9]+@kubernetes\")))",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "editorMode": "code",
           "range": true
@@ -1751,7 +1732,7 @@
       "description": "Per service, all response codes.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -1759,7 +1740,7 @@
           "expr": "sum by (service) (label_replace(rate(traefik_service_requests_total{service=~\"(${system_namespace:regex})-.+\"}[$__rate_interval]), \"service\", \"$1\", \"service\", \"(.+)-[0-9]+@kubernetes\"))",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "editorMode": "code",
           "range": true,
@@ -1847,7 +1828,7 @@
       "description": "4xx and 5xx responses per service. 401 and 403 are often expected.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -1855,7 +1836,7 @@
           "expr": "sum by (service, code) (label_replace(rate(traefik_service_requests_total{service=~\"(${system_namespace:regex})-.+\", code=~\"[45]..\"}[$__rate_interval]), \"service\", \"$1\", \"service\", \"(.+)-[0-9]+@kubernetes\")) > 0",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "editorMode": "code",
           "range": true,
@@ -1949,7 +1930,7 @@
       },
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "description": "Volume, server-error share and tail latency per service over the range. Traefik's latency buckets stop at 5 s, so a p95 of 5 s means 5 s or more; long /arc transfers sit there.",
       "targets": [
@@ -1958,7 +1939,7 @@
           "expr": "sum by (service) (label_replace(increase(traefik_service_requests_total{service=~\"(${system_namespace:regex})-.+\"}[$__range]), \"service\", \"$1\", \"service\", \"(.+)-[0-9]+@kubernetes\"))",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "editorMode": "code",
           "instant": true,
@@ -1970,7 +1951,7 @@
           "expr": "(sum by (service) (label_replace(rate(traefik_service_requests_total{service=~\"(${system_namespace:regex})-.+\", code=~\"5..\"}[$__range]), \"service\", \"$1\", \"service\", \"(.+)-[0-9]+@kubernetes\")) or sum by (service) (label_replace(rate(traefik_service_requests_total{service=~\"(${system_namespace:regex})-.+\"}[$__range]), \"service\", \"$1\", \"service\", \"(.+)-[0-9]+@kubernetes\")) * 0) / clamp_min(sum by (service) (label_replace(rate(traefik_service_requests_total{service=~\"(${system_namespace:regex})-.+\"}[$__range]), \"service\", \"$1\", \"service\", \"(.+)-[0-9]+@kubernetes\")), 1e-9)",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "editorMode": "code",
           "instant": true,
@@ -1982,7 +1963,7 @@
           "expr": "histogram_quantile(0.95, sum by (service, le) (label_replace(rate(traefik_service_request_duration_seconds_bucket{service=~\"(${system_namespace:regex})-.+\"}[$__range]), \"service\", \"$1\", \"service\", \"(.+)-[0-9]+@kubernetes\")))",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "editorMode": "code",
           "instant": true,
@@ -2141,7 +2122,7 @@
       "collapsed": false,
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "gridPos": {
         "x": 0,
@@ -2158,7 +2139,7 @@
       "description": "Skaha pods exporting OpenTelemetry now.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -2166,7 +2147,7 @@
           "expr": "count((label_replace(target_info{job=~\"(.+/)?skaha-controller\"}, \"pod\", \"$1\", \"host.name\", \"(.+)\") * on (pod) group_left () max by (pod) (kube_pod_info{namespace=~\"$system_namespace\"}))) or vector(0)",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "editorMode": "code",
           "range": true
@@ -2221,7 +2202,7 @@
       "description": "All routes except the readiness probe.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -2229,7 +2210,7 @@
           "expr": "sum((rate({\"http.server.request.duration_seconds_count\",job=~\"(.+/)?skaha-controller\",\"http.route\"!=\"/skaha/availability\"}[$__rate_interval]) and on (instance) (label_replace(target_info{job=~\"(.+/)?skaha-controller\"}, \"pod\", \"$1\", \"host.name\", \"(.+)\") * on (pod) group_left () max by (pod) (kube_pod_info{namespace=~\"$system_namespace\"}))))",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "editorMode": "code",
           "range": true
@@ -2284,7 +2265,7 @@
       "description": "5xx share over the range.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -2292,7 +2273,7 @@
           "expr": "(sum((rate({\"http.server.request.duration_seconds_count\",job=~\"(.+/)?skaha-controller\",\"http.route\"!=\"/skaha/availability\",\"http.response.status_code\"=~\"5..\"}[$__range]) and on (instance) (label_replace(target_info{job=~\"(.+/)?skaha-controller\"}, \"pod\", \"$1\", \"host.name\", \"(.+)\") * on (pod) group_left () max by (pod) (kube_pod_info{namespace=~\"$system_namespace\"})))) or vector(0)) / (sum((rate({\"http.server.request.duration_seconds_count\",job=~\"(.+/)?skaha-controller\",\"http.route\"!=\"/skaha/availability\"}[$__range]) and on (instance) (label_replace(target_info{job=~\"(.+/)?skaha-controller\"}, \"pod\", \"$1\", \"host.name\", \"(.+)\") * on (pod) group_left () max by (pod) (kube_pod_info{namespace=~\"$system_namespace\"})))) > 0)",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "editorMode": "code",
           "range": true
@@ -2355,7 +2336,7 @@
       "description": "All routes except the readiness probe, over the range.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -2363,7 +2344,7 @@
           "expr": "histogram_quantile(0.95, sum by (le) ((rate({\"http.server.request.duration_seconds_bucket\",job=~\"(.+/)?skaha-controller\",\"http.route\"!=\"/skaha/availability\"}[$__range]) and on (instance) (label_replace(target_info{job=~\"(.+/)?skaha-controller\"}, \"pod\", \"$1\", \"host.name\", \"(.+)\") * on (pod) group_left () max by (pod) (kube_pod_info{namespace=~\"$system_namespace\"})))))",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "editorMode": "code",
           "range": true
@@ -2426,7 +2407,7 @@
       "description": "",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -2434,7 +2415,7 @@
           "expr": "sum by (\"http.route\", \"http.request.method\") ((rate({\"http.server.request.duration_seconds_count\",job=~\"(.+/)?skaha-controller\"}[$__rate_interval]) and on (instance) (label_replace(target_info{job=~\"(.+/)?skaha-controller\"}, \"pod\", \"$1\", \"host.name\", \"(.+)\") * on (pod) group_left () max by (pod) (kube_pod_info{namespace=~\"$system_namespace\"}))))",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "editorMode": "code",
           "range": true,
@@ -2522,7 +2503,7 @@
       "description": "All routes except the readiness probe.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -2530,7 +2511,7 @@
           "expr": "histogram_quantile(0.5, sum by (le) ((rate({\"http.server.request.duration_seconds_bucket\",job=~\"(.+/)?skaha-controller\",\"http.route\"!=\"/skaha/availability\"}[$__rate_interval]) and on (instance) (label_replace(target_info{job=~\"(.+/)?skaha-controller\"}, \"pod\", \"$1\", \"host.name\", \"(.+)\") * on (pod) group_left () max by (pod) (kube_pod_info{namespace=~\"$system_namespace\"})))))",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "editorMode": "code",
           "range": true,
@@ -2541,7 +2522,7 @@
           "expr": "histogram_quantile(0.9, sum by (le) ((rate({\"http.server.request.duration_seconds_bucket\",job=~\"(.+/)?skaha-controller\",\"http.route\"!=\"/skaha/availability\"}[$__rate_interval]) and on (instance) (label_replace(target_info{job=~\"(.+/)?skaha-controller\"}, \"pod\", \"$1\", \"host.name\", \"(.+)\") * on (pod) group_left () max by (pod) (kube_pod_info{namespace=~\"$system_namespace\"})))))",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "editorMode": "code",
           "range": true,
@@ -2552,7 +2533,7 @@
           "expr": "histogram_quantile(0.99, sum by (le) ((rate({\"http.server.request.duration_seconds_bucket\",job=~\"(.+/)?skaha-controller\",\"http.route\"!=\"/skaha/availability\"}[$__rate_interval]) and on (instance) (label_replace(target_info{job=~\"(.+/)?skaha-controller\"}, \"pod\", \"$1\", \"host.name\", \"(.+)\") * on (pod) group_left () max by (pod) (kube_pod_info{namespace=~\"$system_namespace\"})))))",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "editorMode": "code",
           "range": true,
@@ -2640,7 +2621,7 @@
       "description": "4xx are client errors such as expired tokens; 5xx are Skaha's.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -2648,7 +2629,7 @@
           "expr": "sum by (\"http.response.status_code\") ((rate({\"http.server.request.duration_seconds_count\",job=~\"(.+/)?skaha-controller\"}[$__rate_interval]) and on (instance) (label_replace(target_info{job=~\"(.+/)?skaha-controller\"}, \"pod\", \"$1\", \"host.name\", \"(.+)\") * on (pod) group_left () max by (pod) (kube_pod_info{namespace=~\"$system_namespace\"}))))",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "editorMode": "code",
           "range": true,
@@ -2736,7 +2717,7 @@
       "description": "Calls Skaha makes: the Kubernetes API (by IP), the Metrics API, the registry and credential services.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -2744,7 +2725,7 @@
           "expr": "histogram_quantile(0.95, sum by (\"server.address\", \"http.request.method\", le) ((rate({\"http.client.request.duration_seconds_bucket\",job=~\"(.+/)?skaha-controller\"}[$__rate_interval]) and on (instance) (label_replace(target_info{job=~\"(.+/)?skaha-controller\"}, \"pod\", \"$1\", \"host.name\", \"(.+)\") * on (pod) group_left () max by (pod) (kube_pod_info{namespace=~\"$system_namespace\"})))))",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "editorMode": "code",
           "range": true,
@@ -2838,7 +2819,7 @@
       },
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "description": "Volume, server-error share and tail latency per route over the range.",
       "targets": [
@@ -2847,7 +2828,7 @@
           "expr": "sum by (\"http.route\") ((increase({\"http.server.request.duration_seconds_count\",job=~\"(.+/)?skaha-controller\"}[$__range]) and on (instance) (label_replace(target_info{job=~\"(.+/)?skaha-controller\"}, \"pod\", \"$1\", \"host.name\", \"(.+)\") * on (pod) group_left () max by (pod) (kube_pod_info{namespace=~\"$system_namespace\"}))))",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "editorMode": "code",
           "instant": true,
@@ -2859,7 +2840,7 @@
           "expr": "(sum by (\"http.route\") ((rate({\"http.server.request.duration_seconds_count\",job=~\"(.+/)?skaha-controller\",\"http.response.status_code\"=~\"5..\"}[$__range]) and on (instance) (label_replace(target_info{job=~\"(.+/)?skaha-controller\"}, \"pod\", \"$1\", \"host.name\", \"(.+)\") * on (pod) group_left () max by (pod) (kube_pod_info{namespace=~\"$system_namespace\"})))) or sum by (\"http.route\") ((rate({\"http.server.request.duration_seconds_count\",job=~\"(.+/)?skaha-controller\"}[$__range]) and on (instance) (label_replace(target_info{job=~\"(.+/)?skaha-controller\"}, \"pod\", \"$1\", \"host.name\", \"(.+)\") * on (pod) group_left () max by (pod) (kube_pod_info{namespace=~\"$system_namespace\"})))) * 0) / clamp_min(sum by (\"http.route\") ((rate({\"http.server.request.duration_seconds_count\",job=~\"(.+/)?skaha-controller\"}[$__range]) and on (instance) (label_replace(target_info{job=~\"(.+/)?skaha-controller\"}, \"pod\", \"$1\", \"host.name\", \"(.+)\") * on (pod) group_left () max by (pod) (kube_pod_info{namespace=~\"$system_namespace\"})))), 1e-9)",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "editorMode": "code",
           "instant": true,
@@ -2871,7 +2852,7 @@
           "expr": "histogram_quantile(0.95, sum by (\"http.route\", le) ((rate({\"http.server.request.duration_seconds_bucket\",job=~\"(.+/)?skaha-controller\"}[$__range]) and on (instance) (label_replace(target_info{job=~\"(.+/)?skaha-controller\"}, \"pod\", \"$1\", \"host.name\", \"(.+)\") * on (pod) group_left () max by (pod) (kube_pod_info{namespace=~\"$system_namespace\"})))))",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "editorMode": "code",
           "instant": true,
@@ -3030,7 +3011,7 @@
       "collapsed": true,
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "gridPos": {
         "x": 0,
@@ -3047,7 +3028,7 @@
           "description": "",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "targets": [
             {
@@ -3055,7 +3036,7 @@
               "expr": "max(sum by (instance) (({\"jvm.memory.used_bytes\",job=~\"(.+/)?skaha-controller\",\"jvm.memory.type\"=\"heap\"} and on (instance) (label_replace(target_info{job=~\"(.+/)?skaha-controller\"}, \"pod\", \"$1\", \"host.name\", \"(.+)\") * on (pod) group_left () max by (pod) (kube_pod_info{namespace=~\"$system_namespace\"})))) / sum by (instance) (({\"jvm.memory.limit_bytes\",job=~\"(.+/)?skaha-controller\",\"jvm.memory.type\"=\"heap\"} and on (instance) (label_replace(target_info{job=~\"(.+/)?skaha-controller\"}, \"pod\", \"$1\", \"host.name\", \"(.+)\") * on (pod) group_left () max by (pod) (kube_pod_info{namespace=~\"$system_namespace\"})))))",
               "datasource": {
                 "type": "prometheus",
-                "uid": "${datasource}"
+                "uid": "__CANFAR_DS_UID__"
               },
               "editorMode": "code",
               "range": true
@@ -3118,7 +3099,7 @@
           "description": "Seconds of GC per second on the busiest replica.",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "targets": [
             {
@@ -3126,7 +3107,7 @@
               "expr": "max(sum by (instance) ((rate({\"jvm.gc.duration_seconds_sum\",job=~\"(.+/)?skaha-controller\"}[$__rate_interval]) and on (instance) (label_replace(target_info{job=~\"(.+/)?skaha-controller\"}, \"pod\", \"$1\", \"host.name\", \"(.+)\") * on (pod) group_left () max by (pod) (kube_pod_info{namespace=~\"$system_namespace\"})))))",
               "datasource": {
                 "type": "prometheus",
-                "uid": "${datasource}"
+                "uid": "__CANFAR_DS_UID__"
               },
               "editorMode": "code",
               "range": true
@@ -3181,7 +3162,7 @@
           "description": "",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "targets": [
             {
@@ -3189,7 +3170,7 @@
               "expr": "max(sum by (instance) (({\"jvm.thread.count\",job=~\"(.+/)?skaha-controller\"} and on (instance) (label_replace(target_info{job=~\"(.+/)?skaha-controller\"}, \"pod\", \"$1\", \"host.name\", \"(.+)\") * on (pod) group_left () max by (pod) (kube_pod_info{namespace=~\"$system_namespace\"})))))",
               "datasource": {
                 "type": "prometheus",
-                "uid": "${datasource}"
+                "uid": "__CANFAR_DS_UID__"
               },
               "editorMode": "code",
               "range": true
@@ -3244,7 +3225,7 @@
           "description": "",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "targets": [
             {
@@ -3252,7 +3233,7 @@
               "expr": "sum by (pod) (({\"jvm.memory.used_bytes\",job=~\"(.+/)?skaha-controller\",\"jvm.memory.type\"=\"heap\"} and on (instance) (label_replace(target_info{job=~\"(.+/)?skaha-controller\"}, \"pod\", \"$1\", \"host.name\", \"(.+)\") * on (pod) group_left () max by (pod) (kube_pod_info{namespace=~\"$system_namespace\"}))) * on (instance) group_left (pod) (label_replace(target_info{job=~\"(.+/)?skaha-controller\"}, \"pod\", \"$1\", \"host.name\", \"(.+)\") * on (pod) group_left () max by (pod) (kube_pod_info{namespace=~\"$system_namespace\"})))",
               "datasource": {
                 "type": "prometheus",
-                "uid": "${datasource}"
+                "uid": "__CANFAR_DS_UID__"
               },
               "editorMode": "code",
               "range": true,
@@ -3263,7 +3244,7 @@
               "expr": "max(({\"jvm.memory.limit_bytes\",job=~\"(.+/)?skaha-controller\",\"jvm.memory.type\"=\"heap\"} and on (instance) (label_replace(target_info{job=~\"(.+/)?skaha-controller\"}, \"pod\", \"$1\", \"host.name\", \"(.+)\") * on (pod) group_left () max by (pod) (kube_pod_info{namespace=~\"$system_namespace\"}))))",
               "datasource": {
                 "type": "prometheus",
-                "uid": "${datasource}"
+                "uid": "__CANFAR_DS_UID__"
               },
               "editorMode": "code",
               "range": true,
@@ -3351,7 +3332,7 @@
           "description": "",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "targets": [
             {
@@ -3359,7 +3340,7 @@
               "expr": "sum by (pod) ((rate({\"jvm.cpu.time_seconds_total\",job=~\"(.+/)?skaha-controller\"}[$__rate_interval]) and on (instance) (label_replace(target_info{job=~\"(.+/)?skaha-controller\"}, \"pod\", \"$1\", \"host.name\", \"(.+)\") * on (pod) group_left () max by (pod) (kube_pod_info{namespace=~\"$system_namespace\"}))) * on (instance) group_left (pod) (label_replace(target_info{job=~\"(.+/)?skaha-controller\"}, \"pod\", \"$1\", \"host.name\", \"(.+)\") * on (pod) group_left () max by (pod) (kube_pod_info{namespace=~\"$system_namespace\"})))",
               "datasource": {
                 "type": "prometheus",
-                "uid": "${datasource}"
+                "uid": "__CANFAR_DS_UID__"
               },
               "editorMode": "code",
               "range": true,
@@ -3447,7 +3428,7 @@
           "description": "",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "targets": [
             {
@@ -3455,7 +3436,7 @@
               "expr": "sum by (\"jvm.gc.name\") ((rate({\"jvm.gc.duration_seconds_sum\",job=~\"(.+/)?skaha-controller\"}[$__rate_interval]) and on (instance) (label_replace(target_info{job=~\"(.+/)?skaha-controller\"}, \"pod\", \"$1\", \"host.name\", \"(.+)\") * on (pod) group_left () max by (pod) (kube_pod_info{namespace=~\"$system_namespace\"})))) / clamp_min(sum by (\"jvm.gc.name\") ((rate({\"jvm.gc.duration_seconds_count\",job=~\"(.+/)?skaha-controller\"}[$__rate_interval]) and on (instance) (label_replace(target_info{job=~\"(.+/)?skaha-controller\"}, \"pod\", \"$1\", \"host.name\", \"(.+)\") * on (pod) group_left () max by (pod) (kube_pod_info{namespace=~\"$system_namespace\"})))), 1e-7)",
               "datasource": {
                 "type": "prometheus",
-                "uid": "${datasource}"
+                "uid": "__CANFAR_DS_UID__"
               },
               "editorMode": "code",
               "range": true,
@@ -3543,7 +3524,7 @@
           "description": "",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "targets": [
             {
@@ -3551,7 +3532,7 @@
               "expr": "sum by (\"jvm.thread.state\") (({\"jvm.thread.count\",job=~\"(.+/)?skaha-controller\"} and on (instance) (label_replace(target_info{job=~\"(.+/)?skaha-controller\"}, \"pod\", \"$1\", \"host.name\", \"(.+)\") * on (pod) group_left () max by (pod) (kube_pod_info{namespace=~\"$system_namespace\"}))))",
               "datasource": {
                 "type": "prometheus",
-                "uid": "${datasource}"
+                "uid": "__CANFAR_DS_UID__"
               },
               "editorMode": "code",
               "range": true,
@@ -3641,7 +3622,7 @@
       "collapsed": false,
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "gridPos": {
         "x": 0,
@@ -3658,7 +3639,7 @@
       "description": "",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -3666,7 +3647,7 @@
           "expr": "count(target_info{job=~\"(.+/)?skaha-metrics\", \"k8s.namespace.name\"=~\"$system_namespace\"}) or vector(0)",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "editorMode": "code",
           "range": true
@@ -3721,7 +3702,7 @@
       "description": "",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -3729,7 +3710,7 @@
           "expr": "sum({\"canfar.metrics.readiness\",\"k8s.namespace.name\"=~\"$system_namespace\"})",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "editorMode": "code",
           "range": true
@@ -3784,7 +3765,7 @@
       "description": "",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -3792,7 +3773,7 @@
           "expr": "sum(rate({\"canfar.metrics.compute.duration_seconds_count\",\"k8s.namespace.name\"=~\"$system_namespace\"}[$__rate_interval])) or vector(0)",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "editorMode": "code",
           "range": true
@@ -3847,7 +3828,7 @@
       "description": "Requests that ended in error or timeout over the range. Not-found is a client answer and is excluded.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -3855,7 +3836,7 @@
           "expr": "(sum(rate({\"canfar.metrics.compute.duration_seconds_count\",\"k8s.namespace.name\"=~\"$system_namespace\",\"result.status\"=~\"error|timeout\"}[$__range])) or vector(0)) / (sum(rate({\"canfar.metrics.compute.duration_seconds_count\",\"k8s.namespace.name\"=~\"$system_namespace\"}[$__range])) > 0)",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "editorMode": "code",
           "range": true
@@ -3918,7 +3899,7 @@
       "description": "",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -3926,7 +3907,7 @@
           "expr": "histogram_quantile(0.95, sum by (le) (rate({\"canfar.metrics.compute.duration_seconds_bucket\",\"k8s.namespace.name\"=~\"$system_namespace\"}[$__range])))",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "editorMode": "code",
           "range": true
@@ -3989,7 +3970,7 @@
       "description": "Lookups answered from Redis, fresh or stale.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -3997,7 +3978,7 @@
           "expr": "(sum(increase({\"canfar.metrics.cache.lookups_total\",\"k8s.namespace.name\"=~\"$system_namespace\",\"cache.result\"=~\"hit|stale\"}[$__range])) or vector(0)) / (sum(increase({\"canfar.metrics.cache.lookups_total\",\"k8s.namespace.name\"=~\"$system_namespace\"}[$__range])) > 0)",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "editorMode": "code",
           "range": true
@@ -4052,7 +4033,7 @@
       "description": "",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -4060,7 +4041,7 @@
           "expr": "sum by (\"metrics.scope\", \"result.status\") (rate({\"canfar.metrics.compute.duration_seconds_count\",\"k8s.namespace.name\"=~\"$system_namespace\"}[$__rate_interval]))",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "editorMode": "code",
           "range": true,
@@ -4148,7 +4129,7 @@
       "description": "",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -4156,7 +4137,7 @@
           "expr": "histogram_quantile(0.5, sum by (le) (rate({\"canfar.metrics.compute.duration_seconds_bucket\",\"k8s.namespace.name\"=~\"$system_namespace\"}[$__rate_interval])))",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "editorMode": "code",
           "range": true,
@@ -4167,7 +4148,7 @@
           "expr": "histogram_quantile(0.9, sum by (le) (rate({\"canfar.metrics.compute.duration_seconds_bucket\",\"k8s.namespace.name\"=~\"$system_namespace\"}[$__rate_interval])))",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "editorMode": "code",
           "range": true,
@@ -4178,7 +4159,7 @@
           "expr": "histogram_quantile(0.99, sum by (le) (rate({\"canfar.metrics.compute.duration_seconds_bucket\",\"k8s.namespace.name\"=~\"$system_namespace\"}[$__rate_interval])))",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "editorMode": "code",
           "range": true,
@@ -4266,7 +4247,7 @@
       "description": "Kueue, Kubernetes session and PromQL reads that fill the cache.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -4274,7 +4255,7 @@
           "expr": "histogram_quantile(0.95, sum by (\"provider.name\", le) (rate({\"canfar.metrics.provider.duration_seconds_bucket\",\"k8s.namespace.name\"=~\"$system_namespace\"}[$__rate_interval])))",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "editorMode": "code",
           "range": true,
@@ -4362,7 +4343,7 @@
       "description": "",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -4370,7 +4351,7 @@
           "expr": "sum by (\"provider.name\", \"metrics.scope\") (rate({\"canfar.metrics.provider.errors_total\",\"k8s.namespace.name\"=~\"$system_namespace\"}[$__rate_interval])) > 0",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "editorMode": "code",
           "range": true,
@@ -4458,7 +4439,7 @@
       "description": "",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -4466,7 +4447,7 @@
           "expr": "sum by (\"cache.result\") (rate({\"canfar.metrics.cache.lookups_total\",\"k8s.namespace.name\"=~\"$system_namespace\"}[$__rate_interval]))",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "editorMode": "code",
           "range": true,
@@ -4554,7 +4535,7 @@
       "description": "Compare with each surface's fresh and stale windows.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -4562,7 +4543,7 @@
           "expr": "histogram_quantile(0.95, sum by (\"metrics.scope\", le) (rate({\"canfar.metrics.cache.age_seconds_bucket\",\"k8s.namespace.name\"=~\"$system_namespace\"}[$__rate_interval])))",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "editorMode": "code",
           "range": true,
@@ -4650,7 +4631,7 @@
       "collapsed": true,
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "gridPos": {
         "x": 0,
@@ -4667,7 +4648,7 @@
           "description": "",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "targets": [
             {
@@ -4675,7 +4656,7 @@
               "expr": "sum by (\"lease.outcome\") (rate({\"canfar.metrics.cache.leases_total\",\"k8s.namespace.name\"=~\"$system_namespace\"}[$__rate_interval]))",
               "datasource": {
                 "type": "prometheus",
-                "uid": "${datasource}"
+                "uid": "__CANFAR_DS_UID__"
               },
               "editorMode": "code",
               "range": true,
@@ -4763,7 +4744,7 @@
           "description": "",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "targets": [
             {
@@ -4771,7 +4752,7 @@
               "expr": "sum by (\"result.status\") (rate({\"canfar.metrics.cache.fill.duration_seconds_count\",\"k8s.namespace.name\"=~\"$system_namespace\"}[$__rate_interval]))",
               "datasource": {
                 "type": "prometheus",
-                "uid": "${datasource}"
+                "uid": "__CANFAR_DS_UID__"
               },
               "editorMode": "code",
               "range": true,
@@ -4859,7 +4840,7 @@
           "description": "",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "targets": [
             {
@@ -4867,7 +4848,7 @@
               "expr": "histogram_quantile(0.95, sum by (\"db.operation.name\", le) (rate({\"canfar.metrics.redis.duration_seconds_bucket\",\"k8s.namespace.name\"=~\"$system_namespace\"}[$__rate_interval])))",
               "datasource": {
                 "type": "prometheus",
-                "uid": "${datasource}"
+                "uid": "__CANFAR_DS_UID__"
               },
               "editorMode": "code",
               "range": true,
@@ -4878,7 +4859,7 @@
               "expr": "sum by (\"db.operation.name\") (rate({\"canfar.metrics.redis.duration_seconds_count\",\"k8s.namespace.name\"=~\"$system_namespace\",\"result.status\"=\"error\"}[$__rate_interval]))",
               "datasource": {
                 "type": "prometheus",
-                "uid": "${datasource}"
+                "uid": "__CANFAR_DS_UID__"
               },
               "editorMode": "code",
               "range": true,
@@ -4966,7 +4947,7 @@
           "description": "One per replica when healthy.",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "targets": [
             {
@@ -4974,7 +4955,7 @@
               "expr": "sum by (\"k8s.namespace.name\") ({\"canfar.metrics.readiness\",\"k8s.namespace.name\"=~\"$system_namespace\"})",
               "datasource": {
                 "type": "prometheus",
-                "uid": "${datasource}"
+                "uid": "__CANFAR_DS_UID__"
               },
               "editorMode": "code",
               "range": true,
@@ -4985,7 +4966,7 @@
               "expr": "sum by (\"k8s.namespace.name\") ({\"canfar.metrics.redis.health\",\"k8s.namespace.name\"=~\"$system_namespace\"})",
               "datasource": {
                 "type": "prometheus",
-                "uid": "${datasource}"
+                "uid": "__CANFAR_DS_UID__"
               },
               "editorMode": "code",
               "range": true,
@@ -5075,7 +5056,7 @@
       "collapsed": true,
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "gridPos": {
         "x": 0,
@@ -5091,7 +5072,7 @@
           "description": "If current sits pinned at max, the API tier is the bottleneck.",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "targets": [
             {
@@ -5102,7 +5083,7 @@
               "range": true,
               "datasource": {
                 "type": "prometheus",
-                "uid": "${datasource}"
+                "uid": "__CANFAR_DS_UID__"
               }
             },
             {
@@ -5113,7 +5094,7 @@
               "range": true,
               "datasource": {
                 "type": "prometheus",
-                "uid": "${datasource}"
+                "uid": "__CANFAR_DS_UID__"
               }
             },
             {
@@ -5124,7 +5105,7 @@
               "range": true,
               "datasource": {
                 "type": "prometheus",
-                "uid": "${datasource}"
+                "uid": "__CANFAR_DS_UID__"
               }
             }
           ],

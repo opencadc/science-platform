@@ -22,51 +22,13 @@
   "templating": {
     "list": [
       {
-        "name": "datasource",
-        "type": "datasource",
-        "label": "Data source",
-        "query": "prometheus",
-        "pluginId": "prometheus",
-        "refresh": 1,
-        "current": {
-          "text": "__CANFAR_DS_NAME__",
-          "value": "__CANFAR_DS_UID__"
-        },
-        "hide": 2,
-        "includeAll": false,
-        "multi": false,
-        "options": [],
-        "regex": "",
-        "skipUrlSync": false,
-        "description": "Metrics backend the panels query. Seeded at install time from grafanaDashboards.datasourceName; any other Prometheus-type datasource stays selectable here. Hidden from the variable bar to keep the selection simple; still applied, and still settable from a URL."
-      },
-      {
-        "name": "loki",
-        "type": "datasource",
-        "label": "Logs source",
-        "query": "loki",
-        "pluginId": "loki",
-        "refresh": 1,
-        "current": {
-          "text": "__CANFAR_LOKI_NAME__",
-          "value": "__CANFAR_LOKI_UID__"
-        },
-        "hide": 2,
-        "includeAll": false,
-        "multi": false,
-        "options": [],
-        "regex": "",
-        "skipUrlSync": false,
-        "description": "Log backend for the session logs panel. Seeded at install time. Hidden from the variable bar to keep the selection simple; still applied, and still settable from a URL."
-      },
-      {
         "name": "installation",
         "type": "query",
         "label": "Installation",
         "description": "CANFAR installation(s) to show: the Skaha release names in canfar_installation_info, recorded in Mimir from grafanaDashboards.installations. An empty list means that rule group is not loaded.",
         "datasource": {
           "type": "prometheus",
-          "uid": "${datasource}"
+          "uid": "__CANFAR_DS_UID__"
         },
         "definition": "label_values(canfar_installation_info, installation)",
         "query": {
@@ -100,7 +62,7 @@
         "description": "Session namespaces of the selected installations. Derived from $installation, never picked.",
         "datasource": {
           "type": "prometheus",
-          "uid": "${datasource}"
+          "uid": "__CANFAR_DS_UID__"
         },
         "definition": "label_values(canfar_installation_info{installation=~\"$installation\", role=\"workloads\"}, namespace)",
         "query": {
@@ -134,7 +96,7 @@
         "description": "Skaha and Metrics namespaces of the selected installations. Derived from $installation, never picked.",
         "datasource": {
           "type": "prometheus",
-          "uid": "${datasource}"
+          "uid": "__CANFAR_DS_UID__"
         },
         "definition": "label_values(canfar_installation_info{installation=~\"$installation\", role=\"system\"}, namespace)",
         "query": {
@@ -168,7 +130,7 @@
         "description": "Which user's sessions to inspect. Nothing is queried until you choose one: the default All resolves to a sentinel that matches no username, because loading every session at once is neither useful here nor cheap.",
         "datasource": {
           "type": "prometheus",
-          "uid": "${datasource}"
+          "uid": "__CANFAR_DS_UID__"
         },
         "definition": "label_values(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\"}, label_canfar_net_username)",
         "query": {
@@ -202,7 +164,7 @@
         "description": "Which of the selected users' sessions to inspect. Nothing below the inventory is queried until at least one is chosen.",
         "datasource": {
           "type": "prometheus",
-          "uid": "${datasource}"
+          "uid": "__CANFAR_DS_UID__"
         },
         "definition": "label_values(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_username=~\"$user\"}, pod)",
         "query": {
@@ -236,7 +198,7 @@
         "description": "CANFAR `canfar-net-sessionType` pod label.",
         "datasource": {
           "type": "prometheus",
-          "uid": "${datasource}"
+          "uid": "__CANFAR_DS_UID__"
         },
         "definition": "label_values(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_kind!=\"\"}, label_canfar_net_kind)",
         "query": {
@@ -270,7 +232,7 @@
         "description": "`fixed` when the memory request equals the limit, otherwise `flexible`.",
         "datasource": {
           "type": "prometheus",
-          "uid": "${datasource}"
+          "uid": "__CANFAR_DS_UID__"
         },
         "definition": "label_values(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_flavor!=\"\"}, label_canfar_net_flavor)",
         "query": {
@@ -304,7 +266,7 @@
         "description": "CANFAR `canfar.net/community` pod label. Kueue ClusterQueue / fair-share grouping dimension. Defaults to `default` when a session supplies none. Hidden from the variable bar to keep the selection simple; still applied, and still settable from a URL.",
         "datasource": {
           "type": "prometheus",
-          "uid": "${datasource}"
+          "uid": "__CANFAR_DS_UID__"
         },
         "definition": "label_values(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_community!=\"\"}, label_canfar_net_community)",
         "query": {
@@ -338,7 +300,7 @@
         "description": "CANFAR `canfar.net/project` pod label. Kueue LocalQueue dimension. Defaults to `default` when a session supplies none. Hidden from the variable bar to keep the selection simple; still applied, and still settable from a URL.",
         "datasource": {
           "type": "prometheus",
-          "uid": "${datasource}"
+          "uid": "__CANFAR_DS_UID__"
         },
         "definition": "label_values(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_project!=\"\"}, label_canfar_net_project)",
         "query": {
@@ -372,7 +334,7 @@
         "description": "`gpu` when the session requested GPUs, otherwise `none`. Exact GPU count comes from the nvidia.com/gpu resource request, not from this label. Hidden from the variable bar to keep the selection simple; still applied, and still settable from a URL.",
         "datasource": {
           "type": "prometheus",
-          "uid": "${datasource}"
+          "uid": "__CANFAR_DS_UID__"
         },
         "definition": "label_values(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_accelerator!=\"\"}, label_canfar_net_accelerator)",
         "query": {
@@ -475,7 +437,7 @@
       "panels": [],
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "gridPos": {
         "x": 0,
@@ -491,7 +453,7 @@
       "description": "Every session belonging to the selected user. This table ignores the Session picker on purpose \u2014 it is how you choose. Click a **User** to scope to them and clear the session choice; click a **Pod** or **Session name** to drill into that session. The pickers above do the same thing.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -502,7 +464,7 @@
           "range": false,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "format": "table"
@@ -679,7 +641,7 @@
       },
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "description": "Cores actually burned. The dashed line is the sum of CPU limits across the selected sessions, so the gap between stack and line is unused entitlement.",
       "targets": [
@@ -689,7 +651,7 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         },
         {
@@ -698,7 +660,7 @@
           "refId": "B",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         }
       ],
@@ -795,7 +757,7 @@
       },
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "description": "Working set held. The dashed line is the sum of memory limits; a session that touches it is the one that will be OOM-killed.",
       "targets": [
@@ -805,7 +767,7 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         },
         {
@@ -814,7 +776,7 @@
           "refId": "B",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         }
       ],
@@ -925,7 +887,7 @@
       },
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "description": "Outbound above the axis, inbound below. Network counters carry no container label \u2014 they are recorded on the pod sandbox \u2014 so these are per pod rather than per container.",
       "targets": [
@@ -935,7 +897,7 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         },
         {
@@ -944,7 +906,7 @@
           "refId": "B",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         }
       ],
@@ -997,7 +959,7 @@
       },
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "description": "Writes above the axis, reads below.",
       "targets": [
@@ -1007,7 +969,7 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         },
         {
@@ -1016,7 +978,7 @@
           "refId": "B",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         }
       ],
@@ -1055,57 +1017,6 @@
           "mode": "multi",
           "sort": "desc"
         }
-      }
-    },
-    {
-      "id": 21,
-      "type": "row",
-      "title": "Session logs",
-      "collapsed": false,
-      "gridPos": {
-        "x": 0,
-        "y": 49,
-        "w": 24,
-        "h": 1
-      },
-      "panels": [],
-      "description": "Logs for the selected sessions, from Loki."
-    },
-    {
-      "id": 22,
-      "type": "logs",
-      "title": "Session logs",
-      "gridPos": {
-        "x": 0,
-        "y": 50,
-        "w": 24,
-        "h": 14
-      },
-      "datasource": {
-        "type": "loki",
-        "uid": "${loki}"
-      },
-      "description": "Container logs for the selected sessions, newest first. Replaces the termination and throttling panels that used to sit here: those said something went wrong, this says what. Empty until a session is picked, and bounded by the log backend's retention rather than the metrics one.",
-      "targets": [
-        {
-          "expr": "{namespace=~\"$namespace\", pod=~\"$pod\"}",
-          "refId": "A",
-          "datasource": {
-            "type": "loki",
-            "uid": "${loki}"
-          },
-          "queryType": "range"
-        }
-      ],
-      "options": {
-        "showTime": true,
-        "showLabels": false,
-        "showCommonLabels": false,
-        "wrapLogMessage": true,
-        "prettifyLogMessage": false,
-        "enableLogDetails": true,
-        "dedupStrategy": "none",
-        "sortOrder": "Descending"
       }
     }
   ]

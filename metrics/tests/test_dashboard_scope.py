@@ -120,9 +120,6 @@ def queries(dashboard: dict[str, Any]) -> Iterator[tuple[int | None, str, str]]:
     """Yield (panel id or None, where, PromQL) for every Prometheus target and variable."""
     for panel in _panels(dashboard.get("panels", [])):
         for target in panel.get("targets", []):
-            source = target.get("datasource") or panel.get("datasource") or {}
-            if isinstance(source, dict) and source.get("type") == "loki":
-                continue
             if target.get("expr"):
                 where = f"panel {panel.get('id')} {target.get('refId')}"
                 yield panel.get("id"), where, target["expr"]
@@ -212,6 +209,28 @@ def test_dashboard_is_scoped_or_shared(path: Path) -> None:
 def test_selectors_are_scoped(path: Path) -> None:
     unscoped = [(where, sel) for _, where, sel in _unscoped(path)]
     assert not unscoped, f"{path.name}: unscoped selectors {unscoped}"
+
+
+@pytest.mark.parametrize("path", PATHS, ids=[p.name for p in PATHS])
+def test_every_panel_reads_mimir(path: Path) -> None:
+    # One data source: the Mimir uid the chart substitutes, or Grafana's own annotations.
+    found: set[str] = set()
+
+    def walk(node: Any) -> None:
+        if isinstance(node, dict):
+            if "datasource" in node:  # a string or null would slip past a dict-only check
+                found.add(json.dumps(node["datasource"], sort_keys=True))
+            for value in node.values():
+                walk(value)
+        elif isinstance(node, list):
+            for value in node:
+                walk(value)
+
+    walk(_load(path))
+    assert found <= {
+        json.dumps({"type": "prometheus", "uid": "__CANFAR_DS_UID__"}, sort_keys=True),
+        json.dumps({"type": "grafana", "uid": "-- Grafana --"}, sort_keys=True),
+    }, f"{path.name}: {found}"
 
 
 def test_home_reads_only_installation() -> None:

@@ -23,32 +23,13 @@
   "templating": {
     "list": [
       {
-        "name": "datasource",
-        "type": "datasource",
-        "label": "Data source",
-        "query": "prometheus",
-        "pluginId": "prometheus",
-        "refresh": 1,
-        "current": {
-          "text": "__CANFAR_DS_NAME__",
-          "value": "__CANFAR_DS_UID__"
-        },
-        "hide": 0,
-        "includeAll": false,
-        "multi": false,
-        "options": [],
-        "regex": "",
-        "skipUrlSync": false,
-        "description": "Metrics backend the panels query. Seeded at install time from grafanaDashboards.datasourceName; any other Prometheus-type datasource stays selectable here."
-      },
-      {
         "name": "node",
         "type": "query",
         "label": "Node",
         "description": "Restrict to a subset of cluster nodes.",
         "datasource": {
           "type": "prometheus",
-          "uid": "${datasource}"
+          "uid": "__CANFAR_DS_UID__"
         },
         "definition": "label_values(kube_node_info, node)",
         "query": {
@@ -82,7 +63,7 @@
         "description": "Kueue ClusterQueue to scope the dashboard to.",
         "datasource": {
           "type": "prometheus",
-          "uid": "${datasource}"
+          "uid": "__CANFAR_DS_UID__"
         },
         "definition": "label_values(kueue_pending_workloads, cluster_queue)",
         "query": {
@@ -116,7 +97,7 @@
         "description": "",
         "datasource": {
           "type": "prometheus",
-          "uid": "${datasource}"
+          "uid": "__CANFAR_DS_UID__"
         },
         "definition": "label_values(node_disk_io_now, device)",
         "query": {
@@ -197,7 +178,7 @@
       "panels": [],
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "gridPos": {
         "x": 0,
@@ -213,7 +194,7 @@
       "description": "Nodes passing the Ready condition.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -224,7 +205,7 @@
           "range": true,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         }
       ],
@@ -277,7 +258,7 @@
       "description": "Cordoned nodes. Their capacity is invisible to the scheduler.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -288,7 +269,7 @@
           "range": true,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         }
       ],
@@ -346,7 +327,7 @@
       "description": "Total schedulable cores.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -357,7 +338,7 @@
           "range": true,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         }
       ],
@@ -410,7 +391,7 @@
       "description": "Total schedulable memory.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -421,7 +402,7 @@
           "range": true,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         }
       ],
@@ -474,7 +455,7 @@
       "description": "Requested cores over allocatable cores.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -485,7 +466,7 @@
           "range": true,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         }
       ],
@@ -547,7 +528,7 @@
       "description": "Requested memory over allocatable memory.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -558,7 +539,7 @@
           "range": true,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         }
       ],
@@ -621,7 +602,7 @@
       "panels": [],
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "gridPos": {
         "x": 0,
@@ -637,7 +618,7 @@
       "description": "Allocatable is the ceiling. Requested is what the scheduler has already promised away. Used is real consumption. A wide Requested-to-Used gap is capacity you paid for and nobody burned.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -648,7 +629,7 @@
           "range": true,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         },
         {
@@ -659,7 +640,7 @@
           "range": true,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         },
         {
@@ -670,7 +651,7 @@
           "range": true,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         },
         {
@@ -681,7 +662,7 @@
           "range": true,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         }
       ],
@@ -845,7 +826,7 @@
       "description": "Allocatable is the ceiling. Requested is what the scheduler has already promised away. Used is real consumption. A wide Requested-to-Used gap is capacity you paid for and nobody burned.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -856,7 +837,7 @@
           "range": true,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         },
         {
@@ -867,7 +848,7 @@
           "range": true,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         },
         {
@@ -878,7 +859,7 @@
           "range": true,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         },
         {
@@ -889,7 +870,7 @@
           "range": true,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         }
       ],
@@ -1054,7 +1035,7 @@
       "panels": [],
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "gridPos": {
         "x": 0,
@@ -1070,7 +1051,7 @@
       "description": "Capacity, commitment, and real usage per node. A node with high requested and low used is where reclaimable capacity is hiding.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -1081,7 +1062,7 @@
           "range": false,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "format": "table"
@@ -1094,7 +1075,7 @@
           "range": false,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "format": "table"
@@ -1107,7 +1088,7 @@
           "range": false,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "format": "table"
@@ -1120,7 +1101,7 @@
           "range": false,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "format": "table"
@@ -1133,7 +1114,7 @@
           "range": false,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "format": "table"
@@ -1146,7 +1127,7 @@
           "range": false,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "format": "table"
@@ -1159,7 +1140,7 @@
           "range": false,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "format": "table"
@@ -1172,7 +1153,7 @@
           "range": false,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "format": "table"
@@ -1184,7 +1165,7 @@
           "range": false,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "format": "table"
@@ -1196,7 +1177,7 @@
           "range": false,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "format": "table"
@@ -1483,7 +1464,7 @@
       "description": "Real CPU burn over allocatable, per node.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -1494,7 +1475,7 @@
           "range": true,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         }
       ],
@@ -1582,7 +1563,7 @@
       "description": "Working-set memory over allocatable, per node.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -1593,7 +1574,7 @@
           "range": true,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         }
       ],
@@ -1682,7 +1663,7 @@
       "panels": [],
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "gridPos": {
         "x": 0,
@@ -1698,7 +1679,7 @@
       "description": "Nodes reporting the DiskPressure condition.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -1709,7 +1690,7 @@
           "range": true,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         }
       ],
@@ -1767,7 +1748,7 @@
       "description": "Nodes reporting the MemoryPressure condition.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -1778,7 +1759,7 @@
           "range": true,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         }
       ],
@@ -1836,7 +1817,7 @@
       "description": "Nodes reporting the PIDPressure condition.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -1847,7 +1828,7 @@
           "range": true,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         }
       ],
@@ -1905,7 +1886,7 @@
       "description": "Nodes reporting the NetworkUnavailable condition.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -1916,7 +1897,7 @@
           "range": true,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         }
       ],
@@ -1974,7 +1955,7 @@
       "description": "Free cores sitting on nodes whose memory is more than 90% committed. These cores are unschedulable in practice \u2014 the slot-fragmentation signal that says hardware shape and job shape have diverged.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -1985,7 +1966,7 @@
           "range": true,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         }
       ],
@@ -2068,7 +2049,7 @@
       "panels": [],
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "gridPos": {
         "x": 0,
@@ -2084,7 +2065,7 @@
       "description": "Total GPUs the scheduler can hand out across the cluster.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -2095,7 +2076,7 @@
           "range": true,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         }
       ],
@@ -2148,7 +2129,7 @@
       "description": "GPUs requested by running pods, any namespace, over GPUs allocatable.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -2159,7 +2140,7 @@
           "range": true,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         }
       ],
@@ -2222,7 +2203,7 @@
       "panels": [],
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "gridPos": {
         "x": 0,
@@ -2238,7 +2219,7 @@
       "description": "Rate at which Kueue tries to admit workloads. The cluster speedometer.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -2249,7 +2230,7 @@
           "range": true,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         }
       ],
@@ -2303,7 +2284,7 @@
       "description": "Workloads currently admitted and running.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -2314,7 +2295,7 @@
           "range": true,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         }
       ],
@@ -2367,7 +2348,7 @@
       "description": "Head-of-line backlog. High and flat alongside a flat admission rate means the scheduler is stalled, not busy.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -2378,7 +2359,7 @@
           "range": true,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         }
       ],
@@ -2439,7 +2420,7 @@
       "description": "How long a single admission attempt takes inside the scheduler.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -2450,7 +2431,7 @@
           "range": true,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         }
       ],
@@ -2512,7 +2493,7 @@
       "description": "Median time a workload spends queued before it starts. The user-facing SLA number.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -2523,7 +2504,7 @@
           "range": true,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         }
       ],
@@ -2584,7 +2565,7 @@
       "description": "Workloads killed to make room for others. Every eviction is discarded compute \u2014 badput.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -2595,7 +2576,7 @@
           "range": false,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true
         }
@@ -2659,7 +2640,7 @@
       "panels": [],
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "gridPos": {
         "x": 0,
@@ -2675,7 +2656,7 @@
       "description": "Backlog per queue. Divergence between queues points at a quota or priority misconfiguration.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -2686,7 +2667,7 @@
           "range": true,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         }
       ],
@@ -2775,7 +2756,7 @@
       "description": "Work in flight per queue.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -2786,7 +2767,7 @@
           "range": true,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         }
       ],
@@ -2875,7 +2856,7 @@
       "description": "Are users waiting seconds, minutes, or days? Tune borrowing limits against this.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -2886,7 +2867,7 @@
           "range": true,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         },
         {
@@ -2897,7 +2878,7 @@
           "range": true,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         },
         {
@@ -2908,7 +2889,7 @@
           "range": true,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         }
       ],
@@ -2995,7 +2976,7 @@
       "description": "Preemption pressure. Above roughly 5% of the admission rate the policy is too aggressive and is destroying more work than it unblocks. Stacked: each band adds to the one below, so the top edge is the total.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -3006,7 +2987,7 @@
           "range": true,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         }
       ],
@@ -3098,7 +3079,7 @@
       "panels": [],
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "gridPos": {
         "x": 0,
@@ -3114,7 +3095,7 @@
       "description": "Reserved quota over nominal quota. Above 1.0 the queue is borrowing from its cohort; persistently below 0.5 the guarantee is oversized.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -3125,7 +3106,7 @@
           "range": false,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true
         }
@@ -3195,7 +3176,7 @@
       "description": "Each ClusterQueue's position at a glance. The CPU and RAM columns are saturation \u2014 usage against the queue's own nominal quota \u2014 so a full red bar reading above 100% means the queue is running beyond its own allocation. Borrowing is the absolute amount carried above nominal. Kueue publishes no borrowed metric, so borrowing is derived as usage minus nominal. Note neither queue currently sets a borrowing limit, which in Kueue means unbounded borrowing within a cohort.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -3203,7 +3184,7 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "range": false,
@@ -3214,7 +3195,7 @@
           "refId": "B",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "range": false,
@@ -3225,7 +3206,7 @@
           "refId": "C",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "range": false,
@@ -3236,7 +3217,7 @@
           "refId": "D",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "range": false,
@@ -3247,7 +3228,7 @@
           "refId": "E",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "range": false,
@@ -3258,7 +3239,7 @@
           "refId": "F",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "range": false,
@@ -3508,7 +3489,7 @@
       "panels": [],
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "gridPos": {
         "x": 0,
@@ -3524,7 +3505,7 @@
       "description": "How many distinct nodes killed at least one process in the range. Counts nodes, not sessions \u2014 a node can report hundreds of process kills from a single misbehaving session.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -3535,7 +3516,7 @@
           "range": false,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true
         }
@@ -3598,7 +3579,7 @@
       "description": "Nodes exporting the kernel OOM counter, for context against the count on the left.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -3609,7 +3590,7 @@
           "range": false,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true
         }
@@ -3663,7 +3644,7 @@
       "description": "The node killing the most in the range, named with its count.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -3674,7 +3655,7 @@
           "range": false,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true
         }
@@ -3741,7 +3722,7 @@
       "description": "Total kernel OOM-kill events over the range, summed across nodes. `node_vmstat_oom_kill` counts **processes** the kernel OOM killer terminated, not containers. One container hitting its memory limit can have many child processes reaped, and a worker killed inside a container whose main process survives never marks that container OOMKilled at all \u2014 so this number is legitimately far larger than Sessions OOM-killed below, and the two are not meant to reconcile. Measured on one deployment: 750 processes against 13 affected sessions in the same 24 hours, concentrated on three nodes that were not the busiest session hosts.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -3752,7 +3733,7 @@
           "range": false,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true
         }
@@ -3814,7 +3795,7 @@
       "title": "Processes OOM-killed per hour by node",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "description": "One cell per node per hour, coloured green through yellow to red by kill count. The scale is pinned from 0 to 10 so a colour means the same thing on every refresh: green is a clean hour, yellow around 5, red at 10 or more. Hover for the exact count \u2014 hours above 10 stay full red rather than rescaling the panel. Read it for shape: colour scattered across several hours means a node is looping and wants draining or a memory-limit review, a single coloured cell was one bad hour. Rows are alphabetical and the prefix carries the role: c compute, g GPU, s services, k control plane. Nodes with no node-exporter do not appear. `node_vmstat_oom_kill` counts **processes** the kernel OOM killer terminated, not containers. One container hitting its memory limit can have many child processes reaped, and a worker killed inside a container whose main process survives never marks that container OOMKilled at all \u2014 so this number is legitimately far larger than Sessions OOM-killed below, and the two are not meant to reconcile.",
       "targets": [
@@ -3824,7 +3805,7 @@
           "range": true,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "legendFormat": "{{nodename}}",
           "expr": "sum by (nodename) (\n    increase(node_vmstat_oom_kill[1h])\n    * on (instance) group_left (nodename) node_uname_info\n  )",
@@ -3896,7 +3877,7 @@
           "description": "Bytes read from disk per node.",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "targets": [
             {
@@ -3907,7 +3888,7 @@
               "range": true,
               "datasource": {
                 "type": "prometheus",
-                "uid": "${datasource}"
+                "uid": "__CANFAR_DS_UID__"
               }
             }
           ],
@@ -3994,7 +3975,7 @@
           "description": "Bytes written to disk per node.",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "targets": [
             {
@@ -4005,7 +3986,7 @@
               "range": true,
               "datasource": {
                 "type": "prometheus",
-                "uid": "${datasource}"
+                "uid": "__CANFAR_DS_UID__"
               }
             }
           ],
@@ -4092,7 +4073,7 @@
           "description": "Completed operations per second.",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "targets": [
             {
@@ -4103,7 +4084,7 @@
               "range": true,
               "datasource": {
                 "type": "prometheus",
-                "uid": "${datasource}"
+                "uid": "__CANFAR_DS_UID__"
               }
             },
             {
@@ -4114,7 +4095,7 @@
               "range": true,
               "datasource": {
                 "type": "prometheus",
-                "uid": "${datasource}"
+                "uid": "__CANFAR_DS_UID__"
               }
             }
           ],
@@ -4201,7 +4182,7 @@
           "description": "Service time per completed operation. A device with no completed operations in the window drops out of the series rather than being divided by a floor, so the line gaps instead of reporting a fabricated near-zero latency.",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "targets": [
             {
@@ -4212,7 +4193,7 @@
               "range": true,
               "datasource": {
                 "type": "prometheus",
-                "uid": "${datasource}"
+                "uid": "__CANFAR_DS_UID__"
               }
             },
             {
@@ -4223,7 +4204,7 @@
               "range": true,
               "datasource": {
                 "type": "prometheus",
-                "uid": "${datasource}"
+                "uid": "__CANFAR_DS_UID__"
               }
             }
           ],
@@ -4315,7 +4296,7 @@
       ],
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "gridPos": {
         "x": 0,
@@ -4332,7 +4313,7 @@
       "panels": [],
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "gridPos": {
         "x": 0,
@@ -4348,7 +4329,7 @@
       "description": "Nodes with a CPU benchmark result from any installation's perfpulse in the last day.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -4359,7 +4340,7 @@
           "range": true,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         }
       ],
@@ -4412,7 +4393,7 @@
       "description": "All nodes kube-state-metrics reports; node probes may target a subset.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -4423,7 +4404,7 @@
           "range": true,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         }
       ],
@@ -4476,7 +4457,7 @@
       "description": "Latest CPU and scratch-disk benchmark per node over the last day. A node missing here was not benchmarked.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -4487,7 +4468,7 @@
           "range": false,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "format": "table"
@@ -4500,7 +4481,7 @@
           "range": false,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "format": "table"
@@ -4513,7 +4494,7 @@
           "range": false,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "format": "table"
@@ -4637,7 +4618,7 @@
       "panels": [],
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "gridPos": {
         "x": 0,
@@ -4653,7 +4634,7 @@
       "description": "Metrics OTLP jobs whose installation is not in grafanaDashboards.installations, or that lack the service.namespace prefix. Empty is good.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -4664,7 +4645,7 @@
           "range": false,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "format": "table"
@@ -4748,7 +4729,7 @@
       "description": "Namespaces holding CANFAR session pods that no installation claims as its workloads namespace. Empty is good.",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -4759,7 +4740,7 @@
           "range": false,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "format": "table"
