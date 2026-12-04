@@ -21,6 +21,18 @@
   },
   "links": [
     {
+      "title": "Home",
+      "type": "link",
+      "url": "/d/canfar-home",
+      "icon": "dashboard",
+      "tooltip": "CANFAR Home: one row per installation",
+      "includeVars": true,
+      "keepTime": true,
+      "asDropdown": false,
+      "targetBlank": false,
+      "tags": []
+    },
+    {
       "type": "dashboards",
       "tags": [
         "canfar"
@@ -36,45 +48,26 @@
   "templating": {
     "list": [
       {
-        "name": "datasource",
-        "type": "datasource",
-        "label": "Data source",
-        "query": "prometheus",
-        "pluginId": "prometheus",
-        "refresh": 1,
-        "current": {
-          "text": "__CANFAR_DS_NAME__",
-          "value": "__CANFAR_DS_UID__"
-        },
-        "hide": 0,
-        "includeAll": false,
-        "multi": false,
-        "options": [],
-        "regex": "",
-        "skipUrlSync": false,
-        "description": "Metrics backend the panels query. Seeded at install time."
-      },
-      {
-        "name": "namespace",
+        "name": "installation",
         "type": "query",
-        "label": "Namespace",
-        "description": "Namespace holding CANFAR session workloads.",
+        "label": "Installation",
+        "description": "CANFAR installation(s) to show: the Skaha release names in canfar_installation_info, recorded in Mimir from grafanaDashboards.installations. An empty list means that rule group is not loaded.",
         "datasource": {
           "type": "prometheus",
-          "uid": "${datasource}"
+          "uid": "__CANFAR_DS_UID__"
         },
-        "definition": "label_values(kube_pod_info, namespace)",
+        "definition": "label_values(canfar_installation_info, installation)",
         "query": {
           "qryType": 1,
-          "query": "label_values(kube_pod_info, namespace)",
-          "refId": "namespace-variable-query"
+          "query": "label_values(canfar_installation_info, installation)",
+          "refId": "installation-variable-query"
         },
         "refresh": 2,
-        "regex": "/^__CANFAR_WORKLOAD_NS__$/",
+        "regex": "",
         "sort": 1,
         "multi": true,
         "includeAll": true,
-        "allValue": "__CANFAR_WORKLOAD_NS__",
+        "allValue": null,
         "current": {
           "text": [
             "All"
@@ -86,6 +79,74 @@
         "options": [],
         "hide": 0,
         "skipUrlSync": false,
+        "allowCustomValue": false
+      },
+      {
+        "name": "namespace",
+        "type": "query",
+        "label": "Workload namespace",
+        "description": "Session namespaces of the selected installations. Derived from $installation, never picked.",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "__CANFAR_DS_UID__"
+        },
+        "definition": "label_values(canfar_installation_info{installation=~\"$installation\", role=\"workloads\"}, namespace)",
+        "query": {
+          "qryType": 1,
+          "query": "label_values(canfar_installation_info{installation=~\"$installation\", role=\"workloads\"}, namespace)",
+          "refId": "namespace-variable-query"
+        },
+        "refresh": 2,
+        "regex": "",
+        "sort": 1,
+        "multi": true,
+        "includeAll": true,
+        "allValue": null,
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": [],
+        "hide": 2,
+        "skipUrlSync": true,
+        "allowCustomValue": false
+      },
+      {
+        "name": "system_namespace",
+        "type": "query",
+        "label": "System namespace",
+        "description": "Skaha and Metrics namespaces of the selected installations. Derived from $installation, never picked.",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "__CANFAR_DS_UID__"
+        },
+        "definition": "label_values(canfar_installation_info{installation=~\"$installation\", role=\"system\"}, namespace)",
+        "query": {
+          "qryType": 1,
+          "query": "label_values(canfar_installation_info{installation=~\"$installation\", role=\"system\"}, namespace)",
+          "refId": "system_namespace-variable-query"
+        },
+        "refresh": 2,
+        "regex": "",
+        "sort": 1,
+        "multi": true,
+        "includeAll": true,
+        "allValue": null,
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": [],
+        "hide": 2,
+        "skipUrlSync": true,
         "allowCustomValue": false
       },
       {
@@ -168,16 +229,16 @@
       },
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
-      "description": "Total CPU actually consumed, from the container CPU counter, so this is measured usage rather than what was requested. Exact: a counter needs no sampling assumption.",
+      "description": "Total CPU actually consumed, from the container CPU counter, so this is measured usage rather than what was requested. Exact: a counter needs no sampling assumption. From the canfar:* rollups (one sample a minute), so it covers only the time since the recording rules were deployed.",
       "targets": [
         {
-          "expr": "sum(\n  increase(container_cpu_usage_seconds_total{namespace=~\"$namespace\", container!=\"\", container!=\"POD\"}[$window])\n  and on (namespace, pod) max_over_time(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\"}[$window])\n) / 3600",
+          "expr": "sum(sum_over_time(canfar:kind:cpu_used_cores{installation=~\"$installation\"}[$window])) / 60",
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "range": false
@@ -225,16 +286,16 @@
       },
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
-      "description": "Working set integrated over the window. Memory has no counter, so this is a Riemann sum of the gauge multiplied by the scrape interval; a step with no sample contributes zero, which is correct because the session did not exist.",
+      "description": "Working set integrated over the window. Memory has no counter, so this is a Riemann sum of the gauge multiplied by the scrape interval; a step with no sample contributes zero, which is correct because the session did not exist. From the canfar:* rollups (one sample a minute), so it covers only the time since the recording rules were deployed.",
       "targets": [
         {
-          "expr": "sum(\n  sum_over_time(container_memory_working_set_bytes{namespace=~\"$namespace\", container!=\"\", container!=\"POD\"}[$window])\n  and on (namespace, pod) max_over_time(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\"}[$window])\n) * $scrape / 3600 / 1024^3",
+          "expr": "sum(sum_over_time(canfar:kind:memory_used_bytes{installation=~\"$installation\"}[$window])) / 60 / 1024^3",
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "range": false
@@ -282,16 +343,16 @@
       },
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "description": "GPU time held, from the nvidia.com/gpu resource request. This is allocation, not utilisation \u2014 a held GPU may be idle. Real utilisation needs a DCGM exporter, which is not deployed.",
       "targets": [
         {
-          "expr": "sum(\n  sum_over_time(kube_pod_container_resource_requests{namespace=~\"$namespace\", resource=\"nvidia_com_gpu\"}[$window])\n  and on (namespace, pod) max_over_time(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\"}[$window])\n) * $scrape / 3600",
+          "expr": "sum(sum_over_time(canfar:session:gpu_requested{installation=~\"$installation\"}[$window])) / 60",
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "range": false
@@ -339,16 +400,16 @@
       },
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
-      "description": "Total wall-clock time sessions spent Running, summed across sessions.",
+      "description": "Total wall-clock time sessions spent Running, summed across sessions. From the canfar:* rollups (one sample a minute), so it covers only the time since the recording rules were deployed.",
       "targets": [
         {
-          "expr": "sum(\n  sum_over_time(kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"}[$window])\n  and on (namespace, pod) max_over_time(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\"}[$window])\n) * $scrape / 3600",
+          "expr": "sum(sum_over_time(canfar:kind:sessions{installation=~\"$installation\"}[$window])) / 60",
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "range": false
@@ -396,7 +457,7 @@
       },
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "description": "Distinct sessions seen in the window, counted by session id, so a session that restarted is still one session.",
       "targets": [
@@ -405,7 +466,7 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "range": false
@@ -467,16 +528,16 @@
       },
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
-      "description": "CPU core-hours consumed per user over the window, largest first. Ranked highest first and capped at the top 25; on a busy window far more users than that will have usage, so read this as the leaderboard rather than the whole population.",
+      "description": "CPU core-hours consumed per user over the window, largest first. Ranked highest first and capped at the top 25; on a busy window far more users than that will have usage, so read this as the leaderboard rather than the whole population. From the canfar:* rollups (one sample a minute), so it covers only the time since the recording rules were deployed.",
       "targets": [
         {
-          "expr": "topk(25,\nsum by (label_canfar_net_username) (\n  increase(container_cpu_usage_seconds_total{namespace=~\"$namespace\", container!=\"\", container!=\"POD\"}[$window])\n  * on (namespace, pod) group_left (label_canfar_net_username) max_over_time(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\"}[$window])\n) / 3600\n\n> 0\n)",
+          "expr": "topk(25,\n  sum by (user) (sum_over_time(canfar:user:cpu_used_cores{installation=~\"$installation\"}[$window])) / 60\n  > 0\n)",
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "range": false,
@@ -491,7 +552,7 @@
               "Time": true
             },
             "renameByName": {
-              "label_canfar_net_username": "Name",
+              "user": "Name",
               "Value": "CPU core-hours"
             }
           }
@@ -568,16 +629,16 @@
       },
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
-      "description": "Memory GiB-hours consumed per user over the window, largest first. Ranked highest first and capped at the top 25; on a busy window far more users than that will have usage, so read this as the leaderboard rather than the whole population.",
+      "description": "Memory GiB-hours consumed per user over the window, largest first. Ranked highest first and capped at the top 25; on a busy window far more users than that will have usage, so read this as the leaderboard rather than the whole population. From the canfar:* rollups (one sample a minute), so it covers only the time since the recording rules were deployed.",
       "targets": [
         {
-          "expr": "topk(25,\nsum by (label_canfar_net_username) (\n  sum_over_time(container_memory_working_set_bytes{namespace=~\"$namespace\", container!=\"\", container!=\"POD\"}[$window])\n  * on (namespace, pod) group_left (label_canfar_net_username) max_over_time(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\"}[$window])\n) * $scrape / 3600 / 1024^3\n\n> 0\n)",
+          "expr": "topk(25,\n  sum by (user) (sum_over_time(canfar:user:memory_used_bytes{installation=~\"$installation\"}[$window])) / 60 / 1024^3\n  > 0\n)",
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "range": false,
@@ -592,7 +653,7 @@
               "Time": true
             },
             "renameByName": {
-              "label_canfar_net_username": "Name",
+              "user": "Name",
               "Value": "Memory GiB-hours"
             }
           }
@@ -669,16 +730,16 @@
       },
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "description": "GPU-hours consumed per user over the window, largest first. Ranked highest first and capped at the top 25; on a busy window far more users than that will have usage, so read this as the leaderboard rather than the whole population.",
       "targets": [
         {
-          "expr": "topk(25,\nsum by (label_canfar_net_username) (\n  sum_over_time(kube_pod_container_resource_requests{namespace=~\"$namespace\", resource=\"nvidia_com_gpu\"}[$window])\n  * on (namespace, pod) group_left (label_canfar_net_username) max_over_time(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\"}[$window])\n) * $scrape / 3600\n\n> 0\n)",
+          "expr": "topk(25, sum by (user) (sum_over_time(canfar:session:gpu_requested{installation=~\"$installation\"}[$window])) / 60 > 0)",
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "range": false,
@@ -693,7 +754,7 @@
               "Time": true
             },
             "renameByName": {
-              "label_canfar_net_username": "Name",
+              "user": "Name",
               "Value": "GPU-hours"
             }
           }
@@ -770,16 +831,16 @@
       },
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
-      "description": "Session-hours consumed per user over the window, largest first. Ranked highest first and capped at the top 25; on a busy window far more users than that will have usage, so read this as the leaderboard rather than the whole population.",
+      "description": "Session-hours consumed per user over the window, largest first. Ranked highest first and capped at the top 25; on a busy window far more users than that will have usage, so read this as the leaderboard rather than the whole population. From the canfar:* rollups (one sample a minute), so it covers only the time since the recording rules were deployed.",
       "targets": [
         {
-          "expr": "topk(25,\nsum by (label_canfar_net_username) (\n  sum_over_time(kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"}[$window])\n  * on (namespace, pod) group_left (label_canfar_net_username) max_over_time(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\"}[$window])\n) * $scrape / 3600\n\n> 0\n)",
+          "expr": "topk(25,\n  sum by (user) (sum_over_time(canfar:user:sessions{installation=~\"$installation\"}[$window])) / 60\n  > 0\n)",
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "range": false,
@@ -794,7 +855,7 @@
               "Time": true
             },
             "renameByName": {
-              "label_canfar_net_username": "Name",
+              "user": "Name",
               "Value": "Session-hours"
             }
           }
@@ -885,16 +946,16 @@
       },
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "description": "CPU core-hours per community, largest first. A single `default` bar means attribution is not being set at launch, not that the dimension is unused.",
       "targets": [
         {
-          "expr": "topk(25,\nsum by (label_canfar_net_community) (\n  increase(container_cpu_usage_seconds_total{namespace=~\"$namespace\", container!=\"\", container!=\"POD\"}[$window])\n  * on (namespace, pod) group_left (label_canfar_net_community) max_over_time(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community!=\"\"}[$window])\n) / 3600\n\n> 0\n)",
+          "expr": "topk(25,\nsum by (label_canfar_net_community) (\n  increase(container_cpu_usage_seconds_total{namespace=~\"$namespace\", container!=\"\", container!=\"POD\"}[$window])\n  * on (namespace, pod) group_left (label_canfar_net_community) max by (namespace, pod, label_canfar_net_community) (max_over_time(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community!=\"\"}[$window]))\n) / 3600\n\n> 0\n)",
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "range": false,
@@ -986,16 +1047,16 @@
       },
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "description": "CPU core-hours per ClusterQueue, largest first. Kueue adds this label to the pod at admission; it is not written by Skaha.",
       "targets": [
         {
-          "expr": "topk(25,\nsum by (label_kueue_x_k8s_io_cluster_queue_name) (\n  increase(container_cpu_usage_seconds_total{namespace=~\"$namespace\", container!=\"\", container!=\"POD\"}[$window])\n  * on (namespace, pod) group_left (label_kueue_x_k8s_io_cluster_queue_name) max_over_time(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_kueue_x_k8s_io_cluster_queue_name!=\"\"}[$window])\n) / 3600\n\n> 0\n)",
+          "expr": "topk(25,\nsum by (label_kueue_x_k8s_io_cluster_queue_name) (\n  increase(container_cpu_usage_seconds_total{namespace=~\"$namespace\", container!=\"\", container!=\"POD\"}[$window])\n  * on (namespace, pod) group_left (label_kueue_x_k8s_io_cluster_queue_name) max by (namespace, pod, label_kueue_x_k8s_io_cluster_queue_name) (max_over_time(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_kueue_x_k8s_io_cluster_queue_name!=\"\"}[$window]))\n) / 3600\n\n> 0\n)",
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "range": false,
@@ -1087,16 +1148,16 @@
       },
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "description": "Memory GiB-hours per community, largest first. A single `default` bar means attribution is not being set at launch, not that the dimension is unused.",
       "targets": [
         {
-          "expr": "topk(25,\nsum by (label_canfar_net_community) (\n  sum_over_time(container_memory_working_set_bytes{namespace=~\"$namespace\", container!=\"\", container!=\"POD\"}[$window])\n  * on (namespace, pod) group_left (label_canfar_net_community) max_over_time(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community!=\"\"}[$window])\n) * $scrape / 3600 / 1024^3\n\n> 0\n)",
+          "expr": "topk(25,\nsum by (label_canfar_net_community) (\n  sum_over_time(container_memory_working_set_bytes{namespace=~\"$namespace\", container!=\"\", container!=\"POD\"}[$window])\n  * on (namespace, pod) group_left (label_canfar_net_community) max by (namespace, pod, label_canfar_net_community) (max_over_time(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community!=\"\"}[$window]))\n) * $scrape / 3600 / 1024^3\n\n> 0\n)",
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "range": false,
@@ -1188,16 +1249,16 @@
       },
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "description": "Memory GiB-hours per ClusterQueue, largest first. Kueue adds this label to the pod at admission; it is not written by Skaha.",
       "targets": [
         {
-          "expr": "topk(25,\nsum by (label_kueue_x_k8s_io_cluster_queue_name) (\n  sum_over_time(container_memory_working_set_bytes{namespace=~\"$namespace\", container!=\"\", container!=\"POD\"}[$window])\n  * on (namespace, pod) group_left (label_kueue_x_k8s_io_cluster_queue_name) max_over_time(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_kueue_x_k8s_io_cluster_queue_name!=\"\"}[$window])\n) * $scrape / 3600 / 1024^3\n\n> 0\n)",
+          "expr": "topk(25,\nsum by (label_kueue_x_k8s_io_cluster_queue_name) (\n  sum_over_time(container_memory_working_set_bytes{namespace=~\"$namespace\", container!=\"\", container!=\"POD\"}[$window])\n  * on (namespace, pod) group_left (label_kueue_x_k8s_io_cluster_queue_name) max by (namespace, pod, label_kueue_x_k8s_io_cluster_queue_name) (max_over_time(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_kueue_x_k8s_io_cluster_queue_name!=\"\"}[$window]))\n) * $scrape / 3600 / 1024^3\n\n> 0\n)",
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "range": false,
@@ -1303,16 +1364,16 @@
       },
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
-      "description": "CPU core-hours per session kind over the window, largest first.",
+      "description": "CPU core-hours per session kind over the window, largest first. From the canfar:* rollups (one sample a minute), so it covers only the time since the recording rules were deployed.",
       "targets": [
         {
-          "expr": "sum by (label_canfar_net_kind) (\n  increase(container_cpu_usage_seconds_total{namespace=~\"$namespace\", container!=\"\", container!=\"POD\"}[$window])\n  * on (namespace, pod) group_left (label_canfar_net_kind) max_over_time(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_kind!=\"\"}[$window])\n) / 3600\n> 0",
+          "expr": "sum by (kind) (sum_over_time(canfar:kind:cpu_used_cores{installation=~\"$installation\"}[$window])) / 60\n> 0",
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "range": false,
@@ -1327,7 +1388,7 @@
               "Time": true
             },
             "renameByName": {
-              "label_canfar_net_kind": "Name",
+              "kind": "Name",
               "Value": "CPU core-hours"
             }
           }
@@ -1404,16 +1465,16 @@
       },
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
-      "description": "Memory GiB-hours per session kind over the window, largest first.",
+      "description": "Memory GiB-hours per session kind over the window, largest first. From the canfar:* rollups (one sample a minute), so it covers only the time since the recording rules were deployed.",
       "targets": [
         {
-          "expr": "sum by (label_canfar_net_kind) (\n  sum_over_time(container_memory_working_set_bytes{namespace=~\"$namespace\", container!=\"\", container!=\"POD\"}[$window])\n  * on (namespace, pod) group_left (label_canfar_net_kind) max_over_time(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_kind!=\"\"}[$window])\n) * $scrape / 3600 / 1024^3\n> 0",
+          "expr": "sum by (kind) (sum_over_time(canfar:kind:memory_used_bytes{installation=~\"$installation\"}[$window])) / 60 / 1024^3\n> 0",
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "range": false,
@@ -1428,7 +1489,7 @@
               "Time": true
             },
             "renameByName": {
-              "label_canfar_net_kind": "Name",
+              "kind": "Name",
               "Value": "Memory GiB-hours"
             }
           }
@@ -1505,16 +1566,16 @@
       },
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "description": "GPU-hours per session kind over the window, largest first.",
       "targets": [
         {
-          "expr": "sum by (label_canfar_net_kind) (\n  sum_over_time(kube_pod_container_resource_requests{namespace=~\"$namespace\", resource=\"nvidia_com_gpu\"}[$window])\n  * on (namespace, pod) group_left (label_canfar_net_kind) max_over_time(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_kind!=\"\"}[$window])\n) * $scrape / 3600\n> 0",
+          "expr": "sum by (kind) (sum_over_time(canfar:session:gpu_requested{installation=~\"$installation\"}[$window])) / 60 > 0",
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "range": false,
@@ -1529,7 +1590,7 @@
               "Time": true
             },
             "renameByName": {
-              "label_canfar_net_kind": "Name",
+              "kind": "Name",
               "Value": "GPU-hours"
             }
           }
@@ -1606,16 +1667,16 @@
       },
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
-      "description": "Session-hours per session kind over the window, largest first.",
+      "description": "Session-hours per session kind over the window, largest first. From the canfar:* rollups (one sample a minute), so it covers only the time since the recording rules were deployed.",
       "targets": [
         {
-          "expr": "sum by (label_canfar_net_kind) (\n  sum_over_time(kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"}[$window])\n  * on (namespace, pod) group_left (label_canfar_net_kind) max_over_time(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_kind!=\"\"}[$window])\n) * $scrape / 3600\n> 0",
+          "expr": "sum by (kind) (sum_over_time(canfar:kind:sessions{installation=~\"$installation\"}[$window])) / 60\n> 0",
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "range": false,
@@ -1630,7 +1691,7 @@
               "Time": true
             },
             "renameByName": {
-              "label_canfar_net_kind": "Name",
+              "kind": "Name",
               "Value": "Session-hours"
             }
           }
@@ -1707,16 +1768,16 @@
       },
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
-      "description": "Requested CPU integrated over the window, minus what was actually consumed. Computed from the request gauge and the usage counter directly rather than from an average, so an idle period counts as idle instead of being skipped.",
+      "description": "Requested CPU integrated over the window, minus what was actually consumed. Computed from the request gauge and the usage counter directly rather than from an average, so an idle period counts as idle instead of being skipped. From the canfar:* rollups (one sample a minute), so it covers only the time since the recording rules were deployed.",
       "targets": [
         {
-          "expr": "sum(\n  sum_over_time(kube_pod_container_resource_requests{namespace=~\"$namespace\", resource=\"cpu\"}[$window])\n  and on (namespace, pod) max_over_time(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\"}[$window])\n) * $scrape / 3600\n-\nsum(\n  increase(container_cpu_usage_seconds_total{namespace=~\"$namespace\", container!=\"\", container!=\"POD\"}[$window])\n  and on (namespace, pod) max_over_time(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\"}[$window])\n) / 3600",
+          "expr": "(sum(sum_over_time(canfar:kind:cpu_requested_cores{installation=~\"$installation\"}[$window])) / 60)\n-\n(sum(sum_over_time(canfar:kind:cpu_used_cores{installation=~\"$installation\"}[$window])) / 60)",
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "range": false
@@ -1764,16 +1825,16 @@
       },
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
-      "description": "Requested memory integrated over the window, minus the working set actually held.",
+      "description": "Requested memory integrated over the window, minus the working set actually held. From the canfar:* rollups (one sample a minute), so it covers only the time since the recording rules were deployed.",
       "targets": [
         {
-          "expr": "sum(\n  sum_over_time(kube_pod_container_resource_requests{namespace=~\"$namespace\", resource=\"memory\"}[$window])\n  and on (namespace, pod) max_over_time(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\"}[$window])\n) * $scrape / 3600 / 1024^3\n-\nsum(\n  sum_over_time(container_memory_working_set_bytes{namespace=~\"$namespace\", container!=\"\", container!=\"POD\"}[$window])\n  and on (namespace, pod) max_over_time(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\"}[$window])\n) * $scrape / 3600 / 1024^3",
+          "expr": "(sum(sum_over_time(canfar:kind:memory_requested_bytes{installation=~\"$installation\"}[$window])) / 60 / 1024^3)\n-\n(sum(sum_over_time(canfar:kind:memory_used_bytes{installation=~\"$installation\"}[$window])) / 60 / 1024^3)",
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "range": false
@@ -1821,16 +1882,16 @@
       },
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
-      "description": "Session-hours divided by distinct sessions launched. A platform of many short sessions behaves very differently from one of few long ones, and the two totals beside this cannot show which you have.",
+      "description": "Session-hours divided by distinct sessions launched. A platform of many short sessions behaves very differently from one of few long ones, and the two totals beside this cannot show which you have. From the canfar:* rollups (one sample a minute), so it covers only the time since the recording rules were deployed.",
       "targets": [
         {
-          "expr": "(\nsum(\n  sum_over_time(kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"}[$window])\n  and on (namespace, pod) max_over_time(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\"}[$window])\n) * $scrape / 3600\n)\n/ (count(count by (label_canfar_net_id) (max_over_time(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\"}[$window]))) > 0) * 3600",
+          "expr": "sum(sum_over_time(canfar:kind:sessions{installation=~\"$installation\"}[$window])) * 60\n/ (count(count by (installation, namespace, pod) (max_over_time(canfar:session:info{installation=~\"$installation\"}[$window]))) > 0)",
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "range": false
@@ -1892,16 +1953,16 @@
       },
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
-      "description": "CPU consumed divided by CPU requested, over the window. Sessions reserve cores at launch and are charged for them whether or not they burn them; this says how much of that reservation did any work.",
+      "description": "CPU consumed divided by CPU requested, over the window. Sessions reserve cores at launch and are charged for them whether or not they burn them; this says how much of that reservation did any work. From the canfar:* rollups (one sample a minute), so it covers only the time since the recording rules were deployed.",
       "targets": [
         {
-          "expr": "(\nsum(\n  increase(container_cpu_usage_seconds_total{namespace=~\"$namespace\", container!=\"\", container!=\"POD\"}[$window])\n  and on (namespace, pod) max_over_time(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\"}[$window])\n) / 3600\n)\n/ (\nsum(\n  sum_over_time(kube_pod_container_resource_requests{namespace=~\"$namespace\", resource=\"cpu\"}[$window])\n  and on (namespace, pod) max_over_time(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\"}[$window])\n) * $scrape / 3600\n> 0)",
+          "expr": "sum(sum_over_time(canfar:kind:cpu_used_cores{installation=~\"$installation\"}[$window]))\n/ (sum(sum_over_time(canfar:kind:cpu_requested_cores{installation=~\"$installation\"}[$window])) > 0)",
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "range": false
@@ -1965,16 +2026,16 @@
       },
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
-      "description": "Working set held divided by memory requested, over the window. Lower than CPU efficiency usually means sessions are sized for a peak they rarely reach.",
+      "description": "Working set held divided by memory requested, over the window. Lower than CPU efficiency usually means sessions are sized for a peak they rarely reach. From the canfar:* rollups (one sample a minute), so it covers only the time since the recording rules were deployed.",
       "targets": [
         {
-          "expr": "(\nsum(\n  sum_over_time(container_memory_working_set_bytes{namespace=~\"$namespace\", container!=\"\", container!=\"POD\"}[$window])\n  and on (namespace, pod) max_over_time(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\"}[$window])\n) * $scrape / 3600 / 1024^3\n)\n/ (\nsum(\n  sum_over_time(kube_pod_container_resource_requests{namespace=~\"$namespace\", resource=\"memory\"}[$window])\n  and on (namespace, pod) max_over_time(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\"}[$window])\n) * $scrape / 3600 / 1024^3\n> 0)",
+          "expr": "sum(sum_over_time(canfar:kind:memory_used_bytes{installation=~\"$installation\"}[$window]))\n/ (sum(sum_over_time(canfar:kind:memory_requested_bytes{installation=~\"$installation\"}[$window])) > 0)",
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "range": false
@@ -2025,6 +2086,388 @@
           "values": false
         }
       }
+    },
+    {
+      "type": "row",
+      "title": "Session usage summary statistics",
+      "collapsed": false,
+      "panels": [],
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 73,
+        "w": 24,
+        "h": 1
+      },
+      "id": 32
+    },
+    {
+      "type": "table",
+      "title": "Session usage summary statistics (last day)",
+      "description": "Each pod of the last 24 hours collapsed to its own peak, then P10 to P90 and the max across pods of each kind. Recomputed hourly by the canfar-daily rules.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "last_over_time(canfar:kind:cpu_requested_cores:pod_max_1d{installation=~\"$installation\"}[2h])",
+          "legendFormat": "__auto",
+          "editorMode": "code",
+          "range": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "instant": true,
+          "format": "table"
+        },
+        {
+          "refId": "B",
+          "expr": "last_over_time(canfar:kind:cpu_used_cores:pod_max_1d{installation=~\"$installation\"}[2h])",
+          "legendFormat": "__auto",
+          "editorMode": "code",
+          "range": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "instant": true,
+          "format": "table"
+        },
+        {
+          "refId": "C",
+          "expr": "last_over_time(canfar:kind:memory_requested_bytes:pod_max_1d{installation=~\"$installation\"}[2h])",
+          "legendFormat": "__auto",
+          "editorMode": "code",
+          "range": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "instant": true,
+          "format": "table"
+        },
+        {
+          "refId": "D",
+          "expr": "last_over_time(canfar:kind:memory_used_bytes:pod_max_1d{installation=~\"$installation\"}[2h])",
+          "legendFormat": "__auto",
+          "editorMode": "code",
+          "range": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "instant": true,
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": true,
+            "inspect": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Share of pods"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0.1": {
+                        "text": "P10",
+                        "index": 0
+                      },
+                      "0.25": {
+                        "text": "P25",
+                        "index": 1
+                      },
+                      "0.5": {
+                        "text": "P50",
+                        "index": 2
+                      },
+                      "0.75": {
+                        "text": "P75",
+                        "index": 3
+                      },
+                      "0.9": {
+                        "text": "P90",
+                        "index": 4
+                      },
+                      "1": {
+                        "text": "max",
+                        "index": 5
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "CPU requested"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "suffix:cores"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "CPU used"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "suffix:cores"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Memory requested"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Memory used"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "enablePagination": false,
+        "sortBy": [
+          {
+            "displayName": "CPU requested",
+            "desc": true
+          }
+        ],
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "countRows": false,
+          "fields": ""
+        }
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 74,
+        "w": 24,
+        "h": 12
+      },
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "installation": "Installation",
+              "kind": "Session kind",
+              "quantile": "Share of pods",
+              "Value #A": "CPU requested",
+              "Value #B": "CPU used",
+              "Value #C": "Memory requested",
+              "Value #D": "Memory used"
+            },
+            "indexByName": {}
+          }
+        }
+      ],
+      "id": 33
+    },
+    {
+      "type": "table",
+      "title": "Pods and users per kind (last day)",
+      "description": "Distinct session pods and users of each kind in the last 24 hours, and pods whose peak CPU use stayed under a tenth of their peak request.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "last_over_time(canfar:kind:pods:1d{installation=~\"$installation\"}[2h])",
+          "legendFormat": "__auto",
+          "editorMode": "code",
+          "range": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "instant": true,
+          "format": "table"
+        },
+        {
+          "refId": "B",
+          "expr": "last_over_time(canfar:kind:users:1d{installation=~\"$installation\"}[2h])",
+          "legendFormat": "__auto",
+          "editorMode": "code",
+          "range": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "instant": true,
+          "format": "table"
+        },
+        {
+          "refId": "C",
+          "expr": "last_over_time(canfar:kind:low_cpu_efficiency_pods:1d{installation=~\"$installation\"}[2h])",
+          "legendFormat": "__auto",
+          "editorMode": "code",
+          "range": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "instant": true,
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": true,
+            "inspect": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "enablePagination": false,
+        "sortBy": [
+          {
+            "displayName": "CPU requested",
+            "desc": true
+          }
+        ],
+        "footer": {
+          "show": true,
+          "reducer": [
+            "sum"
+          ],
+          "countRows": false,
+          "fields": [
+            "Pods",
+            "Pods under 10% CPU"
+          ]
+        }
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 86,
+        "w": 24,
+        "h": 8
+      },
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "installation": "Installation",
+              "kind": "Session kind",
+              "Value #A": "Pods",
+              "Value #B": "Users",
+              "Value #C": "Pods under 10% CPU"
+            },
+            "indexByName": {}
+          }
+        }
+      ],
+      "id": 34
     }
   ]
 }

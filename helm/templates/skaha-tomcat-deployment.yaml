@@ -193,6 +193,8 @@ spec:
           value: "-javaagent:/opt/opentelemetry-javaagent/opentelemetry-javaagent.jar"
         - name: OTEL_SERVICE_NAME
           value: "skaha-controller"
+        - name: OTEL_RESOURCE_ATTRIBUTES
+          value: {{ printf "service.namespace=%s" (include "skaha.installation" .) | quote }}
         - name: OTEL_METRICS_EXPORTER
           value: "otlp"
         - name: OTEL_EXPORTER_OTLP_ENDPOINT

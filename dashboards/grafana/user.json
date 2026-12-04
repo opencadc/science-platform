@@ -1,0 +1,2389 @@
+{
+  "uid": "canfar-user",
+  "title": "CANFAR \u00b7 User",
+  "description": "One user's usage, like a usage card: totals, the last 7 days, an hour-by-day heatmap of the last 30 days, monthly totals and every session with its status and exit.",
+  "tags": [
+    "canfar"
+  ],
+  "schemaVersion": 41,
+  "timezone": "utc",
+  "editable": true,
+  "refresh": "15m",
+  "time": {
+    "from": "now-7d",
+    "to": "now"
+  },
+  "timepicker": {},
+  "annotations": {
+    "list": []
+  },
+  "links": [
+    {
+      "title": "Home",
+      "type": "link",
+      "url": "/d/canfar-home",
+      "icon": "dashboard",
+      "tooltip": "CANFAR Home: one row per installation",
+      "includeVars": true,
+      "keepTime": true,
+      "asDropdown": false,
+      "targetBlank": false,
+      "tags": []
+    },
+    {
+      "type": "dashboards",
+      "tags": [
+        "canfar"
+      ],
+      "title": "CANFAR",
+      "asDropdown": true,
+      "includeVars": true,
+      "keepTime": false,
+      "icon": "external link",
+      "targetBlank": false
+    }
+  ],
+  "panels": [
+    {
+      "id": 1,
+      "type": "row",
+      "title": "Summary",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 1
+      },
+      "panels": [],
+      "description": "Totals for the time range picked at the top right (default 7 days)."
+    },
+    {
+      "type": "stat",
+      "title": "Core-hours held",
+      "description": "CPU cores requested by this user's sessions, integrated over the range.",
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(sum(sum_over_time(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$username\"}[$__range])) / 60) or vector(0)",
+          "legendFormat": "__auto",
+          "editorMode": "code",
+          "range": false,
+          "instant": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: core-h",
+          "decimals": 1,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "id": 2,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 1,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Core-hours used",
+      "description": "CPU actually used by those sessions, integrated over the range.",
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(sum(sum_over_time(canfar:user:cpu_used_cores{installation=~\"$installation\", user=\"$username\"}[$__range])) / 60) or vector(0)",
+          "legendFormat": "__auto",
+          "editorMode": "code",
+          "range": false,
+          "instant": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: core-h",
+          "decimals": 1,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "id": 3,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "gridPos": {
+        "x": 4,
+        "y": 1,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "CPU efficiency",
+      "description": "Core-hours used divided by core-hours held.",
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(sum(sum_over_time(canfar:user:cpu_used_cores{installation=~\"$installation\", user=\"$username\"}[$__range])) / 60) / (sum(sum_over_time(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$username\"}[$__range])) / 60 > 0)",
+          "legendFormat": "__auto",
+          "editorMode": "code",
+          "range": false,
+          "instant": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "id": 4,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 1,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Memory held",
+      "description": "Memory requested by this user's sessions, in GiB-hours.",
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(sum(sum_over_time(canfar:user:memory_requested_bytes{installation=~\"$installation\", user=\"$username\"}[$__range])) / 60 / 1073741824) or vector(0)",
+          "legendFormat": "__auto",
+          "editorMode": "code",
+          "range": false,
+          "instant": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: GiB-h",
+          "decimals": 1,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "id": 5,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 1,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Memory efficiency",
+      "description": "Memory working set divided by memory requested, both integrated over the range.",
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(sum(sum_over_time(canfar:user:memory_used_bytes{installation=~\"$installation\", user=\"$username\"}[$__range])) / 60) / (sum(sum_over_time(canfar:user:memory_requested_bytes{installation=~\"$installation\", user=\"$username\"}[$__range])) / 60 > 0)",
+          "legendFormat": "__auto",
+          "editorMode": "code",
+          "range": false,
+          "instant": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "id": 6,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 1,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "GPU-hours",
+      "description": "GPUs requested by this user's sessions, integrated over the range.",
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(sum(sum_over_time(canfar:user:gpu_requested{installation=~\"$installation\", user=\"$username\"}[$__range])) / 60) or vector(0)",
+          "legendFormat": "__auto",
+          "editorMode": "code",
+          "range": false,
+          "instant": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: GPU-h",
+          "decimals": 1,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "id": 7,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "gridPos": {
+        "x": 20,
+        "y": 1,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Sessions",
+      "description": "Distinct sessions seen in any phase during the range.",
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(count(count by (session) (max_over_time(canfar:session:phase{installation=~\"$installation\", user=\"$username\"}[$__range])))) or vector(0)",
+          "legendFormat": "__auto",
+          "editorMode": "code",
+          "range": false,
+          "instant": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "id": 8,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Network in",
+      "description": "Network in by this user's sessions over the range. Network is the Pod's own interface; disk is the node's local disk (/scratch and the container layer). /arc traffic is in neither.",
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(sum(sum_over_time(canfar:user:network_receive_bytes:rate5m{installation=~\"$installation\", user=\"$username\"}[$__range])) * 60) or vector(0)",
+          "legendFormat": "__auto",
+          "editorMode": "code",
+          "range": false,
+          "instant": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "decimals": 1,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "id": 9,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "gridPos": {
+        "x": 4,
+        "y": 5,
+        "w": 5,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Network out",
+      "description": "Network out by this user's sessions over the range. Network is the Pod's own interface; disk is the node's local disk (/scratch and the container layer). /arc traffic is in neither.",
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(sum(sum_over_time(canfar:user:network_transmit_bytes:rate5m{installation=~\"$installation\", user=\"$username\"}[$__range])) * 60) or vector(0)",
+          "legendFormat": "__auto",
+          "editorMode": "code",
+          "range": false,
+          "instant": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "decimals": 1,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "id": 10,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "gridPos": {
+        "x": 9,
+        "y": 5,
+        "w": 5,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Disk read",
+      "description": "Disk read by this user's sessions over the range. Network is the Pod's own interface; disk is the node's local disk (/scratch and the container layer). /arc traffic is in neither.",
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(sum(sum_over_time(canfar:user:disk_read_bytes:rate5m{installation=~\"$installation\", user=\"$username\"}[$__range])) * 60) or vector(0)",
+          "legendFormat": "__auto",
+          "editorMode": "code",
+          "range": false,
+          "instant": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "decimals": 1,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "id": 11,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "gridPos": {
+        "x": 14,
+        "y": 5,
+        "w": 5,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Disk written",
+      "description": "Disk written by this user's sessions over the range. Network is the Pod's own interface; disk is the node's local disk (/scratch and the container layer). /arc traffic is in neither.",
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(sum(sum_over_time(canfar:user:disk_write_bytes:rate5m{installation=~\"$installation\", user=\"$username\"}[$__range])) * 60) or vector(0)",
+          "legendFormat": "__auto",
+          "editorMode": "code",
+          "range": false,
+          "instant": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "decimals": 1,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "id": 12,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "gridPos": {
+        "x": 19,
+        "y": 5,
+        "w": 5,
+        "h": 4
+      }
+    },
+    {
+      "id": 13,
+      "type": "row",
+      "title": "Last 7 days",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 9,
+        "w": 24,
+        "h": 1
+      },
+      "panels": [],
+      "description": "Daily totals, and hourly CPU by session kind. Fixed to the last 7 days."
+    },
+    {
+      "type": "timeseries",
+      "title": "Core-hours per day",
+      "description": "Cores held and used each day (UTC).",
+      "interval": "1d",
+      "timeFrom": "7d",
+      "hideTimeOverride": true,
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(sum_over_time(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$username\"}[$__interval] offset -$__interval)) / 60",
+          "legendFormat": "Held",
+          "editorMode": "code",
+          "range": true,
+          "instant": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          }
+        },
+        {
+          "refId": "B",
+          "expr": "sum(sum_over_time(canfar:user:cpu_used_cores{installation=~\"$installation\", user=\"$username\"}[$__interval] offset -$__interval)) / 60",
+          "legendFormat": "Used",
+          "editorMode": "code",
+          "range": true,
+          "instant": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: core-h",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "bars",
+            "barAlignment": 1,
+            "fillOpacity": 80,
+            "lineWidth": 1,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "id": 14,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 10,
+        "w": 8,
+        "h": 8
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Memory per day",
+      "description": "Memory held each day, in GiB-hours (UTC).",
+      "interval": "1d",
+      "timeFrom": "7d",
+      "hideTimeOverride": true,
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(sum_over_time(canfar:user:memory_requested_bytes{installation=~\"$installation\", user=\"$username\"}[$__interval] offset -$__interval)) / 60 / 1073741824",
+          "legendFormat": "Held",
+          "editorMode": "code",
+          "range": true,
+          "instant": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: GiB-h",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "bars",
+            "barAlignment": 1,
+            "fillOpacity": 80,
+            "lineWidth": 1,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "id": 15,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 10,
+        "w": 8,
+        "h": 8
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Sessions and GPU-hours per day",
+      "description": "Distinct sessions seen each day, and GPU-hours held.",
+      "interval": "1d",
+      "timeFrom": "7d",
+      "hideTimeOverride": true,
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "count(count by (session) (max_over_time(canfar:session:phase{installation=~\"$installation\", user=\"$username\"}[$__interval] offset -$__interval)))",
+          "legendFormat": "Sessions",
+          "editorMode": "code",
+          "range": true,
+          "instant": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          }
+        },
+        {
+          "refId": "B",
+          "expr": "sum(sum_over_time(canfar:user:gpu_requested{installation=~\"$installation\", user=\"$username\"}[$__interval] offset -$__interval)) / 60",
+          "legendFormat": "GPU-hours",
+          "editorMode": "code",
+          "range": true,
+          "instant": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "bars",
+            "barAlignment": 1,
+            "fillOpacity": 80,
+            "lineWidth": 1,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "id": 16,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 10,
+        "w": 8,
+        "h": 8
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Core-hours per hour, by session kind",
+      "description": "Cores held each hour, stacked by session kind.",
+      "interval": "1h",
+      "timeFrom": "7d",
+      "hideTimeOverride": true,
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (kind) (sum_over_time(canfar:session:cpu_requested_cores{installation=~\"$installation\", user=\"$username\"}[$__interval] offset -$__interval)) / 60",
+          "legendFormat": "{{kind}}",
+          "editorMode": "code",
+          "range": true,
+          "instant": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: core-h",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "bars",
+            "barAlignment": 1,
+            "fillOpacity": 80,
+            "lineWidth": 1,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "id": 17,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 18,
+        "w": 24,
+        "h": 8
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Network and local disk per day",
+      "description": "Bytes moved each day (UTC). Network is the Pod's own interface; disk is the node's local disk (/scratch and the container layer). /arc traffic is in neither.",
+      "interval": "1d",
+      "timeFrom": "7d",
+      "hideTimeOverride": true,
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(sum_over_time(canfar:user:network_receive_bytes:rate5m{installation=~\"$installation\", user=\"$username\"}[$__interval] offset -$__interval)) * 60",
+          "legendFormat": "Network in",
+          "editorMode": "code",
+          "range": true,
+          "instant": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          }
+        },
+        {
+          "refId": "B",
+          "expr": "sum(sum_over_time(canfar:user:network_transmit_bytes:rate5m{installation=~\"$installation\", user=\"$username\"}[$__interval] offset -$__interval)) * 60",
+          "legendFormat": "Network out",
+          "editorMode": "code",
+          "range": true,
+          "instant": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          }
+        },
+        {
+          "refId": "C",
+          "expr": "sum(sum_over_time(canfar:user:disk_read_bytes:rate5m{installation=~\"$installation\", user=\"$username\"}[$__interval] offset -$__interval)) * 60",
+          "legendFormat": "Disk read",
+          "editorMode": "code",
+          "range": true,
+          "instant": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          }
+        },
+        {
+          "refId": "D",
+          "expr": "sum(sum_over_time(canfar:user:disk_write_bytes:rate5m{installation=~\"$installation\", user=\"$username\"}[$__interval] offset -$__interval)) * 60",
+          "legendFormat": "Disk written",
+          "editorMode": "code",
+          "range": true,
+          "instant": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "bars",
+            "barAlignment": 1,
+            "fillOpacity": 80,
+            "lineWidth": 1,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "id": 18,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 26,
+        "w": 24,
+        "h": 8
+      }
+    },
+    {
+      "id": 19,
+      "type": "row",
+      "title": "Last 30 days",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 34,
+        "w": 24,
+        "h": 1
+      },
+      "panels": [],
+      "description": "When this user holds cores: one cell per day and hour (UTC)."
+    },
+    {
+      "type": "heatmap",
+      "title": "Core-hours by hour of day",
+      "description": "Each cell is the core-hours held during that hour (UTC) of that day. Fixed to the last 30 days. Each daily sample looks forward a day (offset -1d), so a cell sits on the day it counts.",
+      "interval": "1d",
+      "timeFrom": "30d",
+      "hideTimeOverride": true,
+      "maxDataPoints": 31,
+      "targets": [
+        {
+          "refId": "H00",
+          "expr": "(sum(sum_over_time((sum(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$username\"}) and on () hour() == 0)[$__interval:5m] offset -$__interval)) * 5 / 60) or vector(0)",
+          "legendFormat": "00",
+          "editorMode": "code",
+          "range": true,
+          "instant": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "interval": "1d"
+        },
+        {
+          "refId": "H01",
+          "expr": "(sum(sum_over_time((sum(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$username\"}) and on () hour() == 1)[$__interval:5m] offset -$__interval)) * 5 / 60) or vector(0)",
+          "legendFormat": "01",
+          "editorMode": "code",
+          "range": true,
+          "instant": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "interval": "1d"
+        },
+        {
+          "refId": "H02",
+          "expr": "(sum(sum_over_time((sum(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$username\"}) and on () hour() == 2)[$__interval:5m] offset -$__interval)) * 5 / 60) or vector(0)",
+          "legendFormat": "02",
+          "editorMode": "code",
+          "range": true,
+          "instant": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "interval": "1d"
+        },
+        {
+          "refId": "H03",
+          "expr": "(sum(sum_over_time((sum(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$username\"}) and on () hour() == 3)[$__interval:5m] offset -$__interval)) * 5 / 60) or vector(0)",
+          "legendFormat": "03",
+          "editorMode": "code",
+          "range": true,
+          "instant": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "interval": "1d"
+        },
+        {
+          "refId": "H04",
+          "expr": "(sum(sum_over_time((sum(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$username\"}) and on () hour() == 4)[$__interval:5m] offset -$__interval)) * 5 / 60) or vector(0)",
+          "legendFormat": "04",
+          "editorMode": "code",
+          "range": true,
+          "instant": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "interval": "1d"
+        },
+        {
+          "refId": "H05",
+          "expr": "(sum(sum_over_time((sum(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$username\"}) and on () hour() == 5)[$__interval:5m] offset -$__interval)) * 5 / 60) or vector(0)",
+          "legendFormat": "05",
+          "editorMode": "code",
+          "range": true,
+          "instant": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "interval": "1d"
+        },
+        {
+          "refId": "H06",
+          "expr": "(sum(sum_over_time((sum(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$username\"}) and on () hour() == 6)[$__interval:5m] offset -$__interval)) * 5 / 60) or vector(0)",
+          "legendFormat": "06",
+          "editorMode": "code",
+          "range": true,
+          "instant": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "interval": "1d"
+        },
+        {
+          "refId": "H07",
+          "expr": "(sum(sum_over_time((sum(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$username\"}) and on () hour() == 7)[$__interval:5m] offset -$__interval)) * 5 / 60) or vector(0)",
+          "legendFormat": "07",
+          "editorMode": "code",
+          "range": true,
+          "instant": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "interval": "1d"
+        },
+        {
+          "refId": "H08",
+          "expr": "(sum(sum_over_time((sum(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$username\"}) and on () hour() == 8)[$__interval:5m] offset -$__interval)) * 5 / 60) or vector(0)",
+          "legendFormat": "08",
+          "editorMode": "code",
+          "range": true,
+          "instant": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "interval": "1d"
+        },
+        {
+          "refId": "H09",
+          "expr": "(sum(sum_over_time((sum(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$username\"}) and on () hour() == 9)[$__interval:5m] offset -$__interval)) * 5 / 60) or vector(0)",
+          "legendFormat": "09",
+          "editorMode": "code",
+          "range": true,
+          "instant": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "interval": "1d"
+        },
+        {
+          "refId": "H10",
+          "expr": "(sum(sum_over_time((sum(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$username\"}) and on () hour() == 10)[$__interval:5m] offset -$__interval)) * 5 / 60) or vector(0)",
+          "legendFormat": "10",
+          "editorMode": "code",
+          "range": true,
+          "instant": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "interval": "1d"
+        },
+        {
+          "refId": "H11",
+          "expr": "(sum(sum_over_time((sum(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$username\"}) and on () hour() == 11)[$__interval:5m] offset -$__interval)) * 5 / 60) or vector(0)",
+          "legendFormat": "11",
+          "editorMode": "code",
+          "range": true,
+          "instant": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "interval": "1d"
+        },
+        {
+          "refId": "H12",
+          "expr": "(sum(sum_over_time((sum(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$username\"}) and on () hour() == 12)[$__interval:5m] offset -$__interval)) * 5 / 60) or vector(0)",
+          "legendFormat": "12",
+          "editorMode": "code",
+          "range": true,
+          "instant": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "interval": "1d"
+        },
+        {
+          "refId": "H13",
+          "expr": "(sum(sum_over_time((sum(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$username\"}) and on () hour() == 13)[$__interval:5m] offset -$__interval)) * 5 / 60) or vector(0)",
+          "legendFormat": "13",
+          "editorMode": "code",
+          "range": true,
+          "instant": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "interval": "1d"
+        },
+        {
+          "refId": "H14",
+          "expr": "(sum(sum_over_time((sum(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$username\"}) and on () hour() == 14)[$__interval:5m] offset -$__interval)) * 5 / 60) or vector(0)",
+          "legendFormat": "14",
+          "editorMode": "code",
+          "range": true,
+          "instant": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "interval": "1d"
+        },
+        {
+          "refId": "H15",
+          "expr": "(sum(sum_over_time((sum(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$username\"}) and on () hour() == 15)[$__interval:5m] offset -$__interval)) * 5 / 60) or vector(0)",
+          "legendFormat": "15",
+          "editorMode": "code",
+          "range": true,
+          "instant": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "interval": "1d"
+        },
+        {
+          "refId": "H16",
+          "expr": "(sum(sum_over_time((sum(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$username\"}) and on () hour() == 16)[$__interval:5m] offset -$__interval)) * 5 / 60) or vector(0)",
+          "legendFormat": "16",
+          "editorMode": "code",
+          "range": true,
+          "instant": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "interval": "1d"
+        },
+        {
+          "refId": "H17",
+          "expr": "(sum(sum_over_time((sum(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$username\"}) and on () hour() == 17)[$__interval:5m] offset -$__interval)) * 5 / 60) or vector(0)",
+          "legendFormat": "17",
+          "editorMode": "code",
+          "range": true,
+          "instant": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "interval": "1d"
+        },
+        {
+          "refId": "H18",
+          "expr": "(sum(sum_over_time((sum(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$username\"}) and on () hour() == 18)[$__interval:5m] offset -$__interval)) * 5 / 60) or vector(0)",
+          "legendFormat": "18",
+          "editorMode": "code",
+          "range": true,
+          "instant": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "interval": "1d"
+        },
+        {
+          "refId": "H19",
+          "expr": "(sum(sum_over_time((sum(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$username\"}) and on () hour() == 19)[$__interval:5m] offset -$__interval)) * 5 / 60) or vector(0)",
+          "legendFormat": "19",
+          "editorMode": "code",
+          "range": true,
+          "instant": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "interval": "1d"
+        },
+        {
+          "refId": "H20",
+          "expr": "(sum(sum_over_time((sum(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$username\"}) and on () hour() == 20)[$__interval:5m] offset -$__interval)) * 5 / 60) or vector(0)",
+          "legendFormat": "20",
+          "editorMode": "code",
+          "range": true,
+          "instant": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "interval": "1d"
+        },
+        {
+          "refId": "H21",
+          "expr": "(sum(sum_over_time((sum(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$username\"}) and on () hour() == 21)[$__interval:5m] offset -$__interval)) * 5 / 60) or vector(0)",
+          "legendFormat": "21",
+          "editorMode": "code",
+          "range": true,
+          "instant": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "interval": "1d"
+        },
+        {
+          "refId": "H22",
+          "expr": "(sum(sum_over_time((sum(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$username\"}) and on () hour() == 22)[$__interval:5m] offset -$__interval)) * 5 / 60) or vector(0)",
+          "legendFormat": "22",
+          "editorMode": "code",
+          "range": true,
+          "instant": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "interval": "1d"
+        },
+        {
+          "refId": "H23",
+          "expr": "(sum(sum_over_time((sum(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$username\"}) and on () hour() == 23)[$__interval:5m] offset -$__interval)) * 5 / 60) or vector(0)",
+          "legendFormat": "23",
+          "editorMode": "code",
+          "range": true,
+          "instant": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "interval": "1d"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "joinByField",
+          "options": {
+            "byField": "Time",
+            "mode": "outer"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: core-h"
+        },
+        "overrides": []
+      },
+      "options": {
+        "calculate": false,
+        "cellGap": 1,
+        "rowsFrame": {
+          "layout": "auto"
+        },
+        "color": {
+          "mode": "scheme",
+          "scheme": "Greens",
+          "steps": 32,
+          "exponent": 0.5,
+          "fill": "dark-green",
+          "reverse": false,
+          "scale": "exponential"
+        },
+        "yAxis": {
+          "axisPlacement": "left",
+          "axisLabel": "Hour (UTC)",
+          "reverse": false
+        },
+        "cellValues": {
+          "unit": "suffix: core-h",
+          "decimals": 1
+        },
+        "filterValues": {
+          "le": 1e-09
+        },
+        "legend": {
+          "show": true
+        },
+        "tooltip": {
+          "mode": "single",
+          "yHistogram": false,
+          "showColorScale": false
+        },
+        "showValue": "never",
+        "exemplars": {
+          "color": "rgba(255,0,255,0.7)"
+        }
+      },
+      "id": 20,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 35,
+        "w": 24,
+        "h": 10
+      }
+    },
+    {
+      "id": 21,
+      "type": "row",
+      "title": "By month",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 45,
+        "w": 24,
+        "h": 1
+      },
+      "panels": [],
+      "description": "Calendar-month totals over the last year, as far back as the rollups go."
+    },
+    {
+      "type": "barchart",
+      "title": "Monthly usage",
+      "description": "Each day's total (UTC), summed by calendar month. Each daily sample looks forward a day (offset -1d), so a day counts toward its own month.",
+      "interval": "1d",
+      "timeFrom": "1y",
+      "hideTimeOverride": true,
+      "maxDataPoints": 400,
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(sum_over_time(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$username\"}[1d] offset -1d)) / 60",
+          "legendFormat": "Core-hours held",
+          "editorMode": "code",
+          "range": true,
+          "instant": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          }
+        },
+        {
+          "refId": "B",
+          "expr": "sum(sum_over_time(canfar:user:cpu_used_cores{installation=~\"$installation\", user=\"$username\"}[1d] offset -1d)) / 60",
+          "legendFormat": "Core-hours used",
+          "editorMode": "code",
+          "range": true,
+          "instant": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          }
+        },
+        {
+          "refId": "C",
+          "expr": "sum(sum_over_time(canfar:user:gpu_requested{installation=~\"$installation\", user=\"$username\"}[1d] offset -1d)) / 60",
+          "legendFormat": "GPU-hours",
+          "editorMode": "code",
+          "range": true,
+          "instant": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          }
+        }
+      ],
+      "transformations": [
+        {
+          "id": "joinByField",
+          "options": {
+            "byField": "Time",
+            "mode": "outer"
+          }
+        },
+        {
+          "id": "formatTime",
+          "options": {
+            "timeField": "Time",
+            "outputFormat": "YYYY-MM",
+            "useTimezone": false
+          }
+        },
+        {
+          "id": "groupBy",
+          "options": {
+            "fields": {
+              "Time": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "Core-hours held": {
+                "operation": "aggregate",
+                "aggregations": [
+                  "sum"
+                ]
+              },
+              "Core-hours used": {
+                "operation": "aggregate",
+                "aggregations": [
+                  "sum"
+                ]
+              },
+              "GPU-hours": {
+                "operation": "aggregate",
+                "aggregations": [
+                  "sum"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "renameByName": {
+              "Time": "Month",
+              "Core-hours held (sum)": "Core-hours held",
+              "Core-hours used (sum)": "Core-hours used",
+              "GPU-hours (sum)": "GPU-hours"
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "fillOpacity": 80,
+            "lineWidth": 1
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "xField": "Month",
+        "orientation": "vertical",
+        "groupWidth": 0.7,
+        "barWidth": 0.9,
+        "showValue": "never",
+        "stacking": "none",
+        "xTickLabelRotation": 0,
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "id": 22,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 46,
+        "w": 24,
+        "h": 8
+      }
+    },
+    {
+      "id": 23,
+      "type": "row",
+      "title": "Sessions",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 54,
+        "w": 24,
+        "h": 1
+      },
+      "panels": [],
+      "description": "Every session of this user seen in the time range, newest first."
+    },
+    {
+      "type": "table",
+      "title": "Sessions",
+      "description": "One row per session. Status is the Pod phase last seen; Stopped means it was still Running or Pending when it disappeared (deleted or expired). Exit is why its container ended: Completed is exit code 0, Error a non-zero exit, OOMKilled ran out of memory. First seen is the first sample in the time range. Status prefers Running, then Pending, then Failed when a session has several Pods; Exit prefers OOMKilled, then Error. CPU and memory are the peak of the session's total over its Pods, and CPU also the average. Network and disk are bytes over the range (disk is the node's local disk, not /arc). Click a session or Pod to open it in Drilldown.",
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "((label_replace(max by (session, kind, phase) (max_over_time(timestamp(canfar:session:phase{installation=~\"$installation\", user=\"$username\", session!=\"\", phase=\"Running\"})[$__range:5m])) or on (session) max by (session, kind, phase) (max_over_time(timestamp(canfar:session:phase{installation=~\"$installation\", user=\"$username\", session!=\"\", phase=\"Pending\"})[$__range:5m])) or on (session) max by (session, kind, phase) (max_over_time(timestamp(canfar:session:phase{installation=~\"$installation\", user=\"$username\", session!=\"\", phase=\"Failed\"})[$__range:5m])) or on (session) topk by (session) (1, max by (session, kind, phase) (max_over_time(timestamp(canfar:session:phase{installation=~\"$installation\", user=\"$username\", session!=\"\"})[$__range:5m]))), \"phase\", \"Stopped\", \"phase\", \"Running|Pending\") < time() - 900) or on (session) (max by (session, kind, phase) (max_over_time(timestamp(canfar:session:phase{installation=~\"$installation\", user=\"$username\", session!=\"\", phase=\"Running\"})[$__range:5m])) or on (session) max by (session, kind, phase) (max_over_time(timestamp(canfar:session:phase{installation=~\"$installation\", user=\"$username\", session!=\"\", phase=\"Pending\"})[$__range:5m])) or on (session) max by (session, kind, phase) (max_over_time(timestamp(canfar:session:phase{installation=~\"$installation\", user=\"$username\", session!=\"\", phase=\"Failed\"})[$__range:5m])) or on (session) topk by (session) (1, max by (session, kind, phase) (max_over_time(timestamp(canfar:session:phase{installation=~\"$installation\", user=\"$username\", session!=\"\"})[$__range:5m]))))) * 1000",
+          "legendFormat": "__auto",
+          "editorMode": "code",
+          "range": false,
+          "instant": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "format": "table"
+        },
+        {
+          "refId": "B",
+          "expr": "min by (session) (min_over_time(timestamp(canfar:session:phase{installation=~\"$installation\", user=\"$username\", session!=\"\"})[$__range:5m])) * 1000",
+          "legendFormat": "__auto",
+          "editorMode": "code",
+          "range": false,
+          "instant": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "format": "table"
+        },
+        {
+          "refId": "C",
+          "expr": "max by (session, reason) (max_over_time(canfar:session:terminated{installation=~\"$installation\", user=\"$username\", session!=\"\", reason=\"OOMKilled\"}[$__range])) or on (session) max by (session, reason) (max_over_time(canfar:session:terminated{installation=~\"$installation\", user=\"$username\", session!=\"\", reason=\"Error\"}[$__range])) or on (session) topk by (session) (1, max by (session, reason) (max_over_time(canfar:session:terminated{installation=~\"$installation\", user=\"$username\", session!=\"\"}[$__range])))",
+          "legendFormat": "__auto",
+          "editorMode": "code",
+          "range": false,
+          "instant": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "format": "table"
+        },
+        {
+          "refId": "D",
+          "expr": "max_over_time(sum by (session) (canfar:session:cpu_requested_cores{installation=~\"$installation\", user=\"$username\", session!=\"\"})[$__range:5m])",
+          "legendFormat": "__auto",
+          "editorMode": "code",
+          "range": false,
+          "instant": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "format": "table"
+        },
+        {
+          "refId": "E",
+          "expr": "sum by (session) (avg_over_time(canfar:session:cpu_used_cores{installation=~\"$installation\", user=\"$username\", session!=\"\"}[$__range]))",
+          "legendFormat": "__auto",
+          "editorMode": "code",
+          "range": false,
+          "instant": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "format": "table"
+        },
+        {
+          "refId": "F",
+          "expr": "max_over_time(sum by (session) (canfar:session:cpu_used_cores{installation=~\"$installation\", user=\"$username\", session!=\"\"})[$__range:5m])",
+          "legendFormat": "__auto",
+          "editorMode": "code",
+          "range": false,
+          "instant": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "format": "table"
+        },
+        {
+          "refId": "G",
+          "expr": "max_over_time(sum by (session) (canfar:session:memory_requested_bytes{installation=~\"$installation\", user=\"$username\", session!=\"\"})[$__range:5m])",
+          "legendFormat": "__auto",
+          "editorMode": "code",
+          "range": false,
+          "instant": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "format": "table"
+        },
+        {
+          "refId": "H",
+          "expr": "max_over_time(sum by (session) (canfar:session:memory_used_bytes{installation=~\"$installation\", user=\"$username\", session!=\"\"})[$__range:5m])",
+          "legendFormat": "__auto",
+          "editorMode": "code",
+          "range": false,
+          "instant": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "format": "table"
+        },
+        {
+          "refId": "I",
+          "expr": "max_over_time(sum by (session) (canfar:session:gpu_requested{installation=~\"$installation\", user=\"$username\", session!=\"\"})[$__range:5m])",
+          "legendFormat": "__auto",
+          "editorMode": "code",
+          "range": false,
+          "instant": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "format": "table"
+        },
+        {
+          "refId": "J",
+          "expr": "topk by (session) (1, max by (session, pod) (max_over_time(timestamp(canfar:session:phase{installation=~\"$installation\", user=\"$username\", session!=\"\"})[$__range:5m])))",
+          "legendFormat": "__auto",
+          "editorMode": "code",
+          "range": false,
+          "instant": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "format": "table"
+        },
+        {
+          "refId": "K",
+          "expr": "sum by (session) (sum_over_time(canfar:session:network_receive_bytes:rate5m{installation=~\"$installation\", user=\"$username\", session!=\"\"}[$__range])) * 60",
+          "legendFormat": "__auto",
+          "editorMode": "code",
+          "range": false,
+          "instant": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "format": "table"
+        },
+        {
+          "refId": "L",
+          "expr": "sum by (session) (sum_over_time(canfar:session:network_transmit_bytes:rate5m{installation=~\"$installation\", user=\"$username\", session!=\"\"}[$__range])) * 60",
+          "legendFormat": "__auto",
+          "editorMode": "code",
+          "range": false,
+          "instant": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "format": "table"
+        },
+        {
+          "refId": "M",
+          "expr": "sum by (session) (sum_over_time(canfar:session:disk_write_bytes:rate5m{installation=~\"$installation\", user=\"$username\", session!=\"\"}[$__range])) * 60",
+          "legendFormat": "__auto",
+          "editorMode": "code",
+          "range": false,
+          "instant": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "joinByField",
+          "options": {
+            "byField": "session",
+            "mode": "outer"
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time 1": true,
+              "Time 2": true,
+              "Time 3": true,
+              "Time 4": true,
+              "Time 5": true,
+              "Time 6": true,
+              "Time 7": true,
+              "Time 8": true,
+              "Time 9": true,
+              "Time 10": true,
+              "Time 11": true,
+              "Time 12": true,
+              "Time 13": true,
+              "Time": true,
+              "Value #C": true,
+              "Value #J": true
+            },
+            "renameByName": {
+              "session": "Session",
+              "kind": "Kind",
+              "phase": "Status",
+              "reason": "Exit",
+              "Value #B": "First seen",
+              "Value #A": "Last seen",
+              "Value #D": "CPU requested",
+              "Value #E": "CPU used (avg)",
+              "Value #F": "CPU used (peak)",
+              "Value #G": "Memory requested",
+              "Value #H": "Memory used (peak)",
+              "Value #I": "GPUs",
+              "Value #K": "Network in",
+              "Value #L": "Network out",
+              "Value #M": "Disk written",
+              "pod": "Pod"
+            },
+            "indexByName": {
+              "session": 0,
+              "kind": 1,
+              "phase": 2,
+              "reason": 3,
+              "Value #B": 4,
+              "Value #A": 5,
+              "Value #D": 6,
+              "Value #E": 7,
+              "Value #F": 8,
+              "Value #G": 9,
+              "Value #H": 10,
+              "Value #I": 11,
+              "Value #K": 12,
+              "Value #L": 13,
+              "Value #M": 14,
+              "pod": 15
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "Last seen",
+                "desc": true
+              }
+            ]
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": true,
+            "inspect": false
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Status"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "Running": {
+                        "text": "Running",
+                        "color": "green",
+                        "index": 0
+                      },
+                      "Pending": {
+                        "text": "Pending",
+                        "color": "yellow",
+                        "index": 1
+                      },
+                      "Succeeded": {
+                        "text": "Succeeded",
+                        "color": "blue",
+                        "index": 2
+                      },
+                      "Failed": {
+                        "text": "Failed",
+                        "color": "red",
+                        "index": 3
+                      },
+                      "Stopped": {
+                        "text": "Stopped",
+                        "color": "text",
+                        "index": 4
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Exit"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "Completed": {
+                        "text": "Completed (0)",
+                        "color": "green",
+                        "index": 0
+                      },
+                      "Error": {
+                        "text": "Error (non-zero)",
+                        "color": "red",
+                        "index": 1
+                      },
+                      "OOMKilled": {
+                        "text": "OOMKilled",
+                        "color": "red",
+                        "index": 2
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Session"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Open this session in Drilldown",
+                    "url": "/d/canfar-drilldown?var-installation=${installation}&var-user=${username}&var-pod=${__data.fields.Pod}&${__url_time_range}"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Pod"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Open this session in Drilldown",
+                    "url": "/d/canfar-drilldown?var-installation=${installation}&var-user=${username}&var-pod=${__data.fields.Pod}&${__url_time_range}"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Network in"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Network out"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Disk written"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "First seen"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "dateTimeAsLocal"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Last seen"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "dateTimeFromNow"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "CPU requested"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "suffix: cores"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "CPU used (avg)"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "suffix: cores"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "CPU used (peak)"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "suffix: cores"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Memory requested"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Memory used (peak)"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "enablePagination": false,
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "countRows": false,
+          "fields": ""
+        },
+        "sortBy": [
+          {
+            "displayName": "Last seen",
+            "desc": true
+          }
+        ]
+      },
+      "id": 24,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 55,
+        "w": 24,
+        "h": 14
+      }
+    }
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "installation",
+        "type": "query",
+        "label": "Installation",
+        "description": "CANFAR installation: a Skaha release name in canfar_installation_info.",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "__CANFAR_DS_UID__"
+        },
+        "definition": "label_values(canfar_installation_info, installation)",
+        "query": {
+          "qryType": 1,
+          "query": "label_values(canfar_installation_info, installation)",
+          "refId": "installation-variable-query"
+        },
+        "refresh": 2,
+        "regex": "",
+        "sort": 1,
+        "multi": false,
+        "includeAll": false,
+        "allValue": null,
+        "current": {},
+        "options": [],
+        "hide": 0,
+        "skipUrlSync": false,
+        "allowCustomValue": false
+      },
+      {
+        "name": "username",
+        "type": "query",
+        "label": "User",
+        "description": "CANFAR username. Lists users with a session in the time range.",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "__CANFAR_DS_UID__"
+        },
+        "definition": "label_values(canfar:session:phase{installation=~\"$installation\"}, user)",
+        "query": {
+          "qryType": 1,
+          "query": "label_values(canfar:session:phase{installation=~\"$installation\"}, user)",
+          "refId": "user-variable-query"
+        },
+        "refresh": 2,
+        "regex": "",
+        "sort": 1,
+        "multi": false,
+        "includeAll": false,
+        "current": {},
+        "options": [],
+        "hide": 0,
+        "skipUrlSync": false,
+        "allowCustomValue": true
+      }
+    ]
+  }
+}

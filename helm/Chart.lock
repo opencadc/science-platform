@@ -2,5 +2,8 @@ dependencies:
 - name: redis
   repository: oci://registry-1.docker.io/bitnamicharts
   version: 18.19.4
-digest: sha256:372888c5535edd6974383f116eb75c50ee9ef0b15437a59e4613a9139b8ace4a
-generated: "2026-05-25T11:13:19.356374-07:00"
+- name: canfar-dashboards
+  repository: file://../dashboards/helm
+  version: 0.1.0
+digest: sha256:2c48b8fe01ea3c09f8bb7934d3236188fb30f81ad8b8e9d0af06abce92d0b836
+generated: "2026-12-03T15:13:23.179713-07:00"
