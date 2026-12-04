@@ -1,9 +1,9 @@
 {{/*
 Installation identity for the dashboards.
 
-`installations` (installation id = Skaha release name -> {system, workloads} namespaces)
-becomes the Mimir rule group recording canfar_installation_info{installation, role,
-namespace} 1. The dashboards' $installation picker and their hidden $namespace and
+`installations` (installation id = Skaha release name -> {system, workloads} namespaces, and
+optionally its public Skaha API `skaha`) becomes the Mimir rule group recording
+canfar_installation_info{installation, role, namespace, skaha_url} 1. The dashboards' $installation picker and their hidden $namespace and
 $system_namespace variables read that series, and the static groups in mimir/rules.yaml
 join on it.
 
@@ -26,9 +26,12 @@ this. A dev install also gets a pre-delete Job that removes its rule namespace o
     {{- fail (printf "installations: id %q must be a Skaha release name (a DNS-1123 label)" $id) -}}
   {{- end }}
   {{- range $key, $_ := $e }}
-    {{- if not (has $key (list "system" "workloads")) }}
-      {{- fail (printf "installations.%s: unknown field %q (only system and workloads)" $id $key) -}}
+    {{- if not (has $key (list "system" "workloads" "skaha")) }}
+      {{- fail (printf "installations.%s: unknown field %q (only system, workloads and skaha)" $id $key) -}}
     {{- end }}
+  {{- end }}
+  {{- if and $e.skaha (not (regexMatch "^https://[^\\s\"]+[^/]$" (toString $e.skaha))) }}
+    {{- fail (printf "installations.%s.skaha must be an https URL without a trailing slash" $id) -}}
   {{- end }}
   {{- range $role := list "system" "workloads" }}
     {{- $ns := index $e $role | default "" | toString -}}
@@ -75,6 +78,9 @@ data:
               installation: {{ $id | quote }}
               role: {{ $role | quote }}
               namespace: {{ index $e $role | quote }}
+              {{- with $e.skaha }}
+              skaha_url: {{ . | quote }}
+              {{- end }}
         {{- end }}
         {{- end }}
     {{- /* Static session, rollup and daily groups. They join on the series above. */}}

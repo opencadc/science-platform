@@ -124,6 +124,33 @@
         "allowCustomValue": false
       },
       {
+        "name": "skaha_url",
+        "type": "query",
+        "label": "Skaha API",
+        "description": "The installation's public Skaha API, from installations.<id>.skaha. Session ID links open that session's logs there.",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "__CANFAR_DS_UID__"
+        },
+        "definition": "label_values(canfar_installation_info{installation=~\"$installation\", role=\"workloads\"}, skaha_url)",
+        "query": {
+          "qryType": 1,
+          "query": "label_values(canfar_installation_info{installation=~\"$installation\", role=\"workloads\"}, skaha_url)",
+          "refId": "skaha_url-variable-query"
+        },
+        "refresh": 2,
+        "regex": "",
+        "sort": 1,
+        "multi": false,
+        "includeAll": false,
+        "allValue": null,
+        "current": {},
+        "options": [],
+        "hide": 2,
+        "skipUrlSync": true,
+        "allowCustomValue": false
+      },
+      {
         "name": "user",
         "type": "query",
         "label": "User",
@@ -450,7 +477,7 @@
     {
       "type": "table",
       "title": "Session inventory",
-      "description": "Every session belonging to the selected user. This table ignores the Session picker on purpose \u2014 it is how you choose. Click a **User** to scope to them and clear the session choice; click a **Pod** or **Session name** to drill into that session. The pickers above do the same thing.",
+      "description": "Every session belonging to the selected user. This table ignores the Session picker on purpose \u2014 it is how you choose. Click a **User** to scope to them and clear the session choice; click a **Pod** or **Session name** to drill into that session. The pickers above do the same thing. Click a Session ID to open that session's logs from Skaha (signed in to CANFAR in this browser).",
       "datasource": {
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
@@ -541,6 +568,24 @@
                   {
                     "title": "Drill into this session",
                     "url": "?var-pod=${__data.fields.Pod}&${installation:queryparam}&${__url_time_range}"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Session ID"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Session logs (Skaha, needs your CANFAR login)",
+                    "url": "${skaha_url}/session/${__value.raw}?view=logs",
+                    "targetBlank": true
                   }
                 ]
               }

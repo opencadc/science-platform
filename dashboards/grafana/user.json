@@ -324,6 +324,72 @@
     },
     {
       "type": "stat",
+      "title": "Memory efficiency",
+      "description": "Memory working set divided by memory requested, both integrated over the range.",
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(sum(sum_over_time(canfar:user:memory_used_bytes{installation=~\"$installation\", user=\"$user\"}[$__range])) / 60) / (sum(sum_over_time(canfar:user:memory_requested_bytes{installation=~\"$installation\", user=\"$user\"}[$__range])) / 60 > 0)",
+          "legendFormat": "__auto",
+          "editorMode": "code",
+          "range": false,
+          "instant": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "id": 6,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 1,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
       "title": "GPU-hours",
       "description": "GPUs requested by this user's sessions, integrated over the range.",
       "targets": [
@@ -376,13 +442,13 @@
         "wideLayout": true,
         "showPercentChange": false
       },
-      "id": 6,
+      "id": 7,
       "datasource": {
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
       },
       "gridPos": {
-        "x": 16,
+        "x": 20,
         "y": 1,
         "w": 4,
         "h": 4
@@ -442,26 +508,290 @@
         "wideLayout": true,
         "showPercentChange": false
       },
-      "id": 7,
+      "id": 8,
       "datasource": {
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
       },
       "gridPos": {
-        "x": 20,
-        "y": 1,
+        "x": 0,
+        "y": 5,
         "w": 4,
         "h": 4
       }
     },
     {
-      "id": 8,
+      "type": "stat",
+      "title": "Network in",
+      "description": "Network in by this user's sessions over the range. Network is the Pod's own interface; disk is the node's local disk (/scratch and the container layer). /arc traffic is in neither.",
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(sum(sum_over_time(canfar:user:network_receive_bytes:rate5m{installation=~\"$installation\", user=\"$user\"}[$__range])) * 60) or vector(0)",
+          "legendFormat": "__auto",
+          "editorMode": "code",
+          "range": false,
+          "instant": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "decimals": 1,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "id": 9,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "gridPos": {
+        "x": 4,
+        "y": 5,
+        "w": 5,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Network out",
+      "description": "Network out by this user's sessions over the range. Network is the Pod's own interface; disk is the node's local disk (/scratch and the container layer). /arc traffic is in neither.",
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(sum(sum_over_time(canfar:user:network_transmit_bytes:rate5m{installation=~\"$installation\", user=\"$user\"}[$__range])) * 60) or vector(0)",
+          "legendFormat": "__auto",
+          "editorMode": "code",
+          "range": false,
+          "instant": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "decimals": 1,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "id": 10,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "gridPos": {
+        "x": 9,
+        "y": 5,
+        "w": 5,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Disk read",
+      "description": "Disk read by this user's sessions over the range. Network is the Pod's own interface; disk is the node's local disk (/scratch and the container layer). /arc traffic is in neither.",
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(sum(sum_over_time(canfar:user:disk_read_bytes:rate5m{installation=~\"$installation\", user=\"$user\"}[$__range])) * 60) or vector(0)",
+          "legendFormat": "__auto",
+          "editorMode": "code",
+          "range": false,
+          "instant": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "decimals": 1,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "id": 11,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "gridPos": {
+        "x": 14,
+        "y": 5,
+        "w": 5,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Disk written",
+      "description": "Disk written by this user's sessions over the range. Network is the Pod's own interface; disk is the node's local disk (/scratch and the container layer). /arc traffic is in neither.",
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(sum(sum_over_time(canfar:user:disk_write_bytes:rate5m{installation=~\"$installation\", user=\"$user\"}[$__range])) * 60) or vector(0)",
+          "legendFormat": "__auto",
+          "editorMode": "code",
+          "range": false,
+          "instant": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "decimals": 1,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "id": 12,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "gridPos": {
+        "x": 19,
+        "y": 5,
+        "w": 5,
+        "h": 4
+      }
+    },
+    {
+      "id": 13,
       "type": "row",
       "title": "Last 7 days",
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 5,
+        "y": 9,
         "w": 24,
         "h": 1
       },
@@ -533,14 +863,14 @@
           "sort": "desc"
         }
       },
-      "id": 9,
+      "id": 14,
       "datasource": {
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
       },
       "gridPos": {
         "x": 0,
-        "y": 6,
+        "y": 10,
         "w": 8,
         "h": 8
       }
@@ -598,14 +928,14 @@
           "sort": "desc"
         }
       },
-      "id": 10,
+      "id": 15,
       "datasource": {
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
       },
       "gridPos": {
         "x": 8,
-        "y": 6,
+        "y": 10,
         "w": 8,
         "h": 8
       }
@@ -675,14 +1005,14 @@
           "sort": "desc"
         }
       },
-      "id": 11,
+      "id": 16,
       "datasource": {
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
       },
       "gridPos": {
         "x": 16,
-        "y": 6,
+        "y": 10,
         "w": 8,
         "h": 8
       }
@@ -740,26 +1070,127 @@
           "sort": "desc"
         }
       },
-      "id": 12,
+      "id": 17,
       "datasource": {
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
       },
       "gridPos": {
         "x": 0,
-        "y": 14,
+        "y": 18,
         "w": 24,
         "h": 8
       }
     },
     {
-      "id": 13,
+      "type": "timeseries",
+      "title": "Network and local disk per day",
+      "description": "Bytes moved each day (UTC). Network is the Pod's own interface; disk is the node's local disk (/scratch and the container layer). /arc traffic is in neither.",
+      "interval": "1d",
+      "timeFrom": "7d",
+      "hideTimeOverride": true,
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(sum_over_time(canfar:user:network_receive_bytes:rate5m{installation=~\"$installation\", user=\"$user\"}[$__interval] offset -$__interval)) * 60",
+          "legendFormat": "Network in",
+          "editorMode": "code",
+          "range": true,
+          "instant": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          }
+        },
+        {
+          "refId": "B",
+          "expr": "sum(sum_over_time(canfar:user:network_transmit_bytes:rate5m{installation=~\"$installation\", user=\"$user\"}[$__interval] offset -$__interval)) * 60",
+          "legendFormat": "Network out",
+          "editorMode": "code",
+          "range": true,
+          "instant": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          }
+        },
+        {
+          "refId": "C",
+          "expr": "sum(sum_over_time(canfar:user:disk_read_bytes:rate5m{installation=~\"$installation\", user=\"$user\"}[$__interval] offset -$__interval)) * 60",
+          "legendFormat": "Disk read",
+          "editorMode": "code",
+          "range": true,
+          "instant": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          }
+        },
+        {
+          "refId": "D",
+          "expr": "sum(sum_over_time(canfar:user:disk_write_bytes:rate5m{installation=~\"$installation\", user=\"$user\"}[$__interval] offset -$__interval)) * 60",
+          "legendFormat": "Disk written",
+          "editorMode": "code",
+          "range": true,
+          "instant": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "bars",
+            "barAlignment": 1,
+            "fillOpacity": 80,
+            "lineWidth": 1,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "id": 18,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 26,
+        "w": 24,
+        "h": 8
+      }
+    },
+    {
+      "id": 19,
       "type": "row",
       "title": "Last 30 days",
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 22,
+        "y": 34,
         "w": 24,
         "h": 1
       },
@@ -1143,26 +1574,26 @@
           "color": "rgba(255,0,255,0.7)"
         }
       },
-      "id": 14,
+      "id": 20,
       "datasource": {
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
       },
       "gridPos": {
         "x": 0,
-        "y": 23,
+        "y": 35,
         "w": 24,
         "h": 10
       }
     },
     {
-      "id": 15,
+      "id": 21,
       "type": "row",
       "title": "By month",
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 33,
+        "y": 45,
         "w": 24,
         "h": 1
       },
@@ -1305,26 +1736,26 @@
           "sort": "none"
         }
       },
-      "id": 16,
+      "id": 22,
       "datasource": {
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
       },
       "gridPos": {
         "x": 0,
-        "y": 34,
+        "y": 46,
         "w": 24,
         "h": 8
       }
     },
     {
-      "id": 17,
+      "id": 23,
       "type": "row",
       "title": "Sessions",
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 42,
+        "y": 54,
         "w": 24,
         "h": 1
       },
@@ -1334,7 +1765,7 @@
     {
       "type": "table",
       "title": "Sessions",
-      "description": "One row per session. Status is the Pod phase last seen; Stopped means it was still Running or Pending when it disappeared (deleted or expired). Exit is why its container ended: Completed is exit code 0, Error a non-zero exit, OOMKilled ran out of memory. First seen is the first sample in the time range. Status prefers Running, then Pending, then Failed when a session has several Pods; Exit prefers OOMKilled, then Error. CPU and memory are the peak of the session's total over its Pods, and CPU also the average.",
+      "description": "One row per session. Status is the Pod phase last seen; Stopped means it was still Running or Pending when it disappeared (deleted or expired). Exit is why its container ended: Completed is exit code 0, Error a non-zero exit, OOMKilled ran out of memory. First seen is the first sample in the time range. Status prefers Running, then Pending, then Failed when a session has several Pods; Exit prefers OOMKilled, then Error. CPU and memory are the peak of the session's total over its Pods, and CPU also the average. Network and disk are bytes over the range (disk is the node's local disk, not /arc). Click a session or Pod to open it in Drilldown.",
       "targets": [
         {
           "refId": "A",
@@ -1452,6 +1883,58 @@
             "uid": "__CANFAR_DS_UID__"
           },
           "format": "table"
+        },
+        {
+          "refId": "J",
+          "expr": "topk by (session) (1, max by (session, pod) (max_over_time(timestamp(canfar:session:phase{installation=~\"$installation\", user=\"$user\", session!=\"\"})[$__range:5m])))",
+          "legendFormat": "__auto",
+          "editorMode": "code",
+          "range": false,
+          "instant": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "format": "table"
+        },
+        {
+          "refId": "K",
+          "expr": "sum by (session) (sum_over_time(canfar:session:network_receive_bytes:rate5m{installation=~\"$installation\", user=\"$user\", session!=\"\"}[$__range])) * 60",
+          "legendFormat": "__auto",
+          "editorMode": "code",
+          "range": false,
+          "instant": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "format": "table"
+        },
+        {
+          "refId": "L",
+          "expr": "sum by (session) (sum_over_time(canfar:session:network_transmit_bytes:rate5m{installation=~\"$installation\", user=\"$user\", session!=\"\"}[$__range])) * 60",
+          "legendFormat": "__auto",
+          "editorMode": "code",
+          "range": false,
+          "instant": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "format": "table"
+        },
+        {
+          "refId": "M",
+          "expr": "sum by (session) (sum_over_time(canfar:session:disk_write_bytes:rate5m{installation=~\"$installation\", user=\"$user\", session!=\"\"}[$__range])) * 60",
+          "legendFormat": "__auto",
+          "editorMode": "code",
+          "range": false,
+          "instant": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "format": "table"
         }
       ],
       "transformations": [
@@ -1475,8 +1958,13 @@
               "Time 7": true,
               "Time 8": true,
               "Time 9": true,
+              "Time 10": true,
+              "Time 11": true,
+              "Time 12": true,
+              "Time 13": true,
               "Time": true,
-              "Value #C": true
+              "Value #C": true,
+              "Value #J": true
             },
             "renameByName": {
               "session": "Session",
@@ -1490,7 +1978,11 @@
               "Value #F": "CPU used (peak)",
               "Value #G": "Memory requested",
               "Value #H": "Memory used (peak)",
-              "Value #I": "GPUs"
+              "Value #I": "GPUs",
+              "Value #K": "Network in",
+              "Value #L": "Network out",
+              "Value #M": "Disk written",
+              "pod": "Pod"
             },
             "indexByName": {
               "session": 0,
@@ -1504,7 +1996,11 @@
               "Value #F": 8,
               "Value #G": 9,
               "Value #H": 10,
-              "Value #I": 11
+              "Value #I": 11,
+              "Value #K": 12,
+              "Value #L": 13,
+              "Value #M": 14,
+              "pod": 15
             }
           }
         },
@@ -1636,6 +2132,76 @@
           {
             "matcher": {
               "id": "byName",
+              "options": "Session"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Open this session in Drilldown",
+                    "url": "/d/canfar-drilldown?var-installation=${installation}&var-user=${user}&var-pod=${__data.fields.Pod}&${__url_time_range}"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Pod"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Open this session in Drilldown",
+                    "url": "/d/canfar-drilldown?var-installation=${installation}&var-user=${user}&var-pod=${__data.fields.Pod}&${__url_time_range}"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Network in"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Network out"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Disk written"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
               "options": "First seen"
             },
             "properties": [
@@ -1750,14 +2316,14 @@
           }
         ]
       },
-      "id": 18,
+      "id": 24,
       "datasource": {
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
       },
       "gridPos": {
         "x": 0,
-        "y": 43,
+        "y": 55,
         "w": 24,
         "h": 14
       }

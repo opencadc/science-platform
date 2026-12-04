@@ -190,7 +190,7 @@
     {
       "type": "stat",
       "title": "Sessions start",
-      "description": "Share of synthetic notebook and headless launches that reached Running in the last day.",
+      "description": "Share of synthetic session launches (the session-launch probes) that completed in the last day.",
       "datasource": {
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
@@ -198,7 +198,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "avg(avg_over_time(perfpulse_probe_success{job=~\"$installation/perfpulse\", instance=~\"spawn-notebook|spawn-headless\"}[24h]))",
+          "expr": "min(last_over_time(perfpulse_probe_success{job=~\"$installation/perfpulse\", instance=~\"session-launch.*\"}[1h]))",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": false,
@@ -269,8 +269,8 @@
     },
     {
       "type": "stat",
-      "title": "Time to running",
-      "description": "Create call to Running for the headless launch probe, latest run.",
+      "title": "Time to start",
+      "description": "Create call until the launch probe's session started its process (admission, scheduling, image pull), latest run.",
       "datasource": {
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
@@ -278,7 +278,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "max(last_over_time(spawn_session_running_seconds{job=~\"$installation/perfpulse\", instance=\"spawn-headless\"}[1h]))",
+          "expr": "max(last_over_time(session_launch_start_seconds{job=~\"$installation/perfpulse\", instance=~\"session-launch.*\"}[1h]))",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": false,
@@ -928,16 +928,8 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "red",
+                "color": "text",
                 "value": null
-              },
-              {
-                "color": "orange",
-                "value": 0.25
-              },
-              {
-                "color": "green",
-                "value": 0.5
               }
             ]
           },
@@ -1008,16 +1000,8 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "red",
+                "color": "text",
                 "value": null
-              },
-              {
-                "color": "orange",
-                "value": 0.25
-              },
-              {
-                "color": "green",
-                "value": 0.5
               }
             ]
           },
@@ -1070,7 +1054,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "(sum(rate({\"http.server.request.duration_seconds_count\", job=~\"$installation/skaha-controller\", \"http.response.status_code\"=~\"5..\"}[1h])) or vector(0))\n  / (sum(rate({\"http.server.request.duration_seconds_count\", job=~\"$installation/skaha-controller\"}[1h])) > 0)",
+          "expr": "(sum(rate({\"http.server.request.duration_seconds_count\", job=~\"$installation/skaha-controller\", \"http.route\"!=\"/skaha/availability\", \"http.response.status_code\"=~\"5..\"}[1h])) or vector(0))\n  / (sum(rate({\"http.server.request.duration_seconds_count\", job=~\"$installation/skaha-controller\", \"http.route\"!=\"/skaha/availability\"}[1h])) > 0)",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": false,
@@ -1537,7 +1521,7 @@
     {
       "type": "timeseries",
       "title": "Launch time and queue wait",
-      "description": "Create to Running for each launch probe, and the 90th percentile of how long running sessions waited in Kueue.",
+      "description": "Create call until the launch probe's session started, for each run, and the 90th percentile of how long running sessions waited in Kueue.",
       "datasource": {
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
@@ -1545,7 +1529,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "last_over_time(spawn_session_running_seconds{job=~\"$installation/perfpulse\"}[30m])",
+          "expr": "last_over_time(session_launch_start_seconds{job=~\"$installation/perfpulse\"}[30m])",
           "legendFormat": "{{job}} {{instance}}",
           "editorMode": "code",
           "range": true,

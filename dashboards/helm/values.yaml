@@ -48,7 +48,9 @@ annotations: {}
 # only one installation and one role, or the render fails.
 # Example:
 #   canfar-skaha-prod: {system: canfar-system-production, workloads: canfar-workloads}
-# -- Installation id (Skaha release name) to its `{system, workloads}` namespaces.
+# -- Installation id (Skaha release name) to its `{system, workloads}` namespaces, and optionally
+# `skaha`, its public Skaha API (e.g. https://ws-uv.canfar.net/skaha/v1): Drilldown links a
+# session id to that session's logs there.
 installations: {}
 
 rules:

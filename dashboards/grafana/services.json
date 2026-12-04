@@ -1201,7 +1201,7 @@
         "legend": {
           "showLegend": true,
           "displayMode": "table",
-          "placement": "right",
+          "placement": "bottom",
           "calcs": [
             "lastNotNull"
           ]
@@ -1297,7 +1297,7 @@
         "legend": {
           "showLegend": true,
           "displayMode": "table",
-          "placement": "right",
+          "placement": "bottom",
           "calcs": [
             "lastNotNull"
           ]
@@ -1393,7 +1393,7 @@
         "legend": {
           "showLegend": true,
           "displayMode": "table",
-          "placement": "right",
+          "placement": "bottom",
           "calcs": [
             "lastNotNull"
           ]
@@ -1489,7 +1489,7 @@
         "legend": {
           "showLegend": true,
           "displayMode": "table",
-          "placement": "right",
+          "placement": "bottom",
           "calcs": [
             "lastNotNull"
           ]
@@ -1803,7 +1803,7 @@
         "legend": {
           "showLegend": true,
           "displayMode": "table",
-          "placement": "right",
+          "placement": "bottom",
           "calcs": [
             "lastNotNull"
           ]
@@ -1899,7 +1899,7 @@
         "legend": {
           "showLegend": true,
           "displayMode": "table",
-          "placement": "right",
+          "placement": "bottom",
           "calcs": [
             "lastNotNull"
           ]
@@ -2478,7 +2478,7 @@
         "legend": {
           "showLegend": true,
           "displayMode": "table",
-          "placement": "right",
+          "placement": "bottom",
           "calcs": [
             "lastNotNull"
           ]
@@ -2596,7 +2596,7 @@
         "legend": {
           "showLegend": true,
           "displayMode": "table",
-          "placement": "right",
+          "placement": "bottom",
           "calcs": [
             "lastNotNull"
           ]
@@ -2692,7 +2692,7 @@
         "legend": {
           "showLegend": true,
           "displayMode": "table",
-          "placement": "right",
+          "placement": "bottom",
           "calcs": [
             "lastNotNull"
           ]
@@ -2788,7 +2788,7 @@
         "legend": {
           "showLegend": true,
           "displayMode": "table",
-          "placement": "right",
+          "placement": "bottom",
           "calcs": [
             "lastNotNull"
           ]
@@ -3307,7 +3307,7 @@
             "legend": {
               "showLegend": true,
               "displayMode": "table",
-              "placement": "right",
+              "placement": "bottom",
               "calcs": [
                 "lastNotNull"
               ]
@@ -3403,7 +3403,7 @@
             "legend": {
               "showLegend": true,
               "displayMode": "table",
-              "placement": "right",
+              "placement": "bottom",
               "calcs": [
                 "lastNotNull"
               ]
@@ -3499,7 +3499,7 @@
             "legend": {
               "showLegend": true,
               "displayMode": "table",
-              "placement": "right",
+              "placement": "bottom",
               "calcs": [
                 "lastNotNull"
               ]
@@ -3595,7 +3595,7 @@
             "legend": {
               "showLegend": true,
               "displayMode": "table",
-              "placement": "right",
+              "placement": "bottom",
               "calcs": [
                 "lastNotNull"
               ]
@@ -4104,7 +4104,7 @@
         "legend": {
           "showLegend": true,
           "displayMode": "table",
-          "placement": "right",
+          "placement": "bottom",
           "calcs": [
             "lastNotNull"
           ]
@@ -4222,7 +4222,7 @@
         "legend": {
           "showLegend": true,
           "displayMode": "table",
-          "placement": "right",
+          "placement": "bottom",
           "calcs": [
             "lastNotNull"
           ]
@@ -4318,7 +4318,7 @@
         "legend": {
           "showLegend": true,
           "displayMode": "table",
-          "placement": "right",
+          "placement": "bottom",
           "calcs": [
             "lastNotNull"
           ]
@@ -4414,7 +4414,7 @@
         "legend": {
           "showLegend": true,
           "displayMode": "table",
-          "placement": "right",
+          "placement": "bottom",
           "calcs": [
             "lastNotNull"
           ]
@@ -4510,7 +4510,7 @@
         "legend": {
           "showLegend": true,
           "displayMode": "table",
-          "placement": "right",
+          "placement": "bottom",
           "calcs": [
             "lastNotNull"
           ]
@@ -4606,7 +4606,7 @@
         "legend": {
           "showLegend": true,
           "displayMode": "table",
-          "placement": "right",
+          "placement": "bottom",
           "calcs": [
             "lastNotNull"
           ]
@@ -4719,7 +4719,7 @@
             "legend": {
               "showLegend": true,
               "displayMode": "table",
-              "placement": "right",
+              "placement": "bottom",
               "calcs": [
                 "lastNotNull"
               ]
@@ -4815,7 +4815,7 @@
             "legend": {
               "showLegend": true,
               "displayMode": "table",
-              "placement": "right",
+              "placement": "bottom",
               "calcs": [
                 "lastNotNull"
               ]
@@ -4922,7 +4922,7 @@
             "legend": {
               "showLegend": true,
               "displayMode": "table",
-              "placement": "right",
+              "placement": "bottom",
               "calcs": [
                 "lastNotNull"
               ]
@@ -5029,7 +5029,7 @@
             "legend": {
               "showLegend": true,
               "displayMode": "table",
-              "placement": "right",
+              "placement": "bottom",
               "calcs": [
                 "lastNotNull"
               ]
@@ -5165,7 +5165,7 @@
             "legend": {
               "showLegend": true,
               "displayMode": "table",
-              "placement": "right",
+              "placement": "bottom",
               "calcs": [
                 "lastNotNull",
                 "max"

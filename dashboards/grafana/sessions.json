@@ -912,7 +912,7 @@
         "legend": {
           "showLegend": true,
           "displayMode": "table",
-          "placement": "right",
+          "placement": "bottom",
           "calcs": [
             "mean",
             "max",
@@ -2839,7 +2839,7 @@
         "legend": {
           "showLegend": true,
           "displayMode": "table",
-          "placement": "right",
+          "placement": "bottom",
           "values": [
             "value"
           ]
@@ -2902,7 +2902,7 @@
         "legend": {
           "showLegend": true,
           "displayMode": "table",
-          "placement": "right",
+          "placement": "bottom",
           "values": [
             "value"
           ]
@@ -2965,7 +2965,7 @@
         "legend": {
           "showLegend": true,
           "displayMode": "table",
-          "placement": "right",
+          "placement": "bottom",
           "values": [
             "value"
           ]
@@ -3078,7 +3078,7 @@
             "legend": {
               "showLegend": true,
               "displayMode": "table",
-              "placement": "right",
+              "placement": "bottom",
               "calcs": [
                 "lastNotNull",
                 "max"
@@ -3175,7 +3175,7 @@
             "legend": {
               "showLegend": true,
               "displayMode": "table",
-              "placement": "right",
+              "placement": "bottom",
               "calcs": [
                 "lastNotNull",
                 "max"
@@ -3668,7 +3668,7 @@
             "legend": {
               "showLegend": true,
               "displayMode": "table",
-              "placement": "right",
+              "placement": "bottom",
               "calcs": [
                 "mean",
                 "max",
@@ -3776,7 +3776,7 @@
             "legend": {
               "showLegend": true,
               "displayMode": "table",
-              "placement": "right",
+              "placement": "bottom",
               "calcs": [
                 "mean",
                 "max",
@@ -5995,7 +5995,7 @@
             "legend": {
               "showLegend": true,
               "displayMode": "table",
-              "placement": "right",
+              "placement": "bottom",
               "calcs": [
                 "mean",
                 "max",
@@ -6534,7 +6534,7 @@
             "legend": {
               "showLegend": true,
               "displayMode": "table",
-              "placement": "right",
+              "placement": "bottom",
               "calcs": [
                 "mean",
                 "max",
@@ -7073,7 +7073,7 @@
             "legend": {
               "showLegend": true,
               "displayMode": "table",
-              "placement": "right",
+              "placement": "bottom",
               "calcs": [
                 "mean",
                 "max",
@@ -7173,7 +7173,7 @@
             "legend": {
               "showLegend": true,
               "displayMode": "table",
-              "placement": "right",
+              "placement": "bottom",
               "calcs": [
                 "mean",
                 "max",

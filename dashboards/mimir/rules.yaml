@@ -86,6 +86,39 @@ groups:
               max by (installation, namespace, pod, session, user, kind) (canfar:session:phase)
           )
 
+  # Network and local-disk traffic per session Pod and per user, in bytes per second. Network
+  # is the Pod's eth0 (cAdvisor reports it on the pause container). Disk is the node's local
+  # disk: /scratch and the container layer. /arc (CephFS) traffic runs over the node's own
+  # network, not the Pod's, so it is in neither. Its own group: canfar-rollups is near the
+  # ruler's 20-rule limit.
+  - name: canfar-io
+    interval: 1m
+    rules:
+      - record: canfar:session:network_receive_bytes:rate5m
+        expr: |
+          sum by (namespace, pod) (rate(container_network_receive_bytes_total{interface="eth0"}[5m]))
+            * on (namespace, pod) group_left (installation, session, user, kind, flavor, community, project) canfar:session:info
+      - record: canfar:session:network_transmit_bytes:rate5m
+        expr: |
+          sum by (namespace, pod) (rate(container_network_transmit_bytes_total{interface="eth0"}[5m]))
+            * on (namespace, pod) group_left (installation, session, user, kind, flavor, community, project) canfar:session:info
+      - record: canfar:session:disk_read_bytes:rate5m
+        expr: |
+          sum by (namespace, pod) (rate(container_fs_reads_bytes_total{container!="", container!="POD"}[5m]))
+            * on (namespace, pod) group_left (installation, session, user, kind, flavor, community, project) canfar:session:info
+      - record: canfar:session:disk_write_bytes:rate5m
+        expr: |
+          sum by (namespace, pod) (rate(container_fs_writes_bytes_total{container!="", container!="POD"}[5m]))
+            * on (namespace, pod) group_left (installation, session, user, kind, flavor, community, project) canfar:session:info
+      - record: canfar:user:network_receive_bytes:rate5m
+        expr: sum by (installation, user) (canfar:session:network_receive_bytes:rate5m)
+      - record: canfar:user:network_transmit_bytes:rate5m
+        expr: sum by (installation, user) (canfar:session:network_transmit_bytes:rate5m)
+      - record: canfar:user:disk_read_bytes:rate5m
+        expr: sum by (installation, user) (canfar:session:disk_read_bytes:rate5m)
+      - record: canfar:user:disk_write_bytes:rate5m
+        expr: sum by (installation, user) (canfar:session:disk_write_bytes:rate5m)
+
   # Low-cardinality series, cheap to keep for years and cheap to draw. Home, Sessions and
   # Usage read these. The interval is fixed at 1m: Usage integrates with it.
   - name: canfar-rollups

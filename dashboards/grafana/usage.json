@@ -348,7 +348,7 @@
       "description": "GPU time held, from the nvidia.com/gpu resource request. This is allocation, not utilisation \u2014 a held GPU may be idle. Real utilisation needs a DCGM exporter, which is not deployed.",
       "targets": [
         {
-          "expr": "sum(\n  sum_over_time(kube_pod_container_resource_requests{namespace=~\"$namespace\", resource=\"nvidia_com_gpu\"}[$window])\n  and on (namespace, pod) max_over_time(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\"}[$window])\n) * $scrape / 3600",
+          "expr": "sum(sum_over_time(canfar:session:gpu_requested{installation=~\"$installation\"}[$window])) / 60",
           "refId": "A",
           "datasource": {
             "type": "prometheus",
@@ -735,7 +735,7 @@
       "description": "GPU-hours consumed per user over the window, largest first. Ranked highest first and capped at the top 25; on a busy window far more users than that will have usage, so read this as the leaderboard rather than the whole population.",
       "targets": [
         {
-          "expr": "topk(25,\nsum by (label_canfar_net_username) (\n  sum_over_time(kube_pod_container_resource_requests{namespace=~\"$namespace\", resource=\"nvidia_com_gpu\"}[$window])\n  * on (namespace, pod) group_left (label_canfar_net_username) max by (namespace, pod, label_canfar_net_username) (max_over_time(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\"}[$window]))\n) * $scrape / 3600\n\n> 0\n)",
+          "expr": "topk(25, sum by (user) (sum_over_time(canfar:session:gpu_requested{installation=~\"$installation\"}[$window])) / 60 > 0)",
           "refId": "A",
           "datasource": {
             "type": "prometheus",
@@ -754,7 +754,7 @@
               "Time": true
             },
             "renameByName": {
-              "label_canfar_net_username": "Name",
+              "user": "Name",
               "Value": "GPU-hours"
             }
           }
@@ -1571,7 +1571,7 @@
       "description": "GPU-hours per session kind over the window, largest first.",
       "targets": [
         {
-          "expr": "sum by (label_canfar_net_kind) (\n  sum_over_time(kube_pod_container_resource_requests{namespace=~\"$namespace\", resource=\"nvidia_com_gpu\"}[$window])\n  * on (namespace, pod) group_left (label_canfar_net_kind) max by (namespace, pod, label_canfar_net_kind) (max_over_time(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_kind!=\"\"}[$window]))\n) * $scrape / 3600\n> 0",
+          "expr": "sum by (kind) (sum_over_time(canfar:session:gpu_requested{installation=~\"$installation\"}[$window])) / 60 > 0",
           "refId": "A",
           "datasource": {
             "type": "prometheus",
@@ -1590,7 +1590,7 @@
               "Time": true
             },
             "renameByName": {
-              "label_canfar_net_kind": "Name",
+              "kind": "Name",
               "Value": "GPU-hours"
             }
           }

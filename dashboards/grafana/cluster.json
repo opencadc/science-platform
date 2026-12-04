@@ -460,7 +460,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(kube_pod_container_resource_requests{resource=\"cpu\"}\n  * on (namespace, pod) group_left (node) kube_pod_info{node=~\"$node\"})\n/ sum(kube_node_status_allocatable{resource=\"cpu\", node=~\"$node\"})",
+          "expr": "sum((kube_pod_container_resource_requests{resource=\"cpu\"} and on (namespace, pod) (kube_pod_status_phase{phase=~\"Pending|Running\"} == 1))\n  * on (namespace, pod) group_left (node) kube_pod_info{node=~\"$node\"})\n/ sum(kube_node_status_allocatable{resource=\"cpu\", node=~\"$node\"})",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": true,
@@ -533,7 +533,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(kube_pod_container_resource_requests{resource=\"memory\"}\n  * on (namespace, pod) group_left (node) kube_pod_info{node=~\"$node\"})\n/ sum(kube_node_status_allocatable{resource=\"memory\", node=~\"$node\"})",
+          "expr": "sum((kube_pod_container_resource_requests{resource=\"memory\"} and on (namespace, pod) (kube_pod_status_phase{phase=~\"Pending|Running\"} == 1))\n  * on (namespace, pod) group_left (node) kube_pod_info{node=~\"$node\"})\n/ sum(kube_node_status_allocatable{resource=\"memory\", node=~\"$node\"})",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": true,
@@ -634,7 +634,7 @@
         },
         {
           "refId": "B",
-          "expr": "sum(kube_pod_container_resource_requests{resource=\"cpu\"})",
+          "expr": "sum((kube_pod_container_resource_requests{resource=\"cpu\"} and on (namespace, pod) (kube_pod_status_phase{phase=~\"Pending|Running\"} == 1)))",
           "legendFormat": "Requested",
           "editorMode": "code",
           "range": true,
@@ -645,7 +645,7 @@
         },
         {
           "refId": "C",
-          "expr": "sum(kube_pod_container_resource_limits{resource=\"cpu\"})",
+          "expr": "sum((kube_pod_container_resource_limits{resource=\"cpu\"} and on (namespace, pod) (kube_pod_status_phase{phase=~\"Pending|Running\"} == 1)))",
           "legendFormat": "Limits",
           "editorMode": "code",
           "range": true,
@@ -842,7 +842,7 @@
         },
         {
           "refId": "B",
-          "expr": "sum(kube_pod_container_resource_requests{resource=\"memory\"})",
+          "expr": "sum((kube_pod_container_resource_requests{resource=\"memory\"} and on (namespace, pod) (kube_pod_status_phase{phase=~\"Pending|Running\"} == 1)))",
           "legendFormat": "Requested",
           "editorMode": "code",
           "range": true,
@@ -853,7 +853,7 @@
         },
         {
           "refId": "C",
-          "expr": "sum(kube_pod_container_resource_limits{resource=\"memory\"})",
+          "expr": "sum((kube_pod_container_resource_limits{resource=\"memory\"} and on (namespace, pod) (kube_pod_status_phase{phase=~\"Pending|Running\"} == 1)))",
           "legendFormat": "Limits",
           "editorMode": "code",
           "range": true,
@@ -1095,7 +1095,7 @@
         },
         {
           "refId": "D",
-          "expr": "sum by (node) (kube_pod_container_resource_requests{resource=\"cpu\", node=~\"$node\"})",
+          "expr": "sum by (node) ((kube_pod_container_resource_requests{resource=\"cpu\", node=~\"$node\"} and on (namespace, pod) (kube_pod_status_phase{phase=~\"Pending|Running\"} == 1)))",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": false,
@@ -1134,7 +1134,7 @@
         },
         {
           "refId": "G",
-          "expr": "sum by (node) (kube_pod_container_resource_requests{resource=\"memory\", node=~\"$node\"})",
+          "expr": "sum by (node) ((kube_pod_container_resource_requests{resource=\"memory\", node=~\"$node\"} and on (namespace, pod) (kube_pod_status_phase{phase=~\"Pending|Running\"} == 1)))",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": false,
@@ -1172,7 +1172,7 @@
         },
         {
           "refId": "J",
-          "expr": "sum by (node) (kube_pod_container_resource_requests{resource=\"nvidia_com_gpu\"}\n  * on (namespace, pod) group_left (node) kube_pod_info{node=~\"$node\"})",
+          "expr": "sum by (node) ((kube_pod_container_resource_requests{resource=\"nvidia_com_gpu\"} and on (namespace, pod) (kube_pod_status_phase{phase=~\"Pending|Running\"} == 1))\n  * on (namespace, pod) group_left (node) kube_pod_info{node=~\"$node\"})",
           "editorMode": "code",
           "range": false,
           "datasource": {
@@ -1535,7 +1535,7 @@
         "legend": {
           "showLegend": true,
           "displayMode": "table",
-          "placement": "right",
+          "placement": "bottom",
           "calcs": [
             "mean",
             "max"
@@ -1634,7 +1634,7 @@
         "legend": {
           "showLegend": true,
           "displayMode": "table",
-          "placement": "right",
+          "placement": "bottom",
           "calcs": [
             "mean",
             "max"
@@ -1960,7 +1960,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(\n  (\n    sum by (node) (kube_node_status_allocatable{resource=\"cpu\", node=~\"$node\"})\n    -\n    sum by (node) (kube_pod_container_resource_requests{resource=\"cpu\"}\n      * on (namespace, pod) group_left (node) kube_pod_info{node=~\"$node\"})\n  )\n  and on (node)\n  (\n    sum by (node) (kube_pod_container_resource_requests{resource=\"memory\"}\n      * on (namespace, pod) group_left (node) kube_pod_info{node=~\"$node\"})\n    /\n    sum by (node) (kube_node_status_allocatable{resource=\"memory\", node=~\"$node\"})\n    > 0.9\n  )\n)\nor vector(0)",
+          "expr": "sum(\n  (\n    sum by (node) (kube_node_status_allocatable{resource=\"cpu\", node=~\"$node\"})\n    -\n    sum by (node) ((kube_pod_container_resource_requests{resource=\"cpu\"} and on (namespace, pod) (kube_pod_status_phase{phase=~\"Pending|Running\"} == 1))\n      * on (namespace, pod) group_left (node) kube_pod_info{node=~\"$node\"})\n  )\n  and on (node)\n  (\n    sum by (node) ((kube_pod_container_resource_requests{resource=\"memory\"} and on (namespace, pod) (kube_pod_status_phase{phase=~\"Pending|Running\"} == 1))\n      * on (namespace, pod) group_left (node) kube_pod_info{node=~\"$node\"})\n    /\n    sum by (node) (kube_node_status_allocatable{resource=\"memory\", node=~\"$node\"})\n    > 0.9\n  )\n)\nor vector(0)",
           "legendFormat": "Stranded cores",
           "editorMode": "code",
           "range": true,
@@ -2134,7 +2134,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(\n  sum by (namespace, pod) (kube_pod_container_resource_requests{resource=\"nvidia_com_gpu\"})\n  and on (namespace, pod) (kube_pod_status_phase{phase=\"Running\"} == 1)\n)\n/ sum(kube_node_status_allocatable{resource=\"nvidia_com_gpu\"})",
+          "expr": "sum(\n  sum by (namespace, pod) ((kube_pod_container_resource_requests{resource=\"nvidia_com_gpu\"} and on (namespace, pod) (kube_pod_status_phase{phase=~\"Pending|Running\"} == 1)))\n  and on (namespace, pod) (kube_pod_status_phase{phase=\"Running\"} == 1)\n)\n/ sum(kube_node_status_allocatable{resource=\"nvidia_com_gpu\"})",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": true,
@@ -2224,7 +2224,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(rate(kueue_admission_attempts_total[$__rate_interval]))",
+          "expr": "sum(rate(kueue_admission_attempts_total{cluster_queue=~\"$cluster_queue\"}[$__rate_interval]))",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": true,
@@ -2425,7 +2425,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "histogram_quantile(0.99,\n  sum by (le) (\n    rate(kueue_admission_attempt_duration_seconds_bucket[$__rate_interval])\n  )\n)",
+          "expr": "histogram_quantile(0.99,\n  sum by (le) (\n    rate(kueue_admission_attempt_duration_seconds_bucket{cluster_queue=~\"$cluster_queue\"}[$__rate_interval])\n  )\n)",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": true,
@@ -2489,7 +2489,7 @@
     },
     {
       "type": "stat",
-      "title": "Queue wait p50",
+      "title": "Queue wait p90",
       "description": "Median time a workload spends queued before it starts. The user-facing SLA number.",
       "datasource": {
         "type": "prometheus",
@@ -2498,7 +2498,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "histogram_quantile(0.5,\n  sum by (le) (\n    rate(kueue_admission_wait_time_seconds_bucket[$__rate_interval])\n  )\n)",
+          "expr": "histogram_quantile(0.9,\n  sum by (le) (\n    rate(kueue_admission_wait_time_seconds_bucket{cluster_queue=~\"$cluster_queue\"}[$__rate_interval])\n  )\n)",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": true,
@@ -2727,7 +2727,7 @@
         "legend": {
           "showLegend": true,
           "displayMode": "table",
-          "placement": "right",
+          "placement": "bottom",
           "calcs": [
             "mean",
             "max",
@@ -2827,7 +2827,7 @@
         "legend": {
           "showLegend": true,
           "displayMode": "table",
-          "placement": "right",
+          "placement": "bottom",
           "calcs": [
             "mean",
             "max",
@@ -2861,7 +2861,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "histogram_quantile(0.5,\n  sum by (le) (\n    rate(kueue_admission_wait_time_seconds_bucket[$__rate_interval])\n  )\n)",
+          "expr": "histogram_quantile(0.5,\n  sum by (le) (\n    rate(kueue_admission_wait_time_seconds_bucket{cluster_queue=~\"$cluster_queue\"}[$__rate_interval])\n  )\n)",
           "legendFormat": "p50",
           "editorMode": "code",
           "range": true,
@@ -2872,7 +2872,7 @@
         },
         {
           "refId": "B",
-          "expr": "histogram_quantile(0.9,\n  sum by (le) (\n    rate(kueue_admission_wait_time_seconds_bucket[$__rate_interval])\n  )\n)",
+          "expr": "histogram_quantile(0.9,\n  sum by (le) (\n    rate(kueue_admission_wait_time_seconds_bucket{cluster_queue=~\"$cluster_queue\"}[$__rate_interval])\n  )\n)",
           "legendFormat": "p90",
           "editorMode": "code",
           "range": true,
@@ -2883,7 +2883,7 @@
         },
         {
           "refId": "C",
-          "expr": "histogram_quantile(0.99,\n  sum by (le) (\n    rate(kueue_admission_wait_time_seconds_bucket[$__rate_interval])\n  )\n)",
+          "expr": "histogram_quantile(0.99,\n  sum by (le) (\n    rate(kueue_admission_wait_time_seconds_bucket{cluster_queue=~\"$cluster_queue\"}[$__rate_interval])\n  )\n)",
           "legendFormat": "p99",
           "editorMode": "code",
           "range": true,
@@ -3947,7 +3947,7 @@
             "legend": {
               "showLegend": true,
               "displayMode": "table",
-              "placement": "right",
+              "placement": "bottom",
               "calcs": [
                 "mean",
                 "max"
@@ -4045,7 +4045,7 @@
             "legend": {
               "showLegend": true,
               "displayMode": "table",
-              "placement": "right",
+              "placement": "bottom",
               "calcs": [
                 "mean",
                 "max"
@@ -4154,7 +4154,7 @@
             "legend": {
               "showLegend": true,
               "displayMode": "table",
-              "placement": "right",
+              "placement": "bottom",
               "calcs": [
                 "mean",
                 "max"
@@ -4271,7 +4271,7 @@
             "legend": {
               "showLegend": true,
               "displayMode": "table",
-              "placement": "right",
+              "placement": "bottom",
               "calcs": [
                 "mean",
                 "max"

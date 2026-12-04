@@ -15,13 +15,13 @@ in [`../mimir`](../mimir) to the Mimir ruler.
 | **Home** | `canfar-home` | installation | Does a session start, is storage fast, is anything queued or failing — per installation? |
 | **Sessions** | `canfar-sessions` | installation | Who is running what, what does each kind hold, and is it wasted? Community, project and efficiency rows are collapsed below. |
 | **Usage** | `canfar-usage` | installation | Who consumed what over the last day, week, month or all time, and what does a typical session of each kind use? |
-| **User** | `canfar-user` | installation | What has this one user held and used: totals, the last 7 days, an hour-by-day heatmap of 30 days, monthly totals, and every session with its status and exit? |
-| **Session Drilldown** | `canfar-drilldown` | installation | What exactly did this one session do? |
+| **User** | `canfar-user` | installation | What has this one user held and used: CPU and memory with their efficiency, GPU-hours, network and local-disk bytes, the last 7 days, an hour-by-day heatmap of 30 days, monthly totals, and every session with its status and exit? Click a session to open it in Drilldown. |
+| **Session Drilldown** | `canfar-drilldown` | installation | What exactly did this one session do? Click a Session ID for its logs from Skaha. |
 | **Health** | `canfar-health` | installation | Are the probes passing, is anything queued, terminated, evicted or OOM-killed, and does every installation report? |
 | **Platform Services** | `canfar-services` | installation | Is every workload in the system namespace up, what traffic reaches it, and what do Skaha and the Metrics API report? |
 | **Cluster** | `canfar-cluster` | shared | Do we have room, is Kueue admitting, is any node in an OOM loop, and how do the nodes benchmark? |
 
-227 panels across eight dashboards. Every dashboard links to Home, and Home's "Where
+233 panels across eight dashboards. Every dashboard links to Home, and Home's "Where
 next" panel links to each of the others with the selected installations and time range.
 
 The previous Overview, Communities & Projects, Efficiency & Waste, Platform Health,
@@ -82,8 +82,10 @@ lists keel-prod's):
 
 ```yaml
 installations:
-  canfar-skaha-prod: {system: canfar-system-production, workloads: canfar-workloads}
-  canfar-skaha-staging: {system: canfar-system-staging, workloads: canfar-staging-workloads}
+  canfar-skaha-prod: {system: canfar-system-production, workloads: canfar-workloads,
+                      skaha: "https://ws-uv.canfar.net/skaha/v1"}
+  canfar-skaha-staging: {system: canfar-system-staging, workloads: canfar-staging-workloads,
+                         skaha: "https://staging.canfar.net/skaha/v1"}
 rules:
   enabled: true
   mimirAddress: http://mimir-distributed-gateway.monitoring.svc
@@ -142,6 +144,7 @@ so every output carries `installation`.
 |---|---|---|
 | `canfar-sessions` | 1m | `canfar:session:info`, one series per running session pod with `session`, `user`, `kind`, `flavor`, `community`, `project`; per-pod CPU and memory requested, limit and used, and GPUs requested; `queue_wait_seconds` (Job start minus creation); `canfar:session:phase`, every session pod in any phase; `canfar:session:terminated`, why its container stopped (`reason`) |
 | `canfar-rollups` | 1m | `canfar:kind:*` and `canfar:user:*` sums, including `canfar:user:gpu_requested`; `canfar:kind:idle_sessions` (under 0.05 cores averaged over an hour, still running); `canfar:installation:queued_sessions` and `oldest_queued_seconds` |
+| `canfar-io` | 1m | per session pod and per user, in bytes per second (`:rate5m`): network received and sent on the pod's `eth0`, and local-disk read and written (/scratch and the container layer). /arc (CephFS) traffic runs over the node's network, not the pod's, so it is in neither |
 | `canfar-daily`, `canfar-daily-memory` | 1h | per kind over a trailing day: pods, users, pods under 10% CPU, and P10, P25, P50, P75, P90 and max of each pod's own peak CPU and memory, requested and used |
 
 Home, Sessions' trends, Usage, User and Health's queue-wait panel read these.
@@ -434,7 +437,10 @@ to the session filters.
   already encodes kind, user, and session ID.
 - **One data source, no picker.** Every panel names the Mimir uid directly. The recording
   rules live only in Mimir, so a picker offering the plain Prometheus source (Grafana's
-  default on keel-prod) could only show empty panels. Logs are not on these dashboards.
+  default on keel-prod) could only show empty panels. Logs are not on these dashboards:
+  Drilldown links each Session ID to `<skaha>/session/<id>?view=logs`, from the optional
+  `skaha` URL of its installation, recorded as `skaha_url` on `canfar_installation_info`.
+  Skaha asks for the viewer's own CANFAR login there.
 - **Node names are shown as Kubernetes reports them.** An earlier revision ran them
   through `label_replace` to strip a common prefix and domain. Where that pattern does not
   match, `label_replace` leaves the target label unset and every row renders blank — a
