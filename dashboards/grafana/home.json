@@ -189,7 +189,7 @@
     },
     {
       "type": "stat",
-      "title": "Sessions start",
+      "title": "Launch probe",
       "description": "Share of synthetic session launches (the session-launch probes) that completed in the last day.",
       "datasource": {
         "type": "prometheus",
@@ -211,27 +211,37 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "percentunit",
+          "unit": "none",
           "thresholds": {
             "mode": "absolute",
             "steps": [
               {
-                "color": "red",
+                "color": "text",
                 "value": null
-              },
-              {
-                "color": "orange",
-                "value": 0.95
-              },
-              {
-                "color": "green",
-                "value": 0.99
               }
             ]
           },
           "color": {
             "mode": "thresholds"
-          }
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "failing",
+                  "color": "red",
+                  "index": 0
+                },
+                "1": {
+                  "text": "passing",
+                  "color": "green",
+                  "index": 1
+                }
+              }
+            }
+          ],
+          "noValue": "not measured"
         },
         "overrides": []
       },
@@ -254,8 +264,8 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 1,
-        "w": 2,
+        "y": 5,
+        "w": 4,
         "h": 4
       },
       "links": [
@@ -269,7 +279,7 @@
     },
     {
       "type": "stat",
-      "title": "Time to start",
+      "title": "Launch time",
       "description": "Create call until the launch probe's session started its process (admission, scheduling, image pull), latest run.",
       "datasource": {
         "type": "prometheus",
@@ -296,7 +306,7 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
+                "color": "text",
                 "value": null
               },
               {
@@ -311,7 +321,9 @@
           },
           "color": {
             "mode": "thresholds"
-          }
+          },
+          "mappings": [],
+          "noValue": "not measured"
         },
         "overrides": []
       },
@@ -333,9 +345,9 @@
         }
       },
       "gridPos": {
-        "x": 2,
-        "y": 1,
-        "w": 2,
+        "x": 4,
+        "y": 5,
+        "w": 4,
         "h": 4
       },
       "links": [
@@ -349,7 +361,7 @@
     },
     {
       "type": "stat",
-      "title": "1 GB from /arc",
+      "title": "Read 1 GB /arc",
       "description": "Seconds to copy the large file (1 GB by default) from user storage to scratch inside a session, latest run.",
       "datasource": {
         "type": "prometheus",
@@ -376,7 +388,7 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
+                "color": "text",
                 "value": null
               },
               {
@@ -391,7 +403,9 @@
           },
           "color": {
             "mode": "thresholds"
-          }
+          },
+          "mappings": [],
+          "noValue": "not measured"
         },
         "overrides": []
       },
@@ -413,9 +427,9 @@
         }
       },
       "gridPos": {
-        "x": 4,
-        "y": 1,
-        "w": 2,
+        "x": 8,
+        "y": 5,
+        "w": 4,
         "h": 4
       },
       "links": [
@@ -429,7 +443,7 @@
     },
     {
       "type": "stat",
-      "title": "100 small files to /arc",
+      "title": "Write 100 files /arc",
       "description": "Seconds to copy 100 files of 1 KB from scratch to user storage, latest run.",
       "datasource": {
         "type": "prometheus",
@@ -456,7 +470,7 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
+                "color": "text",
                 "value": null
               },
               {
@@ -471,7 +485,9 @@
           },
           "color": {
             "mode": "thresholds"
-          }
+          },
+          "mappings": [],
+          "noValue": "not measured"
         },
         "overrides": []
       },
@@ -493,9 +509,9 @@
         }
       },
       "gridPos": {
-        "x": 6,
-        "y": 1,
-        "w": 2,
+        "x": 12,
+        "y": 5,
+        "w": 4,
         "h": 4
       },
       "links": [
@@ -536,7 +552,7 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
+                "color": "text",
                 "value": null
               },
               {
@@ -551,7 +567,9 @@
           },
           "color": {
             "mode": "thresholds"
-          }
+          },
+          "mappings": [],
+          "noValue": "not measured"
         },
         "overrides": []
       },
@@ -573,9 +591,9 @@
         }
       },
       "gridPos": {
-        "x": 8,
-        "y": 1,
-        "w": 2,
+        "x": 16,
+        "y": 5,
+        "w": 4,
         "h": 4
       },
       "links": [
@@ -589,7 +607,7 @@
     },
     {
       "type": "stat",
-      "title": "Storage used",
+      "title": "/arc used",
       "description": "Used share of the user storage filesystem, as a session sees it.",
       "datasource": {
         "type": "prometheus",
@@ -616,7 +634,7 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
+                "color": "text",
                 "value": null
               },
               {
@@ -631,7 +649,9 @@
           },
           "color": {
             "mode": "thresholds"
-          }
+          },
+          "mappings": [],
+          "noValue": "not measured"
         },
         "overrides": []
       },
@@ -653,9 +673,9 @@
         }
       },
       "gridPos": {
-        "x": 10,
-        "y": 1,
-        "w": 2,
+        "x": 20,
+        "y": 5,
+        "w": 4,
         "h": 4
       },
       "links": [
@@ -725,9 +745,9 @@
         }
       },
       "gridPos": {
-        "x": 12,
+        "x": 0,
         "y": 1,
-        "w": 2,
+        "w": 4,
         "h": 4
       },
       "links": [
@@ -805,9 +825,9 @@
         }
       },
       "gridPos": {
-        "x": 14,
+        "x": 4,
         "y": 1,
-        "w": 2,
+        "w": 4,
         "h": 4
       },
       "links": [
@@ -821,7 +841,7 @@
     },
     {
       "type": "stat",
-      "title": "Longest wait",
+      "title": "Max queue wait",
       "description": "Age of the oldest queued session.",
       "datasource": {
         "type": "prometheus",
@@ -885,9 +905,9 @@
         }
       },
       "gridPos": {
-        "x": 16,
+        "x": 8,
         "y": 1,
-        "w": 2,
+        "w": 4,
         "h": 4
       },
       "links": [
@@ -901,7 +921,7 @@
     },
     {
       "type": "stat",
-      "title": "CPU used",
+      "title": "CPU use",
       "description": "Cores in use over cores requested by running sessions.",
       "datasource": {
         "type": "prometheus",
@@ -957,9 +977,9 @@
         }
       },
       "gridPos": {
-        "x": 18,
+        "x": 12,
         "y": 1,
-        "w": 2,
+        "w": 4,
         "h": 4
       },
       "links": [
@@ -973,7 +993,7 @@
     },
     {
       "type": "stat",
-      "title": "Memory used",
+      "title": "Memory use",
       "description": "Working set over memory requested by running sessions.",
       "datasource": {
         "type": "prometheus",
@@ -1029,9 +1049,9 @@
         }
       },
       "gridPos": {
-        "x": 20,
+        "x": 16,
         "y": 1,
-        "w": 2,
+        "w": 4,
         "h": 4
       },
       "links": [
@@ -1045,7 +1065,7 @@
     },
     {
       "type": "stat",
-      "title": "API errors",
+      "title": "API 5xx",
       "description": "Share of Skaha API requests answered 5xx in the last hour.",
       "datasource": {
         "type": "prometheus",
@@ -1072,7 +1092,7 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
+                "color": "text",
                 "value": null
               },
               {
@@ -1087,7 +1107,9 @@
           },
           "color": {
             "mode": "thresholds"
-          }
+          },
+          "mappings": [],
+          "noValue": "not measured"
         },
         "overrides": []
       },
@@ -1109,9 +1131,9 @@
         }
       },
       "gridPos": {
-        "x": 22,
+        "x": 20,
         "y": 1,
-        "w": 2,
+        "w": 4,
         "h": 4
       },
       "links": [
@@ -1134,7 +1156,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 5,
+        "y": 9,
         "w": 24,
         "h": 1
       },
@@ -1232,7 +1254,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 6,
+        "y": 10,
         "w": 12,
         "h": 8
       },
@@ -1372,7 +1394,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 6,
+        "y": 10,
         "w": 12,
         "h": 8
       },
@@ -1512,7 +1534,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 14,
+        "y": 18,
         "w": 12,
         "h": 8
       },
@@ -1621,7 +1643,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 14,
+        "y": 18,
         "w": 12,
         "h": 8
       },
@@ -1638,7 +1660,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 22,
+        "y": 26,
         "w": 24,
         "h": 1
       },
@@ -1650,7 +1672,7 @@
       "title": "Where next",
       "gridPos": {
         "x": 0,
-        "y": 23,
+        "y": 27,
         "w": 24,
         "h": 6
       },

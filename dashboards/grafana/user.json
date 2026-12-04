@@ -65,7 +65,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "(sum(sum_over_time(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$user\"}[$__range])) / 60) or vector(0)",
+          "expr": "(sum(sum_over_time(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$username\"}[$__range])) / 60) or vector(0)",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": false,
@@ -131,7 +131,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "(sum(sum_over_time(canfar:user:cpu_used_cores{installation=~\"$installation\", user=\"$user\"}[$__range])) / 60) or vector(0)",
+          "expr": "(sum(sum_over_time(canfar:user:cpu_used_cores{installation=~\"$installation\", user=\"$username\"}[$__range])) / 60) or vector(0)",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": false,
@@ -197,7 +197,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "(sum(sum_over_time(canfar:user:cpu_used_cores{installation=~\"$installation\", user=\"$user\"}[$__range])) / 60) / (sum(sum_over_time(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$user\"}[$__range])) / 60 > 0)",
+          "expr": "(sum(sum_over_time(canfar:user:cpu_used_cores{installation=~\"$installation\", user=\"$username\"}[$__range])) / 60) / (sum(sum_over_time(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$username\"}[$__range])) / 60 > 0)",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": false,
@@ -263,7 +263,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "(sum(sum_over_time(canfar:user:memory_requested_bytes{installation=~\"$installation\", user=\"$user\"}[$__range])) / 60 / 1073741824) or vector(0)",
+          "expr": "(sum(sum_over_time(canfar:user:memory_requested_bytes{installation=~\"$installation\", user=\"$username\"}[$__range])) / 60 / 1073741824) or vector(0)",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": false,
@@ -329,7 +329,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "(sum(sum_over_time(canfar:user:memory_used_bytes{installation=~\"$installation\", user=\"$user\"}[$__range])) / 60) / (sum(sum_over_time(canfar:user:memory_requested_bytes{installation=~\"$installation\", user=\"$user\"}[$__range])) / 60 > 0)",
+          "expr": "(sum(sum_over_time(canfar:user:memory_used_bytes{installation=~\"$installation\", user=\"$username\"}[$__range])) / 60) / (sum(sum_over_time(canfar:user:memory_requested_bytes{installation=~\"$installation\", user=\"$username\"}[$__range])) / 60 > 0)",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": false,
@@ -395,7 +395,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "(sum(sum_over_time(canfar:user:gpu_requested{installation=~\"$installation\", user=\"$user\"}[$__range])) / 60) or vector(0)",
+          "expr": "(sum(sum_over_time(canfar:user:gpu_requested{installation=~\"$installation\", user=\"$username\"}[$__range])) / 60) or vector(0)",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": false,
@@ -461,7 +461,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "(count(count by (session) (max_over_time(canfar:session:phase{installation=~\"$installation\", user=\"$user\"}[$__range])))) or vector(0)",
+          "expr": "(count(count by (session) (max_over_time(canfar:session:phase{installation=~\"$installation\", user=\"$username\"}[$__range])))) or vector(0)",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": false,
@@ -527,7 +527,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "(sum(sum_over_time(canfar:user:network_receive_bytes:rate5m{installation=~\"$installation\", user=\"$user\"}[$__range])) * 60) or vector(0)",
+          "expr": "(sum(sum_over_time(canfar:user:network_receive_bytes:rate5m{installation=~\"$installation\", user=\"$username\"}[$__range])) * 60) or vector(0)",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": false,
@@ -593,7 +593,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "(sum(sum_over_time(canfar:user:network_transmit_bytes:rate5m{installation=~\"$installation\", user=\"$user\"}[$__range])) * 60) or vector(0)",
+          "expr": "(sum(sum_over_time(canfar:user:network_transmit_bytes:rate5m{installation=~\"$installation\", user=\"$username\"}[$__range])) * 60) or vector(0)",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": false,
@@ -659,7 +659,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "(sum(sum_over_time(canfar:user:disk_read_bytes:rate5m{installation=~\"$installation\", user=\"$user\"}[$__range])) * 60) or vector(0)",
+          "expr": "(sum(sum_over_time(canfar:user:disk_read_bytes:rate5m{installation=~\"$installation\", user=\"$username\"}[$__range])) * 60) or vector(0)",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": false,
@@ -725,7 +725,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "(sum(sum_over_time(canfar:user:disk_write_bytes:rate5m{installation=~\"$installation\", user=\"$user\"}[$__range])) * 60) or vector(0)",
+          "expr": "(sum(sum_over_time(canfar:user:disk_write_bytes:rate5m{installation=~\"$installation\", user=\"$username\"}[$__range])) * 60) or vector(0)",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": false,
@@ -808,7 +808,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(sum_over_time(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$user\"}[$__interval] offset -$__interval)) / 60",
+          "expr": "sum(sum_over_time(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$username\"}[$__interval] offset -$__interval)) / 60",
           "legendFormat": "Held",
           "editorMode": "code",
           "range": true,
@@ -820,7 +820,7 @@
         },
         {
           "refId": "B",
-          "expr": "sum(sum_over_time(canfar:user:cpu_used_cores{installation=~\"$installation\", user=\"$user\"}[$__interval] offset -$__interval)) / 60",
+          "expr": "sum(sum_over_time(canfar:user:cpu_used_cores{installation=~\"$installation\", user=\"$username\"}[$__interval] offset -$__interval)) / 60",
           "legendFormat": "Used",
           "editorMode": "code",
           "range": true,
@@ -885,7 +885,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(sum_over_time(canfar:user:memory_requested_bytes{installation=~\"$installation\", user=\"$user\"}[$__interval] offset -$__interval)) / 60 / 1073741824",
+          "expr": "sum(sum_over_time(canfar:user:memory_requested_bytes{installation=~\"$installation\", user=\"$username\"}[$__interval] offset -$__interval)) / 60 / 1073741824",
           "legendFormat": "Held",
           "editorMode": "code",
           "range": true,
@@ -950,7 +950,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "count(count by (session) (max_over_time(canfar:session:phase{installation=~\"$installation\", user=\"$user\"}[$__interval] offset -$__interval)))",
+          "expr": "count(count by (session) (max_over_time(canfar:session:phase{installation=~\"$installation\", user=\"$username\"}[$__interval] offset -$__interval)))",
           "legendFormat": "Sessions",
           "editorMode": "code",
           "range": true,
@@ -962,7 +962,7 @@
         },
         {
           "refId": "B",
-          "expr": "sum(sum_over_time(canfar:user:gpu_requested{installation=~\"$installation\", user=\"$user\"}[$__interval] offset -$__interval)) / 60",
+          "expr": "sum(sum_over_time(canfar:user:gpu_requested{installation=~\"$installation\", user=\"$username\"}[$__interval] offset -$__interval)) / 60",
           "legendFormat": "GPU-hours",
           "editorMode": "code",
           "range": true,
@@ -1027,7 +1027,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (kind) (sum_over_time(canfar:session:cpu_requested_cores{installation=~\"$installation\", user=\"$user\"}[$__interval] offset -$__interval)) / 60",
+          "expr": "sum by (kind) (sum_over_time(canfar:session:cpu_requested_cores{installation=~\"$installation\", user=\"$username\"}[$__interval] offset -$__interval)) / 60",
           "legendFormat": "{{kind}}",
           "editorMode": "code",
           "range": true,
@@ -1092,7 +1092,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(sum_over_time(canfar:user:network_receive_bytes:rate5m{installation=~\"$installation\", user=\"$user\"}[$__interval] offset -$__interval)) * 60",
+          "expr": "sum(sum_over_time(canfar:user:network_receive_bytes:rate5m{installation=~\"$installation\", user=\"$username\"}[$__interval] offset -$__interval)) * 60",
           "legendFormat": "Network in",
           "editorMode": "code",
           "range": true,
@@ -1104,7 +1104,7 @@
         },
         {
           "refId": "B",
-          "expr": "sum(sum_over_time(canfar:user:network_transmit_bytes:rate5m{installation=~\"$installation\", user=\"$user\"}[$__interval] offset -$__interval)) * 60",
+          "expr": "sum(sum_over_time(canfar:user:network_transmit_bytes:rate5m{installation=~\"$installation\", user=\"$username\"}[$__interval] offset -$__interval)) * 60",
           "legendFormat": "Network out",
           "editorMode": "code",
           "range": true,
@@ -1116,7 +1116,7 @@
         },
         {
           "refId": "C",
-          "expr": "sum(sum_over_time(canfar:user:disk_read_bytes:rate5m{installation=~\"$installation\", user=\"$user\"}[$__interval] offset -$__interval)) * 60",
+          "expr": "sum(sum_over_time(canfar:user:disk_read_bytes:rate5m{installation=~\"$installation\", user=\"$username\"}[$__interval] offset -$__interval)) * 60",
           "legendFormat": "Disk read",
           "editorMode": "code",
           "range": true,
@@ -1128,7 +1128,7 @@
         },
         {
           "refId": "D",
-          "expr": "sum(sum_over_time(canfar:user:disk_write_bytes:rate5m{installation=~\"$installation\", user=\"$user\"}[$__interval] offset -$__interval)) * 60",
+          "expr": "sum(sum_over_time(canfar:user:disk_write_bytes:rate5m{installation=~\"$installation\", user=\"$username\"}[$__interval] offset -$__interval)) * 60",
           "legendFormat": "Disk written",
           "editorMode": "code",
           "range": true,
@@ -1208,7 +1208,7 @@
       "targets": [
         {
           "refId": "H00",
-          "expr": "(sum(sum_over_time((sum(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$user\"}) and on () hour() == 0)[$__interval:5m] offset -$__interval)) * 5 / 60) or vector(0)",
+          "expr": "(sum(sum_over_time((sum(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$username\"}) and on () hour() == 0)[$__interval:5m] offset -$__interval)) * 5 / 60) or vector(0)",
           "legendFormat": "00",
           "editorMode": "code",
           "range": true,
@@ -1221,7 +1221,7 @@
         },
         {
           "refId": "H01",
-          "expr": "(sum(sum_over_time((sum(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$user\"}) and on () hour() == 1)[$__interval:5m] offset -$__interval)) * 5 / 60) or vector(0)",
+          "expr": "(sum(sum_over_time((sum(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$username\"}) and on () hour() == 1)[$__interval:5m] offset -$__interval)) * 5 / 60) or vector(0)",
           "legendFormat": "01",
           "editorMode": "code",
           "range": true,
@@ -1234,7 +1234,7 @@
         },
         {
           "refId": "H02",
-          "expr": "(sum(sum_over_time((sum(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$user\"}) and on () hour() == 2)[$__interval:5m] offset -$__interval)) * 5 / 60) or vector(0)",
+          "expr": "(sum(sum_over_time((sum(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$username\"}) and on () hour() == 2)[$__interval:5m] offset -$__interval)) * 5 / 60) or vector(0)",
           "legendFormat": "02",
           "editorMode": "code",
           "range": true,
@@ -1247,7 +1247,7 @@
         },
         {
           "refId": "H03",
-          "expr": "(sum(sum_over_time((sum(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$user\"}) and on () hour() == 3)[$__interval:5m] offset -$__interval)) * 5 / 60) or vector(0)",
+          "expr": "(sum(sum_over_time((sum(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$username\"}) and on () hour() == 3)[$__interval:5m] offset -$__interval)) * 5 / 60) or vector(0)",
           "legendFormat": "03",
           "editorMode": "code",
           "range": true,
@@ -1260,7 +1260,7 @@
         },
         {
           "refId": "H04",
-          "expr": "(sum(sum_over_time((sum(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$user\"}) and on () hour() == 4)[$__interval:5m] offset -$__interval)) * 5 / 60) or vector(0)",
+          "expr": "(sum(sum_over_time((sum(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$username\"}) and on () hour() == 4)[$__interval:5m] offset -$__interval)) * 5 / 60) or vector(0)",
           "legendFormat": "04",
           "editorMode": "code",
           "range": true,
@@ -1273,7 +1273,7 @@
         },
         {
           "refId": "H05",
-          "expr": "(sum(sum_over_time((sum(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$user\"}) and on () hour() == 5)[$__interval:5m] offset -$__interval)) * 5 / 60) or vector(0)",
+          "expr": "(sum(sum_over_time((sum(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$username\"}) and on () hour() == 5)[$__interval:5m] offset -$__interval)) * 5 / 60) or vector(0)",
           "legendFormat": "05",
           "editorMode": "code",
           "range": true,
@@ -1286,7 +1286,7 @@
         },
         {
           "refId": "H06",
-          "expr": "(sum(sum_over_time((sum(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$user\"}) and on () hour() == 6)[$__interval:5m] offset -$__interval)) * 5 / 60) or vector(0)",
+          "expr": "(sum(sum_over_time((sum(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$username\"}) and on () hour() == 6)[$__interval:5m] offset -$__interval)) * 5 / 60) or vector(0)",
           "legendFormat": "06",
           "editorMode": "code",
           "range": true,
@@ -1299,7 +1299,7 @@
         },
         {
           "refId": "H07",
-          "expr": "(sum(sum_over_time((sum(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$user\"}) and on () hour() == 7)[$__interval:5m] offset -$__interval)) * 5 / 60) or vector(0)",
+          "expr": "(sum(sum_over_time((sum(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$username\"}) and on () hour() == 7)[$__interval:5m] offset -$__interval)) * 5 / 60) or vector(0)",
           "legendFormat": "07",
           "editorMode": "code",
           "range": true,
@@ -1312,7 +1312,7 @@
         },
         {
           "refId": "H08",
-          "expr": "(sum(sum_over_time((sum(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$user\"}) and on () hour() == 8)[$__interval:5m] offset -$__interval)) * 5 / 60) or vector(0)",
+          "expr": "(sum(sum_over_time((sum(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$username\"}) and on () hour() == 8)[$__interval:5m] offset -$__interval)) * 5 / 60) or vector(0)",
           "legendFormat": "08",
           "editorMode": "code",
           "range": true,
@@ -1325,7 +1325,7 @@
         },
         {
           "refId": "H09",
-          "expr": "(sum(sum_over_time((sum(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$user\"}) and on () hour() == 9)[$__interval:5m] offset -$__interval)) * 5 / 60) or vector(0)",
+          "expr": "(sum(sum_over_time((sum(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$username\"}) and on () hour() == 9)[$__interval:5m] offset -$__interval)) * 5 / 60) or vector(0)",
           "legendFormat": "09",
           "editorMode": "code",
           "range": true,
@@ -1338,7 +1338,7 @@
         },
         {
           "refId": "H10",
-          "expr": "(sum(sum_over_time((sum(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$user\"}) and on () hour() == 10)[$__interval:5m] offset -$__interval)) * 5 / 60) or vector(0)",
+          "expr": "(sum(sum_over_time((sum(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$username\"}) and on () hour() == 10)[$__interval:5m] offset -$__interval)) * 5 / 60) or vector(0)",
           "legendFormat": "10",
           "editorMode": "code",
           "range": true,
@@ -1351,7 +1351,7 @@
         },
         {
           "refId": "H11",
-          "expr": "(sum(sum_over_time((sum(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$user\"}) and on () hour() == 11)[$__interval:5m] offset -$__interval)) * 5 / 60) or vector(0)",
+          "expr": "(sum(sum_over_time((sum(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$username\"}) and on () hour() == 11)[$__interval:5m] offset -$__interval)) * 5 / 60) or vector(0)",
           "legendFormat": "11",
           "editorMode": "code",
           "range": true,
@@ -1364,7 +1364,7 @@
         },
         {
           "refId": "H12",
-          "expr": "(sum(sum_over_time((sum(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$user\"}) and on () hour() == 12)[$__interval:5m] offset -$__interval)) * 5 / 60) or vector(0)",
+          "expr": "(sum(sum_over_time((sum(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$username\"}) and on () hour() == 12)[$__interval:5m] offset -$__interval)) * 5 / 60) or vector(0)",
           "legendFormat": "12",
           "editorMode": "code",
           "range": true,
@@ -1377,7 +1377,7 @@
         },
         {
           "refId": "H13",
-          "expr": "(sum(sum_over_time((sum(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$user\"}) and on () hour() == 13)[$__interval:5m] offset -$__interval)) * 5 / 60) or vector(0)",
+          "expr": "(sum(sum_over_time((sum(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$username\"}) and on () hour() == 13)[$__interval:5m] offset -$__interval)) * 5 / 60) or vector(0)",
           "legendFormat": "13",
           "editorMode": "code",
           "range": true,
@@ -1390,7 +1390,7 @@
         },
         {
           "refId": "H14",
-          "expr": "(sum(sum_over_time((sum(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$user\"}) and on () hour() == 14)[$__interval:5m] offset -$__interval)) * 5 / 60) or vector(0)",
+          "expr": "(sum(sum_over_time((sum(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$username\"}) and on () hour() == 14)[$__interval:5m] offset -$__interval)) * 5 / 60) or vector(0)",
           "legendFormat": "14",
           "editorMode": "code",
           "range": true,
@@ -1403,7 +1403,7 @@
         },
         {
           "refId": "H15",
-          "expr": "(sum(sum_over_time((sum(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$user\"}) and on () hour() == 15)[$__interval:5m] offset -$__interval)) * 5 / 60) or vector(0)",
+          "expr": "(sum(sum_over_time((sum(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$username\"}) and on () hour() == 15)[$__interval:5m] offset -$__interval)) * 5 / 60) or vector(0)",
           "legendFormat": "15",
           "editorMode": "code",
           "range": true,
@@ -1416,7 +1416,7 @@
         },
         {
           "refId": "H16",
-          "expr": "(sum(sum_over_time((sum(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$user\"}) and on () hour() == 16)[$__interval:5m] offset -$__interval)) * 5 / 60) or vector(0)",
+          "expr": "(sum(sum_over_time((sum(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$username\"}) and on () hour() == 16)[$__interval:5m] offset -$__interval)) * 5 / 60) or vector(0)",
           "legendFormat": "16",
           "editorMode": "code",
           "range": true,
@@ -1429,7 +1429,7 @@
         },
         {
           "refId": "H17",
-          "expr": "(sum(sum_over_time((sum(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$user\"}) and on () hour() == 17)[$__interval:5m] offset -$__interval)) * 5 / 60) or vector(0)",
+          "expr": "(sum(sum_over_time((sum(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$username\"}) and on () hour() == 17)[$__interval:5m] offset -$__interval)) * 5 / 60) or vector(0)",
           "legendFormat": "17",
           "editorMode": "code",
           "range": true,
@@ -1442,7 +1442,7 @@
         },
         {
           "refId": "H18",
-          "expr": "(sum(sum_over_time((sum(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$user\"}) and on () hour() == 18)[$__interval:5m] offset -$__interval)) * 5 / 60) or vector(0)",
+          "expr": "(sum(sum_over_time((sum(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$username\"}) and on () hour() == 18)[$__interval:5m] offset -$__interval)) * 5 / 60) or vector(0)",
           "legendFormat": "18",
           "editorMode": "code",
           "range": true,
@@ -1455,7 +1455,7 @@
         },
         {
           "refId": "H19",
-          "expr": "(sum(sum_over_time((sum(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$user\"}) and on () hour() == 19)[$__interval:5m] offset -$__interval)) * 5 / 60) or vector(0)",
+          "expr": "(sum(sum_over_time((sum(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$username\"}) and on () hour() == 19)[$__interval:5m] offset -$__interval)) * 5 / 60) or vector(0)",
           "legendFormat": "19",
           "editorMode": "code",
           "range": true,
@@ -1468,7 +1468,7 @@
         },
         {
           "refId": "H20",
-          "expr": "(sum(sum_over_time((sum(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$user\"}) and on () hour() == 20)[$__interval:5m] offset -$__interval)) * 5 / 60) or vector(0)",
+          "expr": "(sum(sum_over_time((sum(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$username\"}) and on () hour() == 20)[$__interval:5m] offset -$__interval)) * 5 / 60) or vector(0)",
           "legendFormat": "20",
           "editorMode": "code",
           "range": true,
@@ -1481,7 +1481,7 @@
         },
         {
           "refId": "H21",
-          "expr": "(sum(sum_over_time((sum(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$user\"}) and on () hour() == 21)[$__interval:5m] offset -$__interval)) * 5 / 60) or vector(0)",
+          "expr": "(sum(sum_over_time((sum(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$username\"}) and on () hour() == 21)[$__interval:5m] offset -$__interval)) * 5 / 60) or vector(0)",
           "legendFormat": "21",
           "editorMode": "code",
           "range": true,
@@ -1494,7 +1494,7 @@
         },
         {
           "refId": "H22",
-          "expr": "(sum(sum_over_time((sum(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$user\"}) and on () hour() == 22)[$__interval:5m] offset -$__interval)) * 5 / 60) or vector(0)",
+          "expr": "(sum(sum_over_time((sum(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$username\"}) and on () hour() == 22)[$__interval:5m] offset -$__interval)) * 5 / 60) or vector(0)",
           "legendFormat": "22",
           "editorMode": "code",
           "range": true,
@@ -1507,7 +1507,7 @@
         },
         {
           "refId": "H23",
-          "expr": "(sum(sum_over_time((sum(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$user\"}) and on () hour() == 23)[$__interval:5m] offset -$__interval)) * 5 / 60) or vector(0)",
+          "expr": "(sum(sum_over_time((sum(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$username\"}) and on () hour() == 23)[$__interval:5m] offset -$__interval)) * 5 / 60) or vector(0)",
           "legendFormat": "23",
           "editorMode": "code",
           "range": true,
@@ -1611,7 +1611,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(sum_over_time(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$user\"}[1d] offset -1d)) / 60",
+          "expr": "sum(sum_over_time(canfar:user:cpu_requested_cores{installation=~\"$installation\", user=\"$username\"}[1d] offset -1d)) / 60",
           "legendFormat": "Core-hours held",
           "editorMode": "code",
           "range": true,
@@ -1623,7 +1623,7 @@
         },
         {
           "refId": "B",
-          "expr": "sum(sum_over_time(canfar:user:cpu_used_cores{installation=~\"$installation\", user=\"$user\"}[1d] offset -1d)) / 60",
+          "expr": "sum(sum_over_time(canfar:user:cpu_used_cores{installation=~\"$installation\", user=\"$username\"}[1d] offset -1d)) / 60",
           "legendFormat": "Core-hours used",
           "editorMode": "code",
           "range": true,
@@ -1635,7 +1635,7 @@
         },
         {
           "refId": "C",
-          "expr": "sum(sum_over_time(canfar:user:gpu_requested{installation=~\"$installation\", user=\"$user\"}[1d] offset -1d)) / 60",
+          "expr": "sum(sum_over_time(canfar:user:gpu_requested{installation=~\"$installation\", user=\"$username\"}[1d] offset -1d)) / 60",
           "legendFormat": "GPU-hours",
           "editorMode": "code",
           "range": true,
@@ -1769,7 +1769,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "((label_replace(max by (session, kind, phase) (max_over_time(timestamp(canfar:session:phase{installation=~\"$installation\", user=\"$user\", session!=\"\", phase=\"Running\"})[$__range:5m])) or on (session) max by (session, kind, phase) (max_over_time(timestamp(canfar:session:phase{installation=~\"$installation\", user=\"$user\", session!=\"\", phase=\"Pending\"})[$__range:5m])) or on (session) max by (session, kind, phase) (max_over_time(timestamp(canfar:session:phase{installation=~\"$installation\", user=\"$user\", session!=\"\", phase=\"Failed\"})[$__range:5m])) or on (session) topk by (session) (1, max by (session, kind, phase) (max_over_time(timestamp(canfar:session:phase{installation=~\"$installation\", user=\"$user\", session!=\"\"})[$__range:5m]))), \"phase\", \"Stopped\", \"phase\", \"Running|Pending\") < time() - 900) or on (session) (max by (session, kind, phase) (max_over_time(timestamp(canfar:session:phase{installation=~\"$installation\", user=\"$user\", session!=\"\", phase=\"Running\"})[$__range:5m])) or on (session) max by (session, kind, phase) (max_over_time(timestamp(canfar:session:phase{installation=~\"$installation\", user=\"$user\", session!=\"\", phase=\"Pending\"})[$__range:5m])) or on (session) max by (session, kind, phase) (max_over_time(timestamp(canfar:session:phase{installation=~\"$installation\", user=\"$user\", session!=\"\", phase=\"Failed\"})[$__range:5m])) or on (session) topk by (session) (1, max by (session, kind, phase) (max_over_time(timestamp(canfar:session:phase{installation=~\"$installation\", user=\"$user\", session!=\"\"})[$__range:5m]))))) * 1000",
+          "expr": "((label_replace(max by (session, kind, phase) (max_over_time(timestamp(canfar:session:phase{installation=~\"$installation\", user=\"$username\", session!=\"\", phase=\"Running\"})[$__range:5m])) or on (session) max by (session, kind, phase) (max_over_time(timestamp(canfar:session:phase{installation=~\"$installation\", user=\"$username\", session!=\"\", phase=\"Pending\"})[$__range:5m])) or on (session) max by (session, kind, phase) (max_over_time(timestamp(canfar:session:phase{installation=~\"$installation\", user=\"$username\", session!=\"\", phase=\"Failed\"})[$__range:5m])) or on (session) topk by (session) (1, max by (session, kind, phase) (max_over_time(timestamp(canfar:session:phase{installation=~\"$installation\", user=\"$username\", session!=\"\"})[$__range:5m]))), \"phase\", \"Stopped\", \"phase\", \"Running|Pending\") < time() - 900) or on (session) (max by (session, kind, phase) (max_over_time(timestamp(canfar:session:phase{installation=~\"$installation\", user=\"$username\", session!=\"\", phase=\"Running\"})[$__range:5m])) or on (session) max by (session, kind, phase) (max_over_time(timestamp(canfar:session:phase{installation=~\"$installation\", user=\"$username\", session!=\"\", phase=\"Pending\"})[$__range:5m])) or on (session) max by (session, kind, phase) (max_over_time(timestamp(canfar:session:phase{installation=~\"$installation\", user=\"$username\", session!=\"\", phase=\"Failed\"})[$__range:5m])) or on (session) topk by (session) (1, max by (session, kind, phase) (max_over_time(timestamp(canfar:session:phase{installation=~\"$installation\", user=\"$username\", session!=\"\"})[$__range:5m]))))) * 1000",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": false,
@@ -1782,7 +1782,7 @@
         },
         {
           "refId": "B",
-          "expr": "min by (session) (min_over_time(timestamp(canfar:session:phase{installation=~\"$installation\", user=\"$user\", session!=\"\"})[$__range:5m])) * 1000",
+          "expr": "min by (session) (min_over_time(timestamp(canfar:session:phase{installation=~\"$installation\", user=\"$username\", session!=\"\"})[$__range:5m])) * 1000",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": false,
@@ -1795,7 +1795,7 @@
         },
         {
           "refId": "C",
-          "expr": "max by (session, reason) (max_over_time(canfar:session:terminated{installation=~\"$installation\", user=\"$user\", session!=\"\", reason=\"OOMKilled\"}[$__range])) or on (session) max by (session, reason) (max_over_time(canfar:session:terminated{installation=~\"$installation\", user=\"$user\", session!=\"\", reason=\"Error\"}[$__range])) or on (session) topk by (session) (1, max by (session, reason) (max_over_time(canfar:session:terminated{installation=~\"$installation\", user=\"$user\", session!=\"\"}[$__range])))",
+          "expr": "max by (session, reason) (max_over_time(canfar:session:terminated{installation=~\"$installation\", user=\"$username\", session!=\"\", reason=\"OOMKilled\"}[$__range])) or on (session) max by (session, reason) (max_over_time(canfar:session:terminated{installation=~\"$installation\", user=\"$username\", session!=\"\", reason=\"Error\"}[$__range])) or on (session) topk by (session) (1, max by (session, reason) (max_over_time(canfar:session:terminated{installation=~\"$installation\", user=\"$username\", session!=\"\"}[$__range])))",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": false,
@@ -1808,7 +1808,7 @@
         },
         {
           "refId": "D",
-          "expr": "max_over_time(sum by (session) (canfar:session:cpu_requested_cores{installation=~\"$installation\", user=\"$user\", session!=\"\"})[$__range:5m])",
+          "expr": "max_over_time(sum by (session) (canfar:session:cpu_requested_cores{installation=~\"$installation\", user=\"$username\", session!=\"\"})[$__range:5m])",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": false,
@@ -1821,7 +1821,7 @@
         },
         {
           "refId": "E",
-          "expr": "sum by (session) (avg_over_time(canfar:session:cpu_used_cores{installation=~\"$installation\", user=\"$user\", session!=\"\"}[$__range]))",
+          "expr": "sum by (session) (avg_over_time(canfar:session:cpu_used_cores{installation=~\"$installation\", user=\"$username\", session!=\"\"}[$__range]))",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": false,
@@ -1834,7 +1834,7 @@
         },
         {
           "refId": "F",
-          "expr": "max_over_time(sum by (session) (canfar:session:cpu_used_cores{installation=~\"$installation\", user=\"$user\", session!=\"\"})[$__range:5m])",
+          "expr": "max_over_time(sum by (session) (canfar:session:cpu_used_cores{installation=~\"$installation\", user=\"$username\", session!=\"\"})[$__range:5m])",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": false,
@@ -1847,7 +1847,7 @@
         },
         {
           "refId": "G",
-          "expr": "max_over_time(sum by (session) (canfar:session:memory_requested_bytes{installation=~\"$installation\", user=\"$user\", session!=\"\"})[$__range:5m])",
+          "expr": "max_over_time(sum by (session) (canfar:session:memory_requested_bytes{installation=~\"$installation\", user=\"$username\", session!=\"\"})[$__range:5m])",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": false,
@@ -1860,7 +1860,7 @@
         },
         {
           "refId": "H",
-          "expr": "max_over_time(sum by (session) (canfar:session:memory_used_bytes{installation=~\"$installation\", user=\"$user\", session!=\"\"})[$__range:5m])",
+          "expr": "max_over_time(sum by (session) (canfar:session:memory_used_bytes{installation=~\"$installation\", user=\"$username\", session!=\"\"})[$__range:5m])",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": false,
@@ -1873,7 +1873,7 @@
         },
         {
           "refId": "I",
-          "expr": "max_over_time(sum by (session) (canfar:session:gpu_requested{installation=~\"$installation\", user=\"$user\", session!=\"\"})[$__range:5m])",
+          "expr": "max_over_time(sum by (session) (canfar:session:gpu_requested{installation=~\"$installation\", user=\"$username\", session!=\"\"})[$__range:5m])",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": false,
@@ -1886,7 +1886,7 @@
         },
         {
           "refId": "J",
-          "expr": "topk by (session) (1, max by (session, pod) (max_over_time(timestamp(canfar:session:phase{installation=~\"$installation\", user=\"$user\", session!=\"\"})[$__range:5m])))",
+          "expr": "topk by (session) (1, max by (session, pod) (max_over_time(timestamp(canfar:session:phase{installation=~\"$installation\", user=\"$username\", session!=\"\"})[$__range:5m])))",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": false,
@@ -1899,7 +1899,7 @@
         },
         {
           "refId": "K",
-          "expr": "sum by (session) (sum_over_time(canfar:session:network_receive_bytes:rate5m{installation=~\"$installation\", user=\"$user\", session!=\"\"}[$__range])) * 60",
+          "expr": "sum by (session) (sum_over_time(canfar:session:network_receive_bytes:rate5m{installation=~\"$installation\", user=\"$username\", session!=\"\"}[$__range])) * 60",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": false,
@@ -1912,7 +1912,7 @@
         },
         {
           "refId": "L",
-          "expr": "sum by (session) (sum_over_time(canfar:session:network_transmit_bytes:rate5m{installation=~\"$installation\", user=\"$user\", session!=\"\"}[$__range])) * 60",
+          "expr": "sum by (session) (sum_over_time(canfar:session:network_transmit_bytes:rate5m{installation=~\"$installation\", user=\"$username\", session!=\"\"}[$__range])) * 60",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": false,
@@ -1925,7 +1925,7 @@
         },
         {
           "refId": "M",
-          "expr": "sum by (session) (sum_over_time(canfar:session:disk_write_bytes:rate5m{installation=~\"$installation\", user=\"$user\", session!=\"\"}[$__range])) * 60",
+          "expr": "sum by (session) (sum_over_time(canfar:session:disk_write_bytes:rate5m{installation=~\"$installation\", user=\"$username\", session!=\"\"}[$__range])) * 60",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": false,
@@ -2140,7 +2140,7 @@
                 "value": [
                   {
                     "title": "Open this session in Drilldown",
-                    "url": "/d/canfar-drilldown?var-installation=${installation}&var-user=${user}&var-pod=${__data.fields.Pod}&${__url_time_range}"
+                    "url": "/d/canfar-drilldown?var-installation=${installation}&var-user=${username}&var-pod=${__data.fields.Pod}&${__url_time_range}"
                   }
                 ]
               }
@@ -2157,7 +2157,7 @@
                 "value": [
                   {
                     "title": "Open this session in Drilldown",
-                    "url": "/d/canfar-drilldown?var-installation=${installation}&var-user=${user}&var-pod=${__data.fields.Pod}&${__url_time_range}"
+                    "url": "/d/canfar-drilldown?var-installation=${installation}&var-user=${username}&var-pod=${__data.fields.Pod}&${__url_time_range}"
                   }
                 ]
               }
@@ -2359,7 +2359,7 @@
         "allowCustomValue": false
       },
       {
-        "name": "user",
+        "name": "username",
         "type": "query",
         "label": "User",
         "description": "CANFAR username. Lists users with a session in the time range.",
