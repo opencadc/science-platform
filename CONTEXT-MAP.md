@@ -7,6 +7,7 @@ for the context you are working in before exploring code.
 | --- | --- | --- | --- |
 | **Skaha** | [`skaha/CONTEXT.md`](skaha/CONTEXT.md) | [`skaha/docs/adr/`](skaha/docs/adr/) | [`skaha/README.md`](skaha/README.md) |
 | **Metrics** | [`metrics/CONTEXT.md`](metrics/CONTEXT.md) | [`metrics/docs/adr/`](metrics/docs/adr/) | [`metrics/docs/`](metrics/docs/) |
+| **Dashboards** | none | none | [`dashboards/docs/`](dashboards/docs/README.md) |
 
 **System-wide** decisions that bind Skaha and Metrics:
 [`docs/adr/`](docs/adr/).
