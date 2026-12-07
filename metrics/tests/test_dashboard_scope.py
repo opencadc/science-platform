@@ -306,3 +306,13 @@ def test_session_dashboards_read_rollups(name: str) -> None:
         }
     )
     assert not raw, f"{name}: read a canfar:* rollup instead of {raw}"
+
+
+@pytest.mark.parametrize("path", PATHS, ids=[p.name for p in PATHS])
+def test_installation_picker_accepts_all(path: Path) -> None:
+    """Links pass ``var-installation=$__all``; a picker without All then matches nothing."""
+    picker = [v for v in _load(path)["templating"]["list"] if v["name"] == "installation"]
+    if picker:
+        assert picker[0].get("includeAll") and picker[0].get("multi"), (
+            f"{path.name}: the installation picker must allow All and several values"
+        )
