@@ -48,7 +48,7 @@ any time before that.
   scoped and tagged `shared`;
 - a probe series is read without a range function;
 - a query uses a variable that its dashboard does not define;
-- a Home query uses a variable other than `$installation`;
+- a query in Home's repeated installation row uses a variable other than `$installation`;
 - a dashboard reads a `canfar:*` series that `mimir/rules.yaml` does not record;
 - Home, Sessions, Usage or User reads `kube_pod_labels` or a `container_*` series.
 

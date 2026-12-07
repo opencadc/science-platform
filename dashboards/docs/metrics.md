@@ -102,7 +102,7 @@ recorded series and probe series. Sessions reads only recorded series and `kube_
 | `kube_job_created`, `kube_job_status_start_time` | queue wait, queued sessions | Sessions, rules |
 | `kube_job_status_active`, `_succeeded`, `_failed`, `_completion_time` | session outcome and duration | Sessions |
 | `kube_job_labels` | session identity of a Job | Sessions, rules |
-| `kube_cronjob_labels`, `kube_cronjob_status_last_schedule_time`, `kube_cronjob_status_last_successful_time` | probe freshness | Health |
+| `kube_cronjob_labels`, `kube_cronjob_status_last_schedule_time`, `kube_cronjob_status_last_successful_time` | probe freshness | Home |
 | `kube_deployment_*`, `kube_statefulset_*`, `kube_horizontalpodautoscaler_*` | replicas of system workloads | Services |
 | `kube_node_status_allocatable`, `kube_node_status_condition`, `kube_node_spec_unschedulable` | node room and health | Cluster |
 | `kube_persistentvolumeclaim_resource_requests_storage_bytes` | claim size, the fallback capacity | Health |
@@ -172,9 +172,9 @@ that runs in a session, so `arc_usage` run as a session probe would also push
 `arc_usage_create_seconds`. The keel-prod schedule is the hand-installed `perfpulse`
 release in `canfar-perfpulse`.
 
-Home and Health read every probe series through a range function such as
-`last_over_time(...[1h])`, because no sample exists between two runs. Cluster reads
-`cpu_benchmark_*` and `disk_benchmark_*`.
+Home reads every probe series through a range function such as
+`last_over_time(...[1h])`, because no sample exists between two runs. All probe panels,
+`cpu_benchmark_*` and `disk_benchmark_*` included, are in Home's Probes row.
 
 ## Rollups you can query
 
@@ -307,14 +307,14 @@ max by (installation, kind, quantile) (last_over_time(canfar:kind:cpu_used_cores
 
 | Dashboard | uid | Recorded series | Scraped and pushed series |
 |---|---|---|---|
-| Home | `canfar-home` | `canfar:kind:*`, `canfar:installation:*`, `canfar:session:queue_wait_seconds` | `perfpulse_probe_success`, `session_launch_start_seconds`, `vospace_listing_home_seconds`, `arc_scratch_copy_*`, `arc_usage_used_ratio` |
+| Home | `canfar-home` | `canfar:kind:*`, `canfar:installation:*`, `canfar:session:queue_wait_seconds` | `perfpulse_probe_success`, `session_launch_start_seconds`, `vospace_listing_*`, `session_launch_*`, `arc_scratch_copy_*`, `arc_usage_*`, `cpu_benchmark_*`, `disk_benchmark_*`, `kube_cronjob_*` |
 | Sessions | `canfar-sessions` | `canfar:session:*` | `kube_job_*` |
 | Usage | `canfar-usage` | `canfar:kind:*`, `canfar:user:*`, `canfar:community:*`, `canfar:cluster_queue:*`, `canfar:session:info` | none |
 | User | `canfar-user` | `canfar:session:*`, `canfar:user:*` | none |
 | Session Drilldown | `canfar-drilldown` | none | `kube_pod_*`, `container_*` |
-| Health | `canfar-health` | `canfar:installation:queued_sessions`, `canfar:session:queue_wait_seconds`, `canfar:session:cpu_requested_cores` | probe series, `kube_cronjob_*`, `kube_pod_*`, `kubelet_volume_stats_*`, `kube_persistentvolumeclaim_*`, `kueue_local_queue_*`, `target_info` |
+| Health | `canfar-health` | `canfar:installation:queued_sessions`, `canfar:session:queue_wait_seconds`, `canfar:session:cpu_requested_cores` | `kube_pod_*`, `kubelet_volume_stats_*`, `kube_persistentvolumeclaim_*`, `kueue_local_queue_*`, `target_info` |
 | Platform Services | `canfar-services` | none | `kube_deployment_*`, `kube_statefulset_*`, `kube_horizontalpodautoscaler_*`, `kube_pod_*`, `container_*`, `traefik_service_*`, Skaha and Metrics API OTLP series |
-| Cluster | `canfar-cluster` | none | `kube_node_*`, `kube_pod_*`, `container_*`, `kueue_*`, `node_disk_*`, `node_vmstat_oom_kill`, `cpu_benchmark_*`, `disk_benchmark_*` |
+| Cluster | `canfar-cluster` | none | `kube_node_*`, `kube_pod_*`, `container_*`, `kueue_*`, `node_disk_*`, `node_vmstat_oom_kill` |
 
 To list the series each dashboard reads:
 

@@ -237,7 +237,7 @@ The model checks four rules. Three hold:
 
 The fourth rule breaks: **not every run reports a result.** Two paths end in "Nothing
 reported". The probe pod can be killed by the kernel or by node loss, and then no code runs
-to push. Or Prometheus can reject the push. Health therefore does not trust the probe's own
+to push. Or Prometheus can reject the push. Home therefore does not trust the probe's own
 series alone. Its Probes table also reads `kube_cronjob_status_last_schedule_time` and
 `kube_cronjob_status_last_successful_time`, which kube-state-metrics reports whether or not
 the probe pushed. A probe that stopped reporting still shows its age.

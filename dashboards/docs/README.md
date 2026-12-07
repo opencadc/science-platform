@@ -20,14 +20,14 @@ under the `grafanaDashboards` key, off by default. The chart also installs on it
 
 | Dashboard | uid | Scope | Question it answers |
 |---|---|---|---|
-| **Home** | `canfar-home` | installation | Does a session start, is storage fast, and is anything queued or failing, for each installation? |
+| **Home** | `canfar-home` | installation | Does a session start, is storage fast, and is anything queued or failing, for each installation? Click a stat to see its time series. The Probes row holds every perfpulse result: launch, storage, /arc usage and node benchmarks. |
 | **Sessions** | `canfar-sessions` | installation | Who is running what, what does each kind hold, and is it wasted? |
 | **Usage** | `canfar-usage` | installation | Who consumed what over a day, a week, a month or all time, and what does a typical session of each kind use? |
 | **User** | `canfar-user` | installation | What has one user held and used, and how did each of their sessions end? |
 | **Session Drilldown** | `canfar-drilldown` | installation | What did one session do? |
-| **Health** | `canfar-health` | installation | Are the probes passing, is anything queued, killed or evicted, how full is storage, and does every installation report? |
+| **Health** | `canfar-health` | installation | Is anything queued, killed or evicted, how full are the volumes, and does every installation report? |
 | **Platform Services** | `canfar-services` | installation | Is every system workload up, what traffic reaches it, and what do Skaha and the Metrics API report? |
-| **Cluster** | `canfar-cluster` | shared | Is there room, is Kueue admitting, is any node in an OOM loop, and how do the nodes benchmark? |
+| **Cluster** | `canfar-cluster` | shared | Is there room, is Kueue admitting, and is any node in an OOM loop? |
 
 An installation-scoped dashboard filters every query by the `$installation` picker.
 Cluster describes the nodes and queues that all installations share, so it has no picker.

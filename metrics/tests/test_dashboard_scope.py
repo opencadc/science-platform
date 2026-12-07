@@ -235,12 +235,18 @@ def test_every_panel_reads_mimir(path: Path) -> None:
 
 def test_home_reads_only_installation() -> None:
     # Home's first row repeats per installation, so its queries may use no other variable.
-    used = {
-        name
-        for _, _, expr in queries(_load(DASHBOARDS / "home.json"))
-        for name in re.findall(r"\$\{?(\w+)", expr)
-        if not name.startswith("__")
-    }
+    used: set[str] = set()
+    repeated = False
+    for panel in _load(DASHBOARDS / "home.json")["panels"]:
+        if panel["type"] == "row":
+            repeated = bool(panel.get("repeat"))
+        elif repeated:
+            used |= {
+                name
+                for target in panel.get("targets", [])
+                for name in re.findall(r"\$\{?(\w+)", target.get("expr", ""))
+                if not name.startswith("__") and not name.isdigit()
+            }
     assert used == {"installation"}
 
 

@@ -106,7 +106,7 @@ Job in the release namespace.
 
 ## Add the probes
 
-The probe panels on Home and Health fill only when perfpulse runs in that installation.
+The probe panels on Home fill only when perfpulse runs in that installation.
 Install one perfpulse release per installation, in its system namespace. The perfpulse
 chart README in `opencadc/perfpulse` lists the values. The probes that the dashboards read
 are listed in [Metrics the dashboards read](metrics.md#probe-series).

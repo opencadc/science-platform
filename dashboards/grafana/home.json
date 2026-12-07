@@ -201,12 +201,12 @@
           "expr": "min(last_over_time(perfpulse_probe_success{job=~\"$installation/perfpulse\", instance=~\"session-launch.*\"}[1h]))",
           "legendFormat": "__auto",
           "editorMode": "code",
-          "range": false,
+          "range": true,
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
           },
-          "instant": true
+          "instant": false
         }
       ],
       "fieldConfig": {
@@ -241,13 +241,20 @@
               }
             }
           ],
-          "noValue": "not measured"
+          "noValue": "not measured",
+          "links": [
+            {
+              "title": "Show the time series",
+              "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22__CANFAR_DS_UID__%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22__CANFAR_DS_UID__%22%7D%2C%22expr%22%3A%22min%28last_over_time%28perfpulse_probe_success%7Bjob%3D~%5C%22$installation%2Fperfpulse%5C%22%2C%20instance%3D~%5C%22session-launch.%2A%5C%22%7D%5B1h%5D%29%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Afalse%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+              "oneClick": true
+            }
+          ]
         },
         "overrides": []
       },
       "options": {
         "colorMode": "value",
-        "graphMode": "none",
+        "graphMode": "area",
         "justifyMode": "auto",
         "orientation": "auto",
         "textMode": "auto",
@@ -268,13 +275,7 @@
         "w": 4,
         "h": 4
       },
-      "links": [
-        {
-          "title": "Open Health",
-          "url": "/d/canfar-health?${installation:queryparam}&${__url_time_range}",
-          "targetBlank": false
-        }
-      ],
+      "links": [],
       "id": 2
     },
     {
@@ -291,12 +292,12 @@
           "expr": "max(last_over_time(session_launch_start_seconds{job=~\"$installation/perfpulse\", instance=~\"session-launch.*\"}[1h]))",
           "legendFormat": "__auto",
           "editorMode": "code",
-          "range": false,
+          "range": true,
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
           },
-          "instant": true
+          "instant": false
         }
       ],
       "fieldConfig": {
@@ -323,13 +324,20 @@
             "mode": "thresholds"
           },
           "mappings": [],
-          "noValue": "not measured"
+          "noValue": "not measured",
+          "links": [
+            {
+              "title": "Show the time series",
+              "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22__CANFAR_DS_UID__%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22__CANFAR_DS_UID__%22%7D%2C%22expr%22%3A%22max%28last_over_time%28session_launch_start_seconds%7Bjob%3D~%5C%22$installation%2Fperfpulse%5C%22%2C%20instance%3D~%5C%22session-launch.%2A%5C%22%7D%5B1h%5D%29%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Afalse%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+              "oneClick": true
+            }
+          ]
         },
         "overrides": []
       },
       "options": {
         "colorMode": "value",
-        "graphMode": "none",
+        "graphMode": "area",
         "justifyMode": "auto",
         "orientation": "auto",
         "textMode": "auto",
@@ -350,13 +358,7 @@
         "w": 4,
         "h": 4
       },
-      "links": [
-        {
-          "title": "Open Health",
-          "url": "/d/canfar-health?${installation:queryparam}&${__url_time_range}",
-          "targetBlank": false
-        }
-      ],
+      "links": [],
       "id": 3
     },
     {
@@ -373,12 +375,12 @@
           "expr": "max(last_over_time(arc_scratch_copy_large_to_scratch_seconds{job=~\"$installation/perfpulse\"}[2h]))",
           "legendFormat": "__auto",
           "editorMode": "code",
-          "range": false,
+          "range": true,
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
           },
-          "instant": true
+          "instant": false
         }
       ],
       "fieldConfig": {
@@ -405,13 +407,20 @@
             "mode": "thresholds"
           },
           "mappings": [],
-          "noValue": "not measured"
+          "noValue": "not measured",
+          "links": [
+            {
+              "title": "Show the time series",
+              "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22__CANFAR_DS_UID__%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22__CANFAR_DS_UID__%22%7D%2C%22expr%22%3A%22max%28last_over_time%28arc_scratch_copy_large_to_scratch_seconds%7Bjob%3D~%5C%22$installation%2Fperfpulse%5C%22%7D%5B2h%5D%29%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Afalse%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+              "oneClick": true
+            }
+          ]
         },
         "overrides": []
       },
       "options": {
         "colorMode": "value",
-        "graphMode": "none",
+        "graphMode": "area",
         "justifyMode": "auto",
         "orientation": "auto",
         "textMode": "auto",
@@ -432,13 +441,7 @@
         "w": 4,
         "h": 4
       },
-      "links": [
-        {
-          "title": "Open Health",
-          "url": "/d/canfar-health?${installation:queryparam}&${__url_time_range}",
-          "targetBlank": false
-        }
-      ],
+      "links": [],
       "id": 4
     },
     {
@@ -455,12 +458,12 @@
           "expr": "max(last_over_time(arc_scratch_copy_small_to_arc_seconds{job=~\"$installation/perfpulse\"}[2h]))",
           "legendFormat": "__auto",
           "editorMode": "code",
-          "range": false,
+          "range": true,
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
           },
-          "instant": true
+          "instant": false
         }
       ],
       "fieldConfig": {
@@ -487,13 +490,20 @@
             "mode": "thresholds"
           },
           "mappings": [],
-          "noValue": "not measured"
+          "noValue": "not measured",
+          "links": [
+            {
+              "title": "Show the time series",
+              "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22__CANFAR_DS_UID__%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22__CANFAR_DS_UID__%22%7D%2C%22expr%22%3A%22max%28last_over_time%28arc_scratch_copy_small_to_arc_seconds%7Bjob%3D~%5C%22$installation%2Fperfpulse%5C%22%7D%5B2h%5D%29%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Afalse%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+              "oneClick": true
+            }
+          ]
         },
         "overrides": []
       },
       "options": {
         "colorMode": "value",
-        "graphMode": "none",
+        "graphMode": "area",
         "justifyMode": "auto",
         "orientation": "auto",
         "textMode": "auto",
@@ -514,13 +524,7 @@
         "w": 4,
         "h": 4
       },
-      "links": [
-        {
-          "title": "Open Health",
-          "url": "/d/canfar-health?${installation:queryparam}&${__url_time_range}",
-          "targetBlank": false
-        }
-      ],
+      "links": [],
       "id": 5
     },
     {
@@ -537,12 +541,12 @@
           "expr": "max(last_over_time(vospace_listing_home_seconds{job=~\"$installation/perfpulse\"}[1h]))",
           "legendFormat": "__auto",
           "editorMode": "code",
-          "range": false,
+          "range": true,
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
           },
-          "instant": true
+          "instant": false
         }
       ],
       "fieldConfig": {
@@ -569,13 +573,20 @@
             "mode": "thresholds"
           },
           "mappings": [],
-          "noValue": "not measured"
+          "noValue": "not measured",
+          "links": [
+            {
+              "title": "Show the time series",
+              "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22__CANFAR_DS_UID__%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22__CANFAR_DS_UID__%22%7D%2C%22expr%22%3A%22max%28last_over_time%28vospace_listing_home_seconds%7Bjob%3D~%5C%22$installation%2Fperfpulse%5C%22%7D%5B1h%5D%29%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Afalse%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+              "oneClick": true
+            }
+          ]
         },
         "overrides": []
       },
       "options": {
         "colorMode": "value",
-        "graphMode": "none",
+        "graphMode": "area",
         "justifyMode": "auto",
         "orientation": "auto",
         "textMode": "auto",
@@ -596,13 +607,7 @@
         "w": 4,
         "h": 4
       },
-      "links": [
-        {
-          "title": "Open Health",
-          "url": "/d/canfar-health?${installation:queryparam}&${__url_time_range}",
-          "targetBlank": false
-        }
-      ],
+      "links": [],
       "id": 6
     },
     {
@@ -619,12 +624,12 @@
           "expr": "max(last_over_time(arc_usage_used_ratio{job=~\"$installation/perfpulse\"}[6h]))",
           "legendFormat": "__auto",
           "editorMode": "code",
-          "range": false,
+          "range": true,
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
           },
-          "instant": true
+          "instant": false
         }
       ],
       "fieldConfig": {
@@ -651,13 +656,20 @@
             "mode": "thresholds"
           },
           "mappings": [],
-          "noValue": "not measured"
+          "noValue": "not measured",
+          "links": [
+            {
+              "title": "Show the time series",
+              "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22__CANFAR_DS_UID__%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22__CANFAR_DS_UID__%22%7D%2C%22expr%22%3A%22max%28last_over_time%28arc_usage_used_ratio%7Bjob%3D~%5C%22$installation%2Fperfpulse%5C%22%7D%5B6h%5D%29%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Afalse%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+              "oneClick": true
+            }
+          ]
         },
         "overrides": []
       },
       "options": {
         "colorMode": "value",
-        "graphMode": "none",
+        "graphMode": "area",
         "justifyMode": "auto",
         "orientation": "auto",
         "textMode": "auto",
@@ -678,13 +690,7 @@
         "w": 4,
         "h": 4
       },
-      "links": [
-        {
-          "title": "Open Health",
-          "url": "/d/canfar-health?${installation:queryparam}&${__url_time_range}",
-          "targetBlank": false
-        }
-      ],
+      "links": [],
       "id": 7
     },
     {
@@ -701,12 +707,12 @@
           "expr": "sum(canfar:kind:sessions{installation=~\"$installation\"}) or vector(0)",
           "legendFormat": "__auto",
           "editorMode": "code",
-          "range": false,
+          "range": true,
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
           },
-          "instant": true
+          "instant": false
         }
       ],
       "fieldConfig": {
@@ -723,13 +729,20 @@
           },
           "color": {
             "mode": "thresholds"
-          }
+          },
+          "links": [
+            {
+              "title": "Show the time series",
+              "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22__CANFAR_DS_UID__%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22__CANFAR_DS_UID__%22%7D%2C%22expr%22%3A%22sum%28canfar%3Akind%3Asessions%7Binstallation%3D~%5C%22$installation%5C%22%7D%29%20or%20vector%280%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Afalse%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+              "oneClick": true
+            }
+          ]
         },
         "overrides": []
       },
       "options": {
         "colorMode": "none",
-        "graphMode": "none",
+        "graphMode": "area",
         "justifyMode": "auto",
         "orientation": "auto",
         "textMode": "auto",
@@ -773,12 +786,12 @@
           "expr": "sum(canfar:installation:queued_sessions{installation=~\"$installation\"}) or vector(0)",
           "legendFormat": "__auto",
           "editorMode": "code",
-          "range": false,
+          "range": true,
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
           },
-          "instant": true
+          "instant": false
         }
       ],
       "fieldConfig": {
@@ -803,13 +816,20 @@
           },
           "color": {
             "mode": "thresholds"
-          }
+          },
+          "links": [
+            {
+              "title": "Show the time series",
+              "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22__CANFAR_DS_UID__%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22__CANFAR_DS_UID__%22%7D%2C%22expr%22%3A%22sum%28canfar%3Ainstallation%3Aqueued_sessions%7Binstallation%3D~%5C%22$installation%5C%22%7D%29%20or%20vector%280%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Afalse%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+              "oneClick": true
+            }
+          ]
         },
         "overrides": []
       },
       "options": {
         "colorMode": "value",
-        "graphMode": "none",
+        "graphMode": "area",
         "justifyMode": "auto",
         "orientation": "auto",
         "textMode": "auto",
@@ -853,12 +873,12 @@
           "expr": "max(canfar:installation:oldest_queued_seconds{installation=~\"$installation\"}) or vector(0)",
           "legendFormat": "__auto",
           "editorMode": "code",
-          "range": false,
+          "range": true,
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
           },
-          "instant": true
+          "instant": false
         }
       ],
       "fieldConfig": {
@@ -883,13 +903,20 @@
           },
           "color": {
             "mode": "thresholds"
-          }
+          },
+          "links": [
+            {
+              "title": "Show the time series",
+              "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22__CANFAR_DS_UID__%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22__CANFAR_DS_UID__%22%7D%2C%22expr%22%3A%22max%28canfar%3Ainstallation%3Aoldest_queued_seconds%7Binstallation%3D~%5C%22$installation%5C%22%7D%29%20or%20vector%280%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Afalse%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+              "oneClick": true
+            }
+          ]
         },
         "overrides": []
       },
       "options": {
         "colorMode": "value",
-        "graphMode": "none",
+        "graphMode": "area",
         "justifyMode": "auto",
         "orientation": "auto",
         "textMode": "auto",
@@ -933,12 +960,12 @@
           "expr": "(\n  sum(canfar:kind:cpu_used_cores{installation=~\"$installation\"})\n    / sum(canfar:kind:cpu_requested_cores{installation=~\"$installation\"})\n)\nor vector(0)",
           "legendFormat": "__auto",
           "editorMode": "code",
-          "range": false,
+          "range": true,
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
           },
-          "instant": true
+          "instant": false
         }
       ],
       "fieldConfig": {
@@ -955,13 +982,20 @@
           },
           "color": {
             "mode": "thresholds"
-          }
+          },
+          "links": [
+            {
+              "title": "Show the time series",
+              "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22__CANFAR_DS_UID__%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22__CANFAR_DS_UID__%22%7D%2C%22expr%22%3A%22%28%5Cn%20%20sum%28canfar%3Akind%3Acpu_used_cores%7Binstallation%3D~%5C%22$installation%5C%22%7D%29%5Cn%20%20%20%20%2F%20sum%28canfar%3Akind%3Acpu_requested_cores%7Binstallation%3D~%5C%22$installation%5C%22%7D%29%5Cn%29%5Cnor%20vector%280%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Afalse%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+              "oneClick": true
+            }
+          ]
         },
         "overrides": []
       },
       "options": {
         "colorMode": "value",
-        "graphMode": "none",
+        "graphMode": "area",
         "justifyMode": "auto",
         "orientation": "auto",
         "textMode": "auto",
@@ -1005,12 +1039,12 @@
           "expr": "(\n  sum(canfar:kind:memory_used_bytes{installation=~\"$installation\"})\n    / sum(canfar:kind:memory_requested_bytes{installation=~\"$installation\"})\n)\nor vector(0)",
           "legendFormat": "__auto",
           "editorMode": "code",
-          "range": false,
+          "range": true,
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
           },
-          "instant": true
+          "instant": false
         }
       ],
       "fieldConfig": {
@@ -1027,13 +1061,20 @@
           },
           "color": {
             "mode": "thresholds"
-          }
+          },
+          "links": [
+            {
+              "title": "Show the time series",
+              "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22__CANFAR_DS_UID__%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22__CANFAR_DS_UID__%22%7D%2C%22expr%22%3A%22%28%5Cn%20%20sum%28canfar%3Akind%3Amemory_used_bytes%7Binstallation%3D~%5C%22$installation%5C%22%7D%29%5Cn%20%20%20%20%2F%20sum%28canfar%3Akind%3Amemory_requested_bytes%7Binstallation%3D~%5C%22$installation%5C%22%7D%29%5Cn%29%5Cnor%20vector%280%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Afalse%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+              "oneClick": true
+            }
+          ]
         },
         "overrides": []
       },
       "options": {
         "colorMode": "value",
-        "graphMode": "none",
+        "graphMode": "area",
         "justifyMode": "auto",
         "orientation": "auto",
         "textMode": "auto",
@@ -1077,12 +1118,12 @@
           "expr": "(sum(rate({\"http.server.request.duration_seconds_count\", job=~\"$installation/skaha-controller\", \"http.route\"!=\"/skaha/availability\", \"http.response.status_code\"=~\"5..\"}[1h])) or vector(0))\n  / (sum(rate({\"http.server.request.duration_seconds_count\", job=~\"$installation/skaha-controller\", \"http.route\"!=\"/skaha/availability\"}[1h])) > 0)",
           "legendFormat": "__auto",
           "editorMode": "code",
-          "range": false,
+          "range": true,
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
           },
-          "instant": true
+          "instant": false
         }
       ],
       "fieldConfig": {
@@ -1109,13 +1150,20 @@
             "mode": "thresholds"
           },
           "mappings": [],
-          "noValue": "not measured"
+          "noValue": "not measured",
+          "links": [
+            {
+              "title": "Show the time series",
+              "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22__CANFAR_DS_UID__%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22__CANFAR_DS_UID__%22%7D%2C%22expr%22%3A%22%28sum%28rate%28%7B%5C%22http.server.request.duration_seconds_count%5C%22%2C%20job%3D~%5C%22$installation%2Fskaha-controller%5C%22%2C%20%5C%22http.route%5C%22%21%3D%5C%22%2Fskaha%2Favailability%5C%22%2C%20%5C%22http.response.status_code%5C%22%3D~%5C%225..%5C%22%7D%5B1h%5D%29%29%20or%20vector%280%29%29%5Cn%20%20%2F%20%28sum%28rate%28%7B%5C%22http.server.request.duration_seconds_count%5C%22%2C%20job%3D~%5C%22$installation%2Fskaha-controller%5C%22%2C%20%5C%22http.route%5C%22%21%3D%5C%22%2Fskaha%2Favailability%5C%22%7D%5B1h%5D%29%29%20%3E%200%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Afalse%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+              "oneClick": true
+            }
+          ]
         },
         "overrides": []
       },
       "options": {
         "colorMode": "value",
-        "graphMode": "none",
+        "graphMode": "area",
         "justifyMode": "auto",
         "orientation": "auto",
         "textMode": "auto",
@@ -1651,6 +1699,920 @@
     },
     {
       "type": "row",
+      "title": "Probes",
+      "id": 21,
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 26,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "type": "table",
+      "title": "Probes",
+      "description": "One row per probe and installation. Success is the share of runs in the last day that passed; the last two columns come from the probe's CronJob, so a probe that stopped pushing still shows its age here.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "avg by (installation, instance) (label_replace(avg_over_time(perfpulse_probe_success{job=~\"${installation:regex}/perfpulse\"}[24h]), \"installation\", \"$1\", \"job\", \"(.*)/perfpulse\"))",
+          "legendFormat": "__auto",
+          "editorMode": "code",
+          "range": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "instant": true,
+          "format": "table"
+        },
+        {
+          "refId": "B",
+          "expr": "max by (installation, instance) (label_replace(last_over_time(perfpulse_probe_success{job=~\"${installation:regex}/perfpulse\"}[1h]), \"installation\", \"$1\", \"job\", \"(.*)/perfpulse\"))",
+          "legendFormat": "__auto",
+          "editorMode": "code",
+          "range": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "instant": true,
+          "format": "table"
+        },
+        {
+          "refId": "C",
+          "expr": "max by (installation, instance) (label_replace(last_over_time(perfpulse_probe_duration_seconds{job=~\"${installation:regex}/perfpulse\"}[1d]), \"installation\", \"$1\", \"job\", \"(.*)/perfpulse\"))",
+          "legendFormat": "__auto",
+          "editorMode": "code",
+          "range": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "instant": true,
+          "format": "table"
+        },
+        {
+          "refId": "D",
+          "expr": "time() - max by (installation, instance) (\n  label_replace(\n    (kube_cronjob_status_last_successful_time{namespace=~\"$system_namespace\"} or kube_cronjob_status_last_successful_time{namespace=~\"$namespace\"})\n    * on (namespace, cronjob) group_left (label_perfpulse_opencadc_org_probe)\n    (kube_cronjob_labels{namespace=~\"$system_namespace\", label_perfpulse_opencadc_org_probe!=\"\"} or kube_cronjob_labels{namespace=~\"$namespace\", label_perfpulse_opencadc_org_probe!=\"\"})\n    * on (namespace) group_left (installation) canfar_installation_info{installation=~\"$installation\"},\n    \"instance\", \"$1\", \"label_perfpulse_opencadc_org_probe\", \"(.*)\"\n  )\n)",
+          "legendFormat": "__auto",
+          "editorMode": "code",
+          "range": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "instant": true,
+          "format": "table"
+        },
+        {
+          "refId": "E",
+          "expr": "time() - max by (installation, instance) (\n  label_replace(\n    (kube_cronjob_status_last_schedule_time{namespace=~\"$system_namespace\"} or kube_cronjob_status_last_schedule_time{namespace=~\"$namespace\"})\n    * on (namespace, cronjob) group_left (label_perfpulse_opencadc_org_probe)\n    (kube_cronjob_labels{namespace=~\"$system_namespace\", label_perfpulse_opencadc_org_probe!=\"\"} or kube_cronjob_labels{namespace=~\"$namespace\", label_perfpulse_opencadc_org_probe!=\"\"})\n    * on (namespace) group_left (installation) canfar_installation_info{installation=~\"$installation\"},\n    \"instance\", \"$1\", \"label_perfpulse_opencadc_org_probe\", \"(.*)\"\n  )\n)",
+          "legendFormat": "__auto",
+          "editorMode": "code",
+          "range": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "instant": true,
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": true,
+            "inspect": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Success (24h)"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "red",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 0.95
+                    },
+                    {
+                      "color": "green",
+                      "value": 0.99
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Last run"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "fail",
+                        "color": "red",
+                        "index": 0
+                      },
+                      "1": {
+                        "text": "pass",
+                        "color": "green",
+                        "index": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Took"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "s"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Since last success"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "s"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Since last run"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "s"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "enablePagination": false,
+        "sortBy": [
+          {
+            "displayName": "CPU requested",
+            "desc": true
+          }
+        ],
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "countRows": false,
+          "fields": ""
+        }
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 27,
+        "w": 24,
+        "h": 8
+      },
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "installation": "Installation",
+              "instance": "Probe",
+              "Value #A": "Success (24h)",
+              "Value #B": "Last run",
+              "Value #C": "Took",
+              "Value #D": "Since last success",
+              "Value #E": "Since last run"
+            },
+            "indexByName": {}
+          }
+        }
+      ],
+      "id": 22
+    },
+    {
+      "type": "timeseries",
+      "title": "Session launch probes",
+      "description": "A 1-core, 1 GiB headless session launched through Skaha with the canfar client, as a user would. create: the create call until Skaha returns the session id. start: create until the session's process starts (Kueue admission, scheduling, image pull). done: create until the session is seen Completed. Last value of each run.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "last_over_time(session_launch_create_seconds{job=~\"${installation:regex}/perfpulse\"}[30m])",
+          "legendFormat": "{{job}} {{instance}} create",
+          "editorMode": "code",
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          }
+        },
+        {
+          "refId": "B",
+          "expr": "last_over_time(session_launch_start_seconds{job=~\"${installation:regex}/perfpulse\"}[30m])",
+          "legendFormat": "{{job}} {{instance}} start",
+          "editorMode": "code",
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          }
+        },
+        {
+          "refId": "C",
+          "expr": "last_over_time(session_launch_done_seconds{job=~\"${installation:regex}/perfpulse\"}[30m])",
+          "legendFormat": "{{job}} {{instance}} done",
+          "editorMode": "code",
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "gradientMode": "opacity",
+            "showPoints": "never",
+            "pointSize": 5,
+            "spanNulls": false,
+            "insertNulls": false,
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "axisColorMode": "text",
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "mean"
+          ],
+          "sortBy": "Mean",
+          "sortDesc": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc",
+          "hideZeros": false
+        }
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 35,
+        "w": 12,
+        "h": 8
+      },
+      "id": 23
+    },
+    {
+      "type": "timeseries",
+      "title": "Storage probes",
+      "description": "Listing time of /home and /projects, and copy times between /arc and scratch, per run.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "last_over_time(vospace_listing_home_seconds{job=~\"${installation:regex}/perfpulse\"}[2h])",
+          "legendFormat": "{{job}} list /home",
+          "editorMode": "code",
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          }
+        },
+        {
+          "refId": "B",
+          "expr": "last_over_time(vospace_listing_projects_seconds{job=~\"${installation:regex}/perfpulse\"}[2h])",
+          "legendFormat": "{{job}} list /projects",
+          "editorMode": "code",
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          }
+        },
+        {
+          "refId": "C",
+          "expr": "last_over_time(arc_scratch_copy_small_to_arc_seconds{job=~\"${installation:regex}/perfpulse\"}[2h])",
+          "legendFormat": "{{job}} small to arc",
+          "editorMode": "code",
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          }
+        },
+        {
+          "refId": "D",
+          "expr": "last_over_time(arc_scratch_copy_small_to_scratch_seconds{job=~\"${installation:regex}/perfpulse\"}[2h])",
+          "legendFormat": "{{job}} small to scratch",
+          "editorMode": "code",
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          }
+        },
+        {
+          "refId": "E",
+          "expr": "last_over_time(arc_scratch_copy_large_to_arc_seconds{job=~\"${installation:regex}/perfpulse\"}[2h])",
+          "legendFormat": "{{job}} large to arc",
+          "editorMode": "code",
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          }
+        },
+        {
+          "refId": "F",
+          "expr": "last_over_time(arc_scratch_copy_large_to_scratch_seconds{job=~\"${installation:regex}/perfpulse\"}[2h])",
+          "legendFormat": "{{job}} large to scratch",
+          "editorMode": "code",
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "gradientMode": "opacity",
+            "showPoints": "never",
+            "pointSize": 5,
+            "spanNulls": false,
+            "insertNulls": false,
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "axisColorMode": "text",
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "mean"
+          ],
+          "sortBy": "Mean",
+          "sortDesc": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc",
+          "hideZeros": false
+        }
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 35,
+        "w": 12,
+        "h": 8
+      },
+      "id": 24
+    },
+    {
+      "type": "timeseries",
+      "title": "/arc usage",
+      "description": "Bytes on user storage, total and under /home and /projects, from the arc-usage probe.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "last_over_time(arc_usage_capacity_bytes{job=~\"${installation:regex}/perfpulse\"}[6h])",
+          "legendFormat": "{{job}} capacity",
+          "editorMode": "code",
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          }
+        },
+        {
+          "refId": "B",
+          "expr": "last_over_time(arc_usage_used_bytes{job=~\"${installation:regex}/perfpulse\"}[6h])",
+          "legendFormat": "{{job}} used",
+          "editorMode": "code",
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          }
+        },
+        {
+          "refId": "C",
+          "expr": "last_over_time(arc_usage_home_bytes{job=~\"${installation:regex}/perfpulse\"}[6h])",
+          "legendFormat": "{{job}} home",
+          "editorMode": "code",
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          }
+        },
+        {
+          "refId": "D",
+          "expr": "last_over_time(arc_usage_projects_bytes{job=~\"${installation:regex}/perfpulse\"}[6h])",
+          "legendFormat": "{{job}} projects",
+          "editorMode": "code",
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "gradientMode": "opacity",
+            "showPoints": "never",
+            "pointSize": 5,
+            "spanNulls": false,
+            "insertNulls": false,
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "axisColorMode": "text",
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "mean"
+          ],
+          "sortBy": "Mean",
+          "sortDesc": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc",
+          "hideZeros": false
+        }
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 43,
+        "w": 12,
+        "h": 8
+      },
+      "id": 25
+    },
+    {
+      "type": "stat",
+      "title": "Nodes benchmarked (1d)",
+      "description": "Nodes with a CPU benchmark result from any installation's perfpulse in the last day.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "count(count by (node) (last_over_time(cpu_benchmark_sha256_bytes_per_second{job=~\"${installation:regex}/perfpulse\"}[1d]))) or vector(0)",
+          "legendFormat": "__auto",
+          "editorMode": "code",
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "none",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "textMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 48,
+        "w": 12,
+        "h": 3
+      },
+      "id": 26
+    },
+    {
+      "type": "table",
+      "title": "Node benchmarks",
+      "description": "Latest CPU and scratch-disk benchmark per node over the last day. A node missing here was not benchmarked.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max by (node) (last_over_time(cpu_benchmark_sha256_bytes_per_second{job=~\"${installation:regex}/perfpulse\"}[1d]))",
+          "legendFormat": "__auto",
+          "editorMode": "code",
+          "range": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "instant": true,
+          "format": "table"
+        },
+        {
+          "refId": "B",
+          "expr": "max by (node) (last_over_time(disk_benchmark_write_bytes_per_second{job=~\"${installation:regex}/perfpulse\"}[1d]))",
+          "legendFormat": "__auto",
+          "editorMode": "code",
+          "range": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "instant": true,
+          "format": "table"
+        },
+        {
+          "refId": "C",
+          "expr": "max by (node) (last_over_time(disk_benchmark_read_bytes_per_second{job=~\"${installation:regex}/perfpulse\"}[1d]))",
+          "legendFormat": "__auto",
+          "editorMode": "code",
+          "range": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "instant": true,
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": true,
+            "inspect": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "CPU sha256"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "Bps"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Disk write"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "Bps"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Disk read"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "Bps"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "enablePagination": false,
+        "sortBy": [
+          {
+            "displayName": "CPU requested",
+            "desc": true
+          }
+        ],
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "countRows": false,
+          "fields": ""
+        }
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 43,
+        "w": 12,
+        "h": 5
+      },
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "node": "Node",
+              "Value #A": "CPU sha256",
+              "Value #B": "Disk write",
+              "Value #C": "Disk read"
+            },
+            "indexByName": {}
+          }
+        }
+      ],
+      "id": 27
+    },
+    {
+      "type": "row",
       "title": "Where next",
       "collapsed": false,
       "panels": [],
@@ -1660,7 +2622,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 26,
+        "y": 51,
         "w": 24,
         "h": 1
       },
@@ -1672,7 +2634,7 @@
       "title": "Where next",
       "gridPos": {
         "x": 0,
-        "y": 27,
+        "y": 52,
         "w": 24,
         "h": 6
       },
