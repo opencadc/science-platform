@@ -33,7 +33,8 @@ Otherwise the panels load and show nothing.
    group.
 3. Name it `canfar:<level>:<what>`, where the level is `session`, `user`, `kind` or
    `installation`.
-4. List it in [Metrics the dashboards read](metrics.md#recording-rules).
+4. List it in [Rollups you can query](metrics.md#rollups-you-can-query) with its source,
+   rollup and interval, so that people can find it and query it in Grafana.
 
 A rule has no history before it is first synced. A panel that reads a new rule is empty for
 any time before that.
@@ -48,7 +49,8 @@ any time before that.
 - a probe series is read without a range function;
 - a query uses a variable that its dashboard does not define;
 - a Home query uses a variable other than `$installation`;
-- a dashboard reads a `canfar:*` series that `mimir/rules.yaml` does not record.
+- a dashboard reads a `canfar:*` series that `mimir/rules.yaml` does not record;
+- Home, Sessions, Usage or User reads `kube_pod_labels` or a `container_*` series.
 
 `metrics/tests/test_dashboard_contract.py` fails when a dashboard reads a Metrics API
 series or label that the service does not export.
@@ -60,6 +62,10 @@ installations.
 
 ## Rules for queries
 
+- **Read a rollup, not raw series.** A panel that aggregates sessions reads `canfar:*`
+  series. If no rollup has the dimension you need, add a label to `canfar:session:info` or
+  a new aggregate in `mimir/rules.yaml`. Do not join `container_*` to `kube_pod_labels` in
+  a panel. That join reads every container and every Pod label on each load.
 - **Gate session queries on `label_canfar_net_username`, not on `label_canfar_net_id`.** A
   username is the label that every deployment allowlists first. An earlier version gated
   on the session id and emptied every session panel. Drilldown groups by `pod` for the same
@@ -89,8 +95,8 @@ installations.
 - **Set `"instant": true` on a stat whose window is `$__range`.** Otherwise Grafana runs a
   range query to show one number.
 - **Prefer a recording rule to a `max_over_time(...[$__range:5m])` subquery.** The
-  percentile and waste panels on Sessions use such subqueries. They are fine over 24 hours
-  and slow over a month.
+  Sessions no longer uses one. The User dashboard does, over one user's series, which keeps
+  it small.
 - **Quote OTLP names that keep their dots:** `{"jvm.memory.used_bytes"}`,
   `sum by ("http.route") (...)`. An unquoted name matches nothing and raises no error.
 

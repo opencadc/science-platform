@@ -132,11 +132,11 @@
           "type": "prometheus",
           "uid": "__CANFAR_DS_UID__"
         },
-        "definition": "label_values(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_community!=\"\"}, label_canfar_net_community)",
+        "definition": "label_values(canfar:session:info{installation=~\"$installation\"}, community)",
         "query": {
-          "qryType": 1,
-          "query": "label_values(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_community!=\"\"}, label_canfar_net_community)",
-          "refId": "community-variable-query"
+          "query": "label_values(canfar:session:info{installation=~\"$installation\"}, community)",
+          "refId": "PrometheusVariableQueryEditor-VariableQuery",
+          "qryType": 1
         },
         "refresh": 2,
         "regex": "",
@@ -166,11 +166,11 @@
           "type": "prometheus",
           "uid": "__CANFAR_DS_UID__"
         },
-        "definition": "label_values(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_project!=\"\"}, label_canfar_net_project)",
+        "definition": "label_values(canfar:session:info{installation=~\"$installation\"}, project)",
         "query": {
-          "qryType": 1,
-          "query": "label_values(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_project!=\"\"}, label_canfar_net_project)",
-          "refId": "project-variable-query"
+          "query": "label_values(canfar:session:info{installation=~\"$installation\"}, project)",
+          "refId": "PrometheusVariableQueryEditor-VariableQuery",
+          "qryType": 1
         },
         "refresh": 2,
         "regex": "",
@@ -200,11 +200,11 @@
           "type": "prometheus",
           "uid": "__CANFAR_DS_UID__"
         },
-        "definition": "label_values(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\"}, label_canfar_net_username)",
+        "definition": "label_values(canfar:session:info{installation=~\"$installation\"}, user)",
         "query": {
-          "qryType": 1,
-          "query": "label_values(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\"}, label_canfar_net_username)",
-          "refId": "user-variable-query"
+          "query": "label_values(canfar:session:info{installation=~\"$installation\"}, user)",
+          "refId": "PrometheusVariableQueryEditor-VariableQuery",
+          "qryType": 1
         },
         "refresh": 2,
         "regex": "",
@@ -234,11 +234,11 @@
           "type": "prometheus",
           "uid": "__CANFAR_DS_UID__"
         },
-        "definition": "label_values(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_kind!=\"\"}, label_canfar_net_kind)",
+        "definition": "label_values(canfar:session:info{installation=~\"$installation\"}, kind)",
         "query": {
-          "qryType": 1,
-          "query": "label_values(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_kind!=\"\"}, label_canfar_net_kind)",
-          "refId": "kind-variable-query"
+          "query": "label_values(canfar:session:info{installation=~\"$installation\"}, kind)",
+          "refId": "PrometheusVariableQueryEditor-VariableQuery",
+          "qryType": 1
         },
         "refresh": 2,
         "regex": "",
@@ -268,11 +268,11 @@
           "type": "prometheus",
           "uid": "__CANFAR_DS_UID__"
         },
-        "definition": "label_values(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_flavor!=\"\"}, label_canfar_net_flavor)",
+        "definition": "label_values(canfar:session:info{installation=~\"$installation\"}, flavor)",
         "query": {
-          "qryType": 1,
-          "query": "label_values(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_flavor!=\"\"}, label_canfar_net_flavor)",
-          "refId": "flavor-variable-query"
+          "query": "label_values(canfar:session:info{installation=~\"$installation\"}, flavor)",
+          "refId": "PrometheusVariableQueryEditor-VariableQuery",
+          "qryType": 1
         },
         "refresh": 2,
         "regex": "",
@@ -302,11 +302,11 @@
           "type": "prometheus",
           "uid": "__CANFAR_DS_UID__"
         },
-        "definition": "label_values(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_accelerator!=\"\"}, label_canfar_net_accelerator)",
+        "definition": "label_values(canfar:session:info{installation=~\"$installation\"}, accelerator)",
         "query": {
-          "qryType": 1,
-          "query": "label_values(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_accelerator!=\"\"}, label_canfar_net_accelerator)",
-          "refId": "accelerator-variable-query"
+          "query": "label_values(canfar:session:info{installation=~\"$installation\"}, accelerator)",
+          "refId": "PrometheusVariableQueryEditor-VariableQuery",
+          "qryType": 1
         },
         "refresh": 2,
         "regex": "",
@@ -438,14 +438,14 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "count(\n  kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n  and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n)",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": true,
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
-          }
+          },
+          "expr": "count(canfar:session:info{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
         }
       ],
       "fieldConfig": {
@@ -502,14 +502,14 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "count(\n  count by (label_canfar_net_username) (\n    kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n    and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n  )\n)",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": true,
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
-          }
+          },
+          "expr": "count(count by (user) (canfar:session:info{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"}))"
         }
       ],
       "fieldConfig": {
@@ -566,7 +566,6 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "count(\n  (\n    time() - kube_job_created{namespace=~\"$namespace\"} < $__range_s\n  )\n  and on (namespace, job_name) kube_job_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n)",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": false,
@@ -574,7 +573,8 @@
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
           },
-          "instant": true
+          "instant": true,
+          "expr": "count(\n  (\n    time() - kube_job_created{namespace=~\"$namespace\"} < $__range_s\n  )\n  and on (namespace, job_name) kube_job_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n)"
         }
       ],
       "fieldConfig": {
@@ -631,7 +631,6 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "count(\n  (\n    time() - kube_job_status_completion_time{namespace=~\"$namespace\"} < $__range_s\n  )\n  and on (namespace, job_name) kube_job_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n)",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": false,
@@ -639,7 +638,8 @@
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
           },
-          "instant": true
+          "instant": true,
+          "expr": "count(\n  (\n    time() - kube_job_status_completion_time{namespace=~\"$namespace\"} < $__range_s\n  )\n  and on (namespace, job_name) kube_job_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n)"
         }
       ],
       "fieldConfig": {
@@ -696,7 +696,6 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "count(\n  (\n    (kube_job_status_failed{namespace=~\"$namespace\"} > 0)\n    and on (namespace, job_name)\n    (time() - kube_job_created{namespace=~\"$namespace\"} < $__range_s)\n  )\n  and on (namespace, job_name) kube_job_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n)",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": false,
@@ -704,7 +703,8 @@
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
           },
-          "instant": true
+          "instant": true,
+          "expr": "count(\n  (\n    (kube_job_status_failed{namespace=~\"$namespace\"} > 0)\n    and on (namespace, job_name)\n    (time() - kube_job_created{namespace=~\"$namespace\"} < $__range_s)\n  )\n  and on (namespace, job_name) kube_job_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n)"
         }
       ],
       "fieldConfig": {
@@ -765,14 +765,14 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "quantile(0.5,\n  (\n    kube_job_status_completion_time{namespace=~\"$namespace\"}\n    - on (namespace, job_name)\n    kube_job_created{namespace=~\"$namespace\"}\n  )\n  and on (namespace, job_name) kube_job_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n)",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": true,
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
-          }
+          },
+          "expr": "quantile(0.5,\n  (\n    kube_job_status_completion_time{namespace=~\"$namespace\"}\n    - on (namespace, job_name)\n    kube_job_created{namespace=~\"$namespace\"}\n  )\n  and on (namespace, job_name) kube_job_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n)"
         }
       ],
       "fieldConfig": {
@@ -846,14 +846,14 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "count by (label_canfar_net_kind) (\n  kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n  and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n)",
-          "legendFormat": "{{label_canfar_net_kind}}",
+          "legendFormat": "{{kind}}",
           "editorMode": "code",
           "range": true,
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
-          }
+          },
+          "expr": "count by (kind) (canfar:session:info{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
         }
       ],
       "fieldConfig": {
@@ -946,14 +946,14 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "count(\n  count by (label_canfar_net_username) (\n    kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n    and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n  )\n)",
           "legendFormat": "Users",
           "editorMode": "code",
           "range": true,
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
-          }
+          },
+          "expr": "count(count by (user) (canfar:session:info{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"}))"
         }
       ],
       "fieldConfig": {
@@ -1040,36 +1040,36 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(kube_job_status_active{namespace=~\"$namespace\"}\n  and on (namespace, job_name) kube_job_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"})",
           "legendFormat": "Active",
           "editorMode": "code",
           "range": true,
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
-          }
+          },
+          "expr": "sum(kube_job_status_active{namespace=~\"$namespace\"}\n  and on (namespace, job_name) kube_job_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"})"
         },
         {
           "refId": "B",
-          "expr": "sum(kube_job_status_succeeded{namespace=~\"$namespace\"}\n  and on (namespace, job_name) kube_job_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"})",
           "legendFormat": "Succeeded",
           "editorMode": "code",
           "range": true,
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
-          }
+          },
+          "expr": "sum(kube_job_status_succeeded{namespace=~\"$namespace\"}\n  and on (namespace, job_name) kube_job_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"})"
         },
         {
           "refId": "C",
-          "expr": "sum(kube_job_status_failed{namespace=~\"$namespace\"}\n  and on (namespace, job_name) kube_job_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"})",
           "legendFormat": "Failed",
           "editorMode": "code",
           "range": true,
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
-          }
+          },
+          "expr": "sum(kube_job_status_failed{namespace=~\"$namespace\"}\n  and on (namespace, job_name) kube_job_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"})"
         }
       ],
       "fieldConfig": {
@@ -1205,47 +1205,47 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "quantile(0.5,\n  (\n    kube_job_status_completion_time{namespace=~\"$namespace\"}\n    - on (namespace, job_name)\n    kube_job_created{namespace=~\"$namespace\"}\n  )\n  and on (namespace, job_name) kube_job_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n)",
           "legendFormat": "p50",
           "editorMode": "code",
           "range": true,
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
-          }
+          },
+          "expr": "quantile(0.5,\n  (\n    kube_job_status_completion_time{namespace=~\"$namespace\"}\n    - on (namespace, job_name)\n    kube_job_created{namespace=~\"$namespace\"}\n  )\n  and on (namespace, job_name) kube_job_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n)"
         },
         {
           "refId": "B",
-          "expr": "quantile(0.75,\n  (\n    kube_job_status_completion_time{namespace=~\"$namespace\"}\n    - on (namespace, job_name)\n    kube_job_created{namespace=~\"$namespace\"}\n  )\n  and on (namespace, job_name) kube_job_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n)",
           "legendFormat": "p75",
           "editorMode": "code",
           "range": true,
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
-          }
+          },
+          "expr": "quantile(0.75,\n  (\n    kube_job_status_completion_time{namespace=~\"$namespace\"}\n    - on (namespace, job_name)\n    kube_job_created{namespace=~\"$namespace\"}\n  )\n  and on (namespace, job_name) kube_job_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n)"
         },
         {
           "refId": "C",
-          "expr": "quantile(0.9,\n  (\n    kube_job_status_completion_time{namespace=~\"$namespace\"}\n    - on (namespace, job_name)\n    kube_job_created{namespace=~\"$namespace\"}\n  )\n  and on (namespace, job_name) kube_job_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n)",
           "legendFormat": "p90",
           "editorMode": "code",
           "range": true,
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
-          }
+          },
+          "expr": "quantile(0.9,\n  (\n    kube_job_status_completion_time{namespace=~\"$namespace\"}\n    - on (namespace, job_name)\n    kube_job_created{namespace=~\"$namespace\"}\n  )\n  and on (namespace, job_name) kube_job_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n)"
         },
         {
           "refId": "D",
-          "expr": "quantile(0.99,\n  (\n    kube_job_status_completion_time{namespace=~\"$namespace\"}\n    - on (namespace, job_name)\n    kube_job_created{namespace=~\"$namespace\"}\n  )\n  and on (namespace, job_name) kube_job_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n)",
           "legendFormat": "p99",
           "editorMode": "code",
           "range": true,
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
-          }
+          },
+          "expr": "quantile(0.99,\n  (\n    kube_job_status_completion_time{namespace=~\"$namespace\"}\n    - on (namespace, job_name)\n    kube_job_created{namespace=~\"$namespace\"}\n  )\n  and on (namespace, job_name) kube_job_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n)"
         }
       ],
       "fieldConfig": {
@@ -1351,36 +1351,36 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (label_canfar_net_kind) (\n  sum by (namespace, pod) (kube_pod_container_resource_requests{namespace=~\"$namespace\", resource=\"cpu\"})\n  * on (namespace, pod) group_left (label_canfar_net_kind)\n  max by (namespace, pod, label_canfar_net_kind) (\n    kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n    and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n  )\n)",
-          "legendFormat": "{{label_canfar_net_kind}} requested",
+          "legendFormat": "{{kind}} requested",
           "editorMode": "code",
           "range": true,
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
-          }
+          },
+          "expr": "sum by (kind) (canfar:session:cpu_requested_cores{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
         },
         {
           "refId": "B",
-          "expr": "sum (\n  sum by (namespace, pod) (kube_pod_container_resource_limits{namespace=~\"$namespace\", resource=\"cpu\"})\n  * on (namespace, pod) group_left (label_canfar_net_kind)\n  max by (namespace, pod, label_canfar_net_kind) (\n    kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n    and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n  )\n)",
           "legendFormat": "limit",
           "editorMode": "code",
           "range": true,
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
-          }
+          },
+          "expr": "sum(canfar:session:cpu_limit_cores{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
         },
         {
           "refId": "C",
-          "expr": "sum (\n  sum by (namespace, pod) (rate(container_cpu_usage_seconds_total{namespace=~\"$namespace\", container!=\"\", container!=\"POD\"}[$__rate_interval]))\n  * on (namespace, pod) group_left (label_canfar_net_kind)\n  max by (namespace, pod, label_canfar_net_kind) (\n    kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n    and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n  )\n)",
           "legendFormat": "used",
           "editorMode": "code",
           "range": true,
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
-          }
+          },
+          "expr": "sum(canfar:session:cpu_used_cores{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
         }
       ],
       "fieldConfig": {
@@ -1491,36 +1491,36 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (label_canfar_net_kind) (\n  sum by (namespace, pod) (kube_pod_container_resource_requests{namespace=~\"$namespace\", resource=\"memory\"})\n  * on (namespace, pod) group_left (label_canfar_net_kind)\n  max by (namespace, pod, label_canfar_net_kind) (\n    kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n    and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n  )\n)",
-          "legendFormat": "{{label_canfar_net_kind}} requested",
+          "legendFormat": "{{kind}} requested",
           "editorMode": "code",
           "range": true,
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
-          }
+          },
+          "expr": "sum by (kind) (canfar:session:memory_requested_bytes{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
         },
         {
           "refId": "B",
-          "expr": "sum (\n  sum by (namespace, pod) (kube_pod_container_resource_limits{namespace=~\"$namespace\", resource=\"memory\"})\n  * on (namespace, pod) group_left (label_canfar_net_kind)\n  max by (namespace, pod, label_canfar_net_kind) (\n    kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n    and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n  )\n)",
           "legendFormat": "limit",
           "editorMode": "code",
           "range": true,
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
-          }
+          },
+          "expr": "sum(canfar:session:memory_limit_bytes{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
         },
         {
           "refId": "C",
-          "expr": "sum (\n  sum by (namespace, pod) (container_memory_working_set_bytes{namespace=~\"$namespace\", container!=\"\", container!=\"POD\"})\n  * on (namespace, pod) group_left (label_canfar_net_kind)\n  max by (namespace, pod, label_canfar_net_kind) (\n    kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n    and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n  )\n)",
           "legendFormat": "used",
           "editorMode": "code",
           "range": true,
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
-          }
+          },
+          "expr": "sum(canfar:session:memory_used_bytes{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
         }
       ],
       "fieldConfig": {
@@ -1631,7 +1631,6 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "count by (label_canfar_net_kind) (\n  kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n  and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n)",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": false,
@@ -1640,11 +1639,11 @@
             "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
-          "format": "table"
+          "format": "table",
+          "expr": "count by (kind) (canfar:session:info{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
         },
         {
           "refId": "B",
-          "expr": "sum by (label_canfar_net_kind) (\n  sum by (namespace, pod) (kube_pod_container_resource_requests{namespace=~\"$namespace\", resource=\"cpu\"})\n  * on (namespace, pod) group_left (label_canfar_net_kind)\n  max by (namespace, pod, label_canfar_net_kind) (\n    kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n    and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n  )\n)",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": false,
@@ -1653,11 +1652,11 @@
             "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
-          "format": "table"
+          "format": "table",
+          "expr": "sum by (kind) (canfar:session:cpu_requested_cores{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
         },
         {
           "refId": "C",
-          "expr": "sum by (label_canfar_net_kind) (\n  sum by (namespace, pod) (kube_pod_container_resource_limits{namespace=~\"$namespace\", resource=\"cpu\"})\n  * on (namespace, pod) group_left (label_canfar_net_kind)\n  max by (namespace, pod, label_canfar_net_kind) (\n    kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n    and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n  )\n)",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": false,
@@ -1666,11 +1665,11 @@
             "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
-          "format": "table"
+          "format": "table",
+          "expr": "sum by (kind) (canfar:session:cpu_limit_cores{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
         },
         {
           "refId": "D",
-          "expr": "sum by (label_canfar_net_kind) (\n  sum by (namespace, pod) (rate(container_cpu_usage_seconds_total{namespace=~\"$namespace\", container!=\"\", container!=\"POD\"}[$__rate_interval]))\n  * on (namespace, pod) group_left (label_canfar_net_kind)\n  max by (namespace, pod, label_canfar_net_kind) (\n    kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n    and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n  )\n)",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": false,
@@ -1679,11 +1678,11 @@
             "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
-          "format": "table"
+          "format": "table",
+          "expr": "sum by (kind) (canfar:session:cpu_used_cores{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
         },
         {
           "refId": "E",
-          "expr": "sum by (label_canfar_net_kind) (\n  sum by (namespace, pod) (kube_pod_container_resource_requests{namespace=~\"$namespace\", resource=\"memory\"})\n  * on (namespace, pod) group_left (label_canfar_net_kind)\n  max by (namespace, pod, label_canfar_net_kind) (\n    kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n    and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n  )\n)",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": false,
@@ -1692,11 +1691,11 @@
             "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
-          "format": "table"
+          "format": "table",
+          "expr": "sum by (kind) (canfar:session:memory_requested_bytes{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
         },
         {
           "refId": "F",
-          "expr": "sum by (label_canfar_net_kind) (\n  sum by (namespace, pod) (kube_pod_container_resource_limits{namespace=~\"$namespace\", resource=\"memory\"})\n  * on (namespace, pod) group_left (label_canfar_net_kind)\n  max by (namespace, pod, label_canfar_net_kind) (\n    kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n    and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n  )\n)",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": false,
@@ -1705,11 +1704,11 @@
             "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
-          "format": "table"
+          "format": "table",
+          "expr": "sum by (kind) (canfar:session:memory_limit_bytes{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
         },
         {
           "refId": "G",
-          "expr": "sum by (label_canfar_net_kind) (\n  sum by (namespace, pod) (container_memory_working_set_bytes{namespace=~\"$namespace\", container!=\"\", container!=\"POD\"})\n  * on (namespace, pod) group_left (label_canfar_net_kind)\n  max by (namespace, pod, label_canfar_net_kind) (\n    kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n    and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n  )\n)",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": false,
@@ -1718,7 +1717,8 @@
             "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
-          "format": "table"
+          "format": "table",
+          "expr": "sum by (kind) (canfar:session:memory_used_bytes{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
         }
       ],
       "fieldConfig": {
@@ -1869,7 +1869,7 @@
               "Time": true
             },
             "renameByName": {
-              "label_canfar_net_kind": "Session kind",
+              "kind": "Session kind",
               "Value #A": "Sessions",
               "Value #B": "Cores requested",
               "Value #C": "Cores limit",
@@ -1912,7 +1912,6 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "count by (label_canfar_net_username) (\n  kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n  and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n)",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": false,
@@ -1921,11 +1920,11 @@
             "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
-          "format": "table"
+          "format": "table",
+          "expr": "count by (user) (canfar:session:info{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
         },
         {
           "refId": "B",
-          "expr": "sum by (label_canfar_net_username) (\n  (\n    sum by (namespace, pod) (kube_pod_container_resource_requests{namespace=~\"$namespace\", resource=\"cpu\"})\n    and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n  )\n  * on (namespace, pod) group_left (label_canfar_net_username)\n  kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n)",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": false,
@@ -1934,11 +1933,11 @@
             "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
-          "format": "table"
+          "format": "table",
+          "expr": "sum by (user) (canfar:session:cpu_requested_cores{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
         },
         {
           "refId": "C",
-          "expr": "sum by (label_canfar_net_username) (\n  (\n    sum by (namespace, pod) (rate(container_cpu_usage_seconds_total{namespace=~\"$namespace\", container!=\"\", container!=\"POD\"}[$__rate_interval]))\n    and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n  )\n  * on (namespace, pod) group_left (label_canfar_net_username)\n  kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n)",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": false,
@@ -1947,11 +1946,11 @@
             "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
-          "format": "table"
+          "format": "table",
+          "expr": "sum by (user) (canfar:session:cpu_used_cores{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
         },
         {
           "refId": "D",
-          "expr": "(\n  sum by (label_canfar_net_username) (\n    (\n      sum by (namespace, pod) (rate(container_cpu_usage_seconds_total{namespace=~\"$namespace\", container!=\"\", container!=\"POD\"}[$__rate_interval]))\n      and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n    )\n    * on (namespace, pod) group_left (label_canfar_net_username)\n    kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n  )\n)\n/\n(\n  sum by (label_canfar_net_username) (\n    (\n      sum by (namespace, pod) (kube_pod_container_resource_requests{namespace=~\"$namespace\", resource=\"cpu\"})\n      and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n    )\n    * on (namespace, pod) group_left (label_canfar_net_username)\n    kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n  )\n)",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": false,
@@ -1960,11 +1959,11 @@
             "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
-          "format": "table"
+          "format": "table",
+          "expr": "sum by (user) (canfar:session:cpu_used_cores{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})\n/\nsum by (user) (canfar:session:cpu_requested_cores{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
         },
         {
           "refId": "E",
-          "expr": "sum by (label_canfar_net_username) (\n  (\n    sum by (namespace, pod) (kube_pod_container_resource_requests{namespace=~\"$namespace\", resource=\"memory\"})\n    and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n  )\n  * on (namespace, pod) group_left (label_canfar_net_username)\n  kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n)",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": false,
@@ -1973,11 +1972,11 @@
             "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
-          "format": "table"
+          "format": "table",
+          "expr": "sum by (user) (canfar:session:memory_requested_bytes{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
         },
         {
           "refId": "F",
-          "expr": "sum by (label_canfar_net_username) (\n  (\n    sum by (namespace, pod) (container_memory_working_set_bytes{namespace=~\"$namespace\", container!=\"\", container!=\"POD\"})\n    and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n  )\n  * on (namespace, pod) group_left (label_canfar_net_username)\n  kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n)",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": false,
@@ -1986,11 +1985,11 @@
             "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
-          "format": "table"
+          "format": "table",
+          "expr": "sum by (user) (canfar:session:memory_used_bytes{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
         },
         {
           "refId": "G",
-          "expr": "(\n  sum by (label_canfar_net_username) (\n    (\n      sum by (namespace, pod) (container_memory_working_set_bytes{namespace=~\"$namespace\", container!=\"\", container!=\"POD\"})\n      and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n    )\n    * on (namespace, pod) group_left (label_canfar_net_username)\n    kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n  )\n)\n/\n(\n  sum by (label_canfar_net_username) (\n    (\n      sum by (namespace, pod) (kube_pod_container_resource_requests{namespace=~\"$namespace\", resource=\"memory\"})\n      and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n    )\n    * on (namespace, pod) group_left (label_canfar_net_username)\n    kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n  )\n)",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": false,
@@ -1999,11 +1998,11 @@
             "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
-          "format": "table"
+          "format": "table",
+          "expr": "sum by (user) (canfar:session:memory_used_bytes{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})\n/\nsum by (user) (canfar:session:memory_requested_bytes{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
         },
         {
           "refId": "H",
-          "expr": "sum by (label_canfar_net_username) (\n  (\n    sum by (namespace, pod) (kube_pod_container_resource_requests{namespace=~\"$namespace\", resource=\"nvidia_com_gpu\"})\n    and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n  )\n  * on (namespace, pod) group_left (label_canfar_net_username)\n  kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n)",
           "editorMode": "code",
           "range": false,
           "datasource": {
@@ -2011,7 +2010,8 @@
             "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
-          "format": "table"
+          "format": "table",
+          "expr": "sum by (user) (canfar:session:gpu_requested{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
         }
       ],
       "fieldConfig": {
@@ -2288,7 +2288,7 @@
         {
           "id": "joinByField",
           "options": {
-            "byField": "label_canfar_net_username",
+            "byField": "user",
             "mode": "outer"
           }
         },
@@ -2296,7 +2296,7 @@
           "id": "organize",
           "options": {
             "renameByName": {
-              "label_canfar_net_username": "User",
+              "user": "User",
               "Value #A": "Sessions",
               "Value #B": "CPU requested",
               "Value #C": "CPU used",
@@ -2318,7 +2318,7 @@
               "Time 8": true
             },
             "indexByName": {
-              "label_canfar_net_username": 0,
+              "user": 0,
               "Value #A": 1,
               "Value #B": 2,
               "Value #C": 3,
@@ -2350,7 +2350,6 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "count by (label_canfar_net_kind) (\n  kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n  and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n)",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": false,
@@ -2359,11 +2358,11 @@
             "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
-          "format": "table"
+          "format": "table",
+          "expr": "count by (kind) (canfar:session:info{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
         },
         {
           "refId": "B",
-          "expr": "sum by (label_canfar_net_kind) (\n  (\n    sum by (namespace, pod) (kube_pod_container_resource_requests{namespace=~\"$namespace\", resource=\"cpu\"})\n    and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n  )\n  * on (namespace, pod) group_left (label_canfar_net_kind)\n  kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n)",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": false,
@@ -2372,11 +2371,11 @@
             "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
-          "format": "table"
+          "format": "table",
+          "expr": "sum by (kind) (canfar:session:cpu_requested_cores{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
         },
         {
           "refId": "C",
-          "expr": "sum by (label_canfar_net_kind) (\n  (\n    sum by (namespace, pod) (rate(container_cpu_usage_seconds_total{namespace=~\"$namespace\", container!=\"\", container!=\"POD\"}[$__rate_interval]))\n    and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n  )\n  * on (namespace, pod) group_left (label_canfar_net_kind)\n  kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n)",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": false,
@@ -2385,11 +2384,11 @@
             "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
-          "format": "table"
+          "format": "table",
+          "expr": "sum by (kind) (canfar:session:cpu_used_cores{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
         },
         {
           "refId": "D",
-          "expr": "(\n  sum by (label_canfar_net_kind) (\n    (\n      sum by (namespace, pod) (rate(container_cpu_usage_seconds_total{namespace=~\"$namespace\", container!=\"\", container!=\"POD\"}[$__rate_interval]))\n      and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n    )\n    * on (namespace, pod) group_left (label_canfar_net_kind)\n    kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n  )\n)\n/\n(\n  sum by (label_canfar_net_kind) (\n    (\n      sum by (namespace, pod) (kube_pod_container_resource_requests{namespace=~\"$namespace\", resource=\"cpu\"})\n      and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n    )\n    * on (namespace, pod) group_left (label_canfar_net_kind)\n    kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n  )\n)",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": false,
@@ -2398,11 +2397,11 @@
             "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
-          "format": "table"
+          "format": "table",
+          "expr": "sum by (kind) (canfar:session:cpu_used_cores{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})\n/\nsum by (kind) (canfar:session:cpu_requested_cores{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
         },
         {
           "refId": "E",
-          "expr": "sum by (label_canfar_net_kind) (\n  (\n    sum by (namespace, pod) (kube_pod_container_resource_requests{namespace=~\"$namespace\", resource=\"memory\"})\n    and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n  )\n  * on (namespace, pod) group_left (label_canfar_net_kind)\n  kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n)",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": false,
@@ -2411,11 +2410,11 @@
             "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
-          "format": "table"
+          "format": "table",
+          "expr": "sum by (kind) (canfar:session:memory_requested_bytes{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
         },
         {
           "refId": "F",
-          "expr": "sum by (label_canfar_net_kind) (\n  (\n    sum by (namespace, pod) (container_memory_working_set_bytes{namespace=~\"$namespace\", container!=\"\", container!=\"POD\"})\n    and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n  )\n  * on (namespace, pod) group_left (label_canfar_net_kind)\n  kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n)",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": false,
@@ -2424,11 +2423,11 @@
             "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
-          "format": "table"
+          "format": "table",
+          "expr": "sum by (kind) (canfar:session:memory_used_bytes{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
         },
         {
           "refId": "G",
-          "expr": "(\n  sum by (label_canfar_net_kind) (\n    (\n      sum by (namespace, pod) (container_memory_working_set_bytes{namespace=~\"$namespace\", container!=\"\", container!=\"POD\"})\n      and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n    )\n    * on (namespace, pod) group_left (label_canfar_net_kind)\n    kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n  )\n)\n/\n(\n  sum by (label_canfar_net_kind) (\n    (\n      sum by (namespace, pod) (kube_pod_container_resource_requests{namespace=~\"$namespace\", resource=\"memory\"})\n      and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n    )\n    * on (namespace, pod) group_left (label_canfar_net_kind)\n    kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n  )\n)",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": false,
@@ -2437,11 +2436,11 @@
             "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
-          "format": "table"
+          "format": "table",
+          "expr": "sum by (kind) (canfar:session:memory_used_bytes{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})\n/\nsum by (kind) (canfar:session:memory_requested_bytes{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
         },
         {
           "refId": "H",
-          "expr": "sum by (label_canfar_net_kind) (\n  (\n    sum by (namespace, pod) (kube_pod_container_resource_requests{namespace=~\"$namespace\", resource=\"nvidia_com_gpu\"})\n    and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n  )\n  * on (namespace, pod) group_left (label_canfar_net_kind)\n  kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n)",
           "editorMode": "code",
           "range": false,
           "datasource": {
@@ -2449,7 +2448,8 @@
             "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
-          "format": "table"
+          "format": "table",
+          "expr": "sum by (kind) (canfar:session:gpu_requested{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
         }
       ],
       "fieldConfig": {
@@ -2726,7 +2726,7 @@
         {
           "id": "joinByField",
           "options": {
-            "byField": "label_canfar_net_kind",
+            "byField": "kind",
             "mode": "outer"
           }
         },
@@ -2734,7 +2734,7 @@
           "id": "organize",
           "options": {
             "renameByName": {
-              "label_canfar_net_kind": "Session kind",
+              "kind": "Session kind",
               "Value #A": "Sessions",
               "Value #B": "CPU requested",
               "Value #C": "CPU used",
@@ -2756,7 +2756,7 @@
               "Time 8": true
             },
             "indexByName": {
-              "label_canfar_net_kind": 0,
+              "kind": 0,
               "Value #A": 1,
               "Value #B": 2,
               "Value #C": 3,
@@ -2805,14 +2805,14 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "count by (label_canfar_net_kind) (\n  kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n  and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n)",
-          "legendFormat": "{{label_canfar_net_kind}}",
+          "legendFormat": "{{kind}}",
           "editorMode": "code",
           "range": true,
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
-          }
+          },
+          "expr": "count by (kind) (canfar:session:info{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
         }
       ],
       "fieldConfig": {
@@ -2874,8 +2874,8 @@
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
           },
-          "legendFormat": "{{label_canfar_net_flavor}}",
-          "expr": "count by (label_canfar_net_flavor) (\n  kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n  and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n)"
+          "legendFormat": "{{flavor}}",
+          "expr": "count by (flavor) (canfar:session:info{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
         }
       ],
       "fieldConfig": {
@@ -2937,8 +2937,8 @@
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
           },
-          "legendFormat": "{{label_canfar_net_accelerator}}",
-          "expr": "count by (label_canfar_net_accelerator) (\n  kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n  and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n)"
+          "legendFormat": "{{accelerator}}",
+          "expr": "count by (accelerator) (canfar:session:info{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
         }
       ],
       "fieldConfig": {
@@ -2999,14 +2999,14 @@
           "targets": [
             {
               "refId": "A",
-              "expr": "sum(\n  (\n    sum by (namespace, pod) (kube_pod_container_resource_requests{namespace=~\"$namespace\", resource=\"nvidia_com_gpu\"})\n    and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n  )\n  and on (namespace, pod) kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n)\nor vector(0)",
               "legendFormat": "__auto",
               "editorMode": "code",
               "range": true,
               "datasource": {
                 "type": "prometheus",
                 "uid": "__CANFAR_DS_UID__"
-              }
+              },
+              "expr": "sum(canfar:session:gpu_requested{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})\nor vector(0)"
             }
           ],
           "options": {
@@ -3064,14 +3064,14 @@
           "targets": [
             {
               "refId": "A",
-              "expr": "sum by (label_canfar_net_kind) (\n  (\n    sum by (namespace, pod) (kube_pod_container_resource_requests{namespace=~\"$namespace\", resource=\"nvidia_com_gpu\"})\n    and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n  )\n  * on (namespace, pod) group_left (label_canfar_net_kind)\n  kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n)",
-              "legendFormat": "{{label_canfar_net_kind}}",
+              "legendFormat": "{{kind}}",
               "editorMode": "code",
               "range": true,
               "datasource": {
                 "type": "prometheus",
                 "uid": "__CANFAR_DS_UID__"
-              }
+              },
+              "expr": "sum by (kind) (canfar:session:gpu_requested{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
             }
           ],
           "options": {
@@ -3161,14 +3161,14 @@
           "targets": [
             {
               "refId": "A",
-              "expr": "topk(10,\nsum by (label_canfar_net_username) (\n  (\n    sum by (namespace, pod) (kube_pod_container_resource_requests{namespace=~\"$namespace\", resource=\"nvidia_com_gpu\"})\n    and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n  )\n  * on (namespace, pod) group_left (label_canfar_net_username)\n  kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n)\n)",
-              "legendFormat": "{{label_canfar_net_username}}",
+              "legendFormat": "{{user}}",
               "editorMode": "code",
               "range": true,
               "datasource": {
                 "type": "prometheus",
                 "uid": "__CANFAR_DS_UID__"
-              }
+              },
+              "expr": "topk(10, sum by (user) (canfar:session:gpu_requested{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"}))"
             }
           ],
           "options": {
@@ -3276,14 +3276,14 @@
           "targets": [
             {
               "refId": "A",
-              "expr": "count(\n  (\n    (\n      sum by (namespace, pod) (rate(container_cpu_usage_seconds_total{namespace=~\"$namespace\", container!=\"\", container!=\"POD\"}[$__rate_interval]))\n    )\n    / on (namespace, pod)\n    (\n      sum by (namespace, pod) (kube_pod_container_resource_requests{namespace=~\"$namespace\", resource=\"cpu\"})\n    )\n  ) < $low_efficiency_threshold\n  and on (namespace, pod) kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n  and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n)\nor vector(0)",
               "legendFormat": "__auto",
               "editorMode": "code",
               "range": true,
               "datasource": {
                 "type": "prometheus",
                 "uid": "__CANFAR_DS_UID__"
-              }
+              },
+              "expr": "count(\n  canfar:session:cpu_used_cores{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"}\n    / on (namespace, pod) canfar:session:cpu_requested_cores{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"}\n  < $low_efficiency_threshold\n)\nor vector(0)"
             }
           ],
           "fieldConfig": {
@@ -3349,14 +3349,14 @@
           "targets": [
             {
               "refId": "A",
-              "expr": "count(\n  (\n    (\n      sum by (namespace, pod) (container_memory_working_set_bytes{namespace=~\"$namespace\", container!=\"\", container!=\"POD\"})\n    )\n    / on (namespace, pod)\n    (\n      sum by (namespace, pod) (kube_pod_container_resource_requests{namespace=~\"$namespace\", resource=\"memory\"})\n    )\n  ) < $low_efficiency_threshold\n  and on (namespace, pod) kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n  and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n)\nor vector(0)",
               "legendFormat": "__auto",
               "editorMode": "code",
               "range": true,
               "datasource": {
                 "type": "prometheus",
                 "uid": "__CANFAR_DS_UID__"
-              }
+              },
+              "expr": "count(\n  canfar:session:memory_used_bytes{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"}\n    / on (namespace, pod) canfar:session:memory_requested_bytes{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"}\n  < $low_efficiency_threshold\n)\nor vector(0)"
             }
           ],
           "fieldConfig": {
@@ -3440,14 +3440,14 @@
           "targets": [
             {
               "refId": "A",
-              "expr": "(\n  sum(\n    (\n      sum by (namespace, pod) (rate(container_cpu_usage_seconds_total{namespace=~\"$namespace\", container!=\"\", container!=\"POD\"}[$__rate_interval]))\n    )\n    and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n    and on (namespace, pod) kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n  )\n)\n/\n(\n  sum(\n    (\n      sum by (namespace, pod) (kube_pod_container_resource_requests{namespace=~\"$namespace\", resource=\"cpu\"})\n    )\n    and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n    and on (namespace, pod) kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n  )\n)",
               "legendFormat": "__auto",
               "editorMode": "code",
               "range": true,
               "datasource": {
                 "type": "prometheus",
                 "uid": "__CANFAR_DS_UID__"
-              }
+              },
+              "expr": "sum(canfar:session:cpu_used_cores{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})\n/\nsum(canfar:session:cpu_requested_cores{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
             }
           ],
           "fieldConfig": {
@@ -3517,14 +3517,14 @@
           "targets": [
             {
               "refId": "A",
-              "expr": "(\n  sum(\n    (\n      sum by (namespace, pod) (container_memory_working_set_bytes{namespace=~\"$namespace\", container!=\"\", container!=\"POD\"})\n    )\n    and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n    and on (namespace, pod) kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n  )\n)\n/\n(\n  sum(\n    (\n      sum by (namespace, pod) (kube_pod_container_resource_requests{namespace=~\"$namespace\", resource=\"memory\"})\n    )\n    and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n    and on (namespace, pod) kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n  )\n)",
               "legendFormat": "__auto",
               "editorMode": "code",
               "range": true,
               "datasource": {
                 "type": "prometheus",
                 "uid": "__CANFAR_DS_UID__"
-              }
+              },
+              "expr": "sum(canfar:session:memory_used_bytes{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})\n/\nsum(canfar:session:memory_requested_bytes{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
             }
           ],
           "fieldConfig": {
@@ -3594,14 +3594,14 @@
           "targets": [
             {
               "refId": "A",
-              "expr": "(\n  sum by (label_canfar_net_kind) (\n    (\n      sum by (namespace, pod) (rate(container_cpu_usage_seconds_total{namespace=~\"$namespace\", container!=\"\", container!=\"POD\"}[$__rate_interval]))\n      and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n    )\n    * on (namespace, pod) group_left (label_canfar_net_kind)\n    kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n  )\n)\n/\n(\n  sum by (label_canfar_net_kind) (\n    (\n      sum by (namespace, pod) (kube_pod_container_resource_requests{namespace=~\"$namespace\", resource=\"cpu\"})\n      and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n    )\n    * on (namespace, pod) group_left (label_canfar_net_kind)\n    kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n  )\n)",
-              "legendFormat": "{{label_canfar_net_kind}}",
+              "legendFormat": "{{kind}}",
               "editorMode": "code",
               "range": true,
               "datasource": {
                 "type": "prometheus",
                 "uid": "__CANFAR_DS_UID__"
-              }
+              },
+              "expr": "sum by (kind) (canfar:session:cpu_used_cores{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})\n/\nsum by (kind) (canfar:session:cpu_requested_cores{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
             }
           ],
           "fieldConfig": {
@@ -3702,14 +3702,14 @@
           "targets": [
             {
               "refId": "A",
-              "expr": "(\n  sum by (label_canfar_net_kind) (\n    (\n      sum by (namespace, pod) (container_memory_working_set_bytes{namespace=~\"$namespace\", container!=\"\", container!=\"POD\"})\n      and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n    )\n    * on (namespace, pod) group_left (label_canfar_net_kind)\n    kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n  )\n)\n/\n(\n  sum by (label_canfar_net_kind) (\n    (\n      sum by (namespace, pod) (kube_pod_container_resource_requests{namespace=~\"$namespace\", resource=\"memory\"})\n      and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n    )\n    * on (namespace, pod) group_left (label_canfar_net_kind)\n    kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n  )\n)",
-              "legendFormat": "{{label_canfar_net_kind}}",
+              "legendFormat": "{{kind}}",
               "editorMode": "code",
               "range": true,
               "datasource": {
                 "type": "prometheus",
                 "uid": "__CANFAR_DS_UID__"
-              }
+              },
+              "expr": "sum by (kind) (canfar:session:memory_used_bytes{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})\n/\nsum by (kind) (canfar:session:memory_requested_bytes{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
             }
           ],
           "fieldConfig": {
@@ -3828,7 +3828,6 @@
           "targets": [
             {
               "refId": "A",
-              "expr": "count_values without (namespace, pod) (\"cores\",\n  clamp_max(ceil(\n      (\n        sum by (namespace, pod) (kube_pod_container_resource_requests{namespace=~\"$namespace\", resource=\"cpu\"})\n      )\n      and on (namespace, pod) kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n      and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n    ), 64)\n)",
               "editorMode": "code",
               "range": false,
               "datasource": {
@@ -3836,7 +3835,8 @@
                 "uid": "__CANFAR_DS_UID__"
               },
               "instant": true,
-              "format": "table"
+              "format": "table",
+              "expr": "count_values(\"cores\", clamp_max(ceil(canfar:session:cpu_requested_cores{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"}), 64))"
             }
           ],
           "fieldConfig": {
@@ -3973,7 +3973,6 @@
           "targets": [
             {
               "refId": "A",
-              "expr": "count_values without (namespace, pod) (\"gib\",\n  clamp_max(2 * ceil(\n      (\n        (\n          sum by (namespace, pod) (kube_pod_container_resource_requests{namespace=~\"$namespace\", resource=\"memory\"})\n        )\n        and on (namespace, pod) kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n        and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n      )\n      / (2 * 1024^3)\n    ), 256)\n)",
               "editorMode": "code",
               "range": false,
               "datasource": {
@@ -3981,7 +3980,8 @@
                 "uid": "__CANFAR_DS_UID__"
               },
               "instant": true,
-              "format": "table"
+              "format": "table",
+              "expr": "count_values(\"gib\", clamp_max(2 * ceil(canfar:session:memory_requested_bytes{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"} / (2 * 1024^3)), 256))"
             }
           ],
           "fieldConfig": {
@@ -4118,14 +4118,14 @@
           "targets": [
             {
               "refId": "A",
-              "expr": "count_values without (namespace, pod) (\"cores\",\n  clamp_max(ceil(\n      (\n        sum by (namespace, pod) (kube_pod_container_resource_requests{namespace=~\"$namespace\", resource=\"cpu\"})\n      )\n      and on (namespace, pod) kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n      and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n    ), 64)\n)",
               "legendFormat": "{{cores}}",
               "editorMode": "code",
               "range": true,
               "datasource": {
                 "type": "prometheus",
                 "uid": "__CANFAR_DS_UID__"
-              }
+              },
+              "expr": "count_values(\"cores\", clamp_max(ceil(canfar:session:cpu_requested_cores{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"}), 64))"
             }
           ],
           "fieldConfig": {
@@ -4198,14 +4198,14 @@
           "targets": [
             {
               "refId": "A",
-              "expr": "count_values without (namespace, pod) (\"gib\",\n  clamp_max(2 * ceil(\n      (\n        (\n          sum by (namespace, pod) (kube_pod_container_resource_requests{namespace=~\"$namespace\", resource=\"memory\"})\n        )\n        and on (namespace, pod) kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n        and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n      )\n      / (2 * 1024^3)\n    ), 256)\n)",
               "legendFormat": "{{gib}}",
               "editorMode": "code",
               "range": true,
               "datasource": {
                 "type": "prometheus",
                 "uid": "__CANFAR_DS_UID__"
-              }
+              },
+              "expr": "count_values(\"gib\", clamp_max(2 * ceil(canfar:session:memory_requested_bytes{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"} / (2 * 1024^3)), 256))"
             }
           ],
           "fieldConfig": {
@@ -4296,7 +4296,6 @@
           "targets": [
             {
               "refId": "A",
-              "expr": "count by (label_canfar_net_username) (\n  kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n  and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n)",
               "legendFormat": "__auto",
               "editorMode": "code",
               "range": false,
@@ -4305,11 +4304,11 @@
                 "uid": "__CANFAR_DS_UID__"
               },
               "instant": true,
-              "format": "table"
+              "format": "table",
+              "expr": "count by (user) (canfar:session:info{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
             },
             {
               "refId": "B",
-              "expr": "sum by (label_canfar_net_username) (\n  (\n    sum by (namespace, pod) (kube_pod_container_resource_requests{namespace=~\"$namespace\", resource=\"cpu\"})\n    and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n  )\n  * on (namespace, pod) group_left (label_canfar_net_username)\n  kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n)",
               "legendFormat": "__auto",
               "editorMode": "code",
               "range": false,
@@ -4318,11 +4317,11 @@
                 "uid": "__CANFAR_DS_UID__"
               },
               "instant": true,
-              "format": "table"
+              "format": "table",
+              "expr": "sum by (user) (canfar:session:cpu_requested_cores{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
             },
             {
               "refId": "C",
-              "expr": "sum by (label_canfar_net_username) (\n  (\n    sum by (namespace, pod) (rate(container_cpu_usage_seconds_total{namespace=~\"$namespace\", container!=\"\", container!=\"POD\"}[$__rate_interval]))\n    and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n  )\n  * on (namespace, pod) group_left (label_canfar_net_username)\n  kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n)",
               "legendFormat": "__auto",
               "editorMode": "code",
               "range": false,
@@ -4331,11 +4330,11 @@
                 "uid": "__CANFAR_DS_UID__"
               },
               "instant": true,
-              "format": "table"
+              "format": "table",
+              "expr": "sum by (user) (canfar:session:cpu_used_cores{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
             },
             {
               "refId": "D",
-              "expr": "(\n  sum by (label_canfar_net_username) (\n    (\n      sum by (namespace, pod) (rate(container_cpu_usage_seconds_total{namespace=~\"$namespace\", container!=\"\", container!=\"POD\"}[$__rate_interval]))\n      and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n    )\n    * on (namespace, pod) group_left (label_canfar_net_username)\n    kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n  )\n)\n/\n(\n  sum by (label_canfar_net_username) (\n    (\n      sum by (namespace, pod) (kube_pod_container_resource_requests{namespace=~\"$namespace\", resource=\"cpu\"})\n      and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n    )\n    * on (namespace, pod) group_left (label_canfar_net_username)\n    kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n  )\n)",
               "legendFormat": "__auto",
               "editorMode": "code",
               "range": false,
@@ -4344,11 +4343,11 @@
                 "uid": "__CANFAR_DS_UID__"
               },
               "instant": true,
-              "format": "table"
+              "format": "table",
+              "expr": "sum by (user) (canfar:session:cpu_used_cores{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})\n/\nsum by (user) (canfar:session:cpu_requested_cores{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
             },
             {
               "refId": "E",
-              "expr": "sum by (label_canfar_net_username) (\n  (\n    sum by (namespace, pod) (kube_pod_container_resource_requests{namespace=~\"$namespace\", resource=\"memory\"})\n    and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n  )\n  * on (namespace, pod) group_left (label_canfar_net_username)\n  kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n)",
               "legendFormat": "__auto",
               "editorMode": "code",
               "range": false,
@@ -4357,11 +4356,11 @@
                 "uid": "__CANFAR_DS_UID__"
               },
               "instant": true,
-              "format": "table"
+              "format": "table",
+              "expr": "sum by (user) (canfar:session:memory_requested_bytes{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
             },
             {
               "refId": "F",
-              "expr": "sum by (label_canfar_net_username) (\n  (\n    sum by (namespace, pod) (container_memory_working_set_bytes{namespace=~\"$namespace\", container!=\"\", container!=\"POD\"})\n    and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n  )\n  * on (namespace, pod) group_left (label_canfar_net_username)\n  kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n)",
               "legendFormat": "__auto",
               "editorMode": "code",
               "range": false,
@@ -4370,11 +4369,11 @@
                 "uid": "__CANFAR_DS_UID__"
               },
               "instant": true,
-              "format": "table"
+              "format": "table",
+              "expr": "sum by (user) (canfar:session:memory_used_bytes{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
             },
             {
               "refId": "G",
-              "expr": "(\n  sum by (label_canfar_net_username) (\n    (\n      sum by (namespace, pod) (container_memory_working_set_bytes{namespace=~\"$namespace\", container!=\"\", container!=\"POD\"})\n      and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n    )\n    * on (namespace, pod) group_left (label_canfar_net_username)\n    kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n  )\n)\n/\n(\n  sum by (label_canfar_net_username) (\n    (\n      sum by (namespace, pod) (kube_pod_container_resource_requests{namespace=~\"$namespace\", resource=\"memory\"})\n      and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n    )\n    * on (namespace, pod) group_left (label_canfar_net_username)\n    kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n  )\n)",
               "legendFormat": "__auto",
               "editorMode": "code",
               "range": false,
@@ -4383,11 +4382,11 @@
                 "uid": "__CANFAR_DS_UID__"
               },
               "instant": true,
-              "format": "table"
+              "format": "table",
+              "expr": "sum by (user) (canfar:session:memory_used_bytes{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})\n/\nsum by (user) (canfar:session:memory_requested_bytes{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
             },
             {
               "refId": "H",
-              "expr": "sum by (label_canfar_net_username) (\n  (\n    sum by (namespace, pod) (kube_pod_container_resource_requests{namespace=~\"$namespace\", resource=\"nvidia_com_gpu\"})\n    and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n  )\n  * on (namespace, pod) group_left (label_canfar_net_username)\n  kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n)",
               "editorMode": "code",
               "range": false,
               "datasource": {
@@ -4395,7 +4394,8 @@
                 "uid": "__CANFAR_DS_UID__"
               },
               "instant": true,
-              "format": "table"
+              "format": "table",
+              "expr": "sum by (user) (canfar:session:gpu_requested{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
             }
           ],
           "fieldConfig": {
@@ -4672,7 +4672,7 @@
             {
               "id": "joinByField",
               "options": {
-                "byField": "label_canfar_net_username",
+                "byField": "user",
                 "mode": "outer"
               }
             },
@@ -4680,7 +4680,7 @@
               "id": "organize",
               "options": {
                 "renameByName": {
-                  "label_canfar_net_username": "User",
+                  "user": "User",
                   "Value #A": "Sessions",
                   "Value #B": "CPU requested",
                   "Value #C": "CPU used",
@@ -4702,7 +4702,7 @@
                   "Time 8": true
                 },
                 "indexByName": {
-                  "label_canfar_net_username": 0,
+                  "user": 0,
                   "Value #A": 1,
                   "Value #B": 2,
                   "Value #C": 3,
@@ -4752,7 +4752,6 @@
           "targets": [
             {
               "refId": "A",
-              "expr": "quantile by (label_canfar_net_kind) (0.1,\n  max_over_time(\n    (\n      (\n        sum by (namespace, pod) (kube_pod_container_resource_requests{namespace=~\"$namespace\", resource=\"cpu\"})\n      )\n      * on (namespace, pod) group_left (label_canfar_net_kind)\n      kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n    )[$__range:5m]\n  )\n)",
               "legendFormat": "__auto",
               "editorMode": "code",
               "range": false,
@@ -4761,11 +4760,11 @@
                 "uid": "__CANFAR_DS_UID__"
               },
               "instant": true,
-              "format": "table"
+              "format": "table",
+              "expr": "quantile by (kind) (0.1, max_over_time(canfar:session:cpu_requested_cores{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"}[$__range]))"
             },
             {
               "refId": "B",
-              "expr": "quantile by (label_canfar_net_kind) (0.5,\n  max_over_time(\n    (\n      (\n        sum by (namespace, pod) (kube_pod_container_resource_requests{namespace=~\"$namespace\", resource=\"cpu\"})\n      )\n      * on (namespace, pod) group_left (label_canfar_net_kind)\n      kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n    )[$__range:5m]\n  )\n)",
               "legendFormat": "__auto",
               "editorMode": "code",
               "range": false,
@@ -4774,11 +4773,11 @@
                 "uid": "__CANFAR_DS_UID__"
               },
               "instant": true,
-              "format": "table"
+              "format": "table",
+              "expr": "quantile by (kind) (0.5, max_over_time(canfar:session:cpu_requested_cores{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"}[$__range]))"
             },
             {
               "refId": "C",
-              "expr": "quantile by (label_canfar_net_kind) (0.9,\n  max_over_time(\n    (\n      (\n        sum by (namespace, pod) (kube_pod_container_resource_requests{namespace=~\"$namespace\", resource=\"cpu\"})\n      )\n      * on (namespace, pod) group_left (label_canfar_net_kind)\n      kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n    )[$__range:5m]\n  )\n)",
               "legendFormat": "__auto",
               "editorMode": "code",
               "range": false,
@@ -4787,11 +4786,11 @@
                 "uid": "__CANFAR_DS_UID__"
               },
               "instant": true,
-              "format": "table"
+              "format": "table",
+              "expr": "quantile by (kind) (0.9, max_over_time(canfar:session:cpu_requested_cores{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"}[$__range]))"
             },
             {
               "refId": "D",
-              "expr": "quantile by (label_canfar_net_kind) (0.1,\n  max_over_time(\n    (\n      (\n        sum by (namespace, pod) (rate(container_cpu_usage_seconds_total{namespace=~\"$namespace\", container!=\"\", container!=\"POD\"}[5m]))\n      )\n      * on (namespace, pod) group_left (label_canfar_net_kind)\n      kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n    )[$__range:5m]\n  )\n)",
               "legendFormat": "__auto",
               "editorMode": "code",
               "range": false,
@@ -4800,11 +4799,11 @@
                 "uid": "__CANFAR_DS_UID__"
               },
               "instant": true,
-              "format": "table"
+              "format": "table",
+              "expr": "quantile by (kind) (0.1, max_over_time(canfar:session:cpu_used_cores{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"}[$__range]))"
             },
             {
               "refId": "E",
-              "expr": "quantile by (label_canfar_net_kind) (0.5,\n  max_over_time(\n    (\n      (\n        sum by (namespace, pod) (rate(container_cpu_usage_seconds_total{namespace=~\"$namespace\", container!=\"\", container!=\"POD\"}[5m]))\n      )\n      * on (namespace, pod) group_left (label_canfar_net_kind)\n      kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n    )[$__range:5m]\n  )\n)",
               "legendFormat": "__auto",
               "editorMode": "code",
               "range": false,
@@ -4813,11 +4812,11 @@
                 "uid": "__CANFAR_DS_UID__"
               },
               "instant": true,
-              "format": "table"
+              "format": "table",
+              "expr": "quantile by (kind) (0.5, max_over_time(canfar:session:cpu_used_cores{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"}[$__range]))"
             },
             {
               "refId": "F",
-              "expr": "quantile by (label_canfar_net_kind) (0.9,\n  max_over_time(\n    (\n      (\n        sum by (namespace, pod) (rate(container_cpu_usage_seconds_total{namespace=~\"$namespace\", container!=\"\", container!=\"POD\"}[5m]))\n      )\n      * on (namespace, pod) group_left (label_canfar_net_kind)\n      kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n    )[$__range:5m]\n  )\n)",
               "legendFormat": "__auto",
               "editorMode": "code",
               "range": false,
@@ -4826,7 +4825,8 @@
                 "uid": "__CANFAR_DS_UID__"
               },
               "instant": true,
-              "format": "table"
+              "format": "table",
+              "expr": "quantile by (kind) (0.9, max_over_time(canfar:session:cpu_used_cores{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"}[$__range]))"
             }
           ],
           "fieldConfig": {
@@ -4904,7 +4904,7 @@
               {
                 "matcher": {
                   "id": "byName",
-                  "options": "label_canfar_net_kind"
+                  "options": "kind"
                 },
                 "properties": [
                   {
@@ -4933,7 +4933,7 @@
             {
               "id": "joinByField",
               "options": {
-                "byField": "label_canfar_net_kind",
+                "byField": "kind",
                 "mode": "outer"
               }
             },
@@ -4941,7 +4941,7 @@
               "id": "organize",
               "options": {
                 "renameByName": {
-                  "label_canfar_net_kind": "Session kind",
+                  "kind": "Session kind",
                   "Value #A": "p10 requested",
                   "Value #B": "p50 requested",
                   "Value #C": "p90 requested",
@@ -4959,7 +4959,7 @@
                   "Time 6": true
                 },
                 "indexByName": {
-                  "label_canfar_net_kind": 0,
+                  "kind": 0,
                   "Value #A": 1,
                   "Value #B": 2,
                   "Value #C": 3,
@@ -4989,7 +4989,6 @@
           "targets": [
             {
               "refId": "A",
-              "expr": "quantile by (label_canfar_net_kind) (0.1,\n  max_over_time(\n    (\n      (\n        sum by (namespace, pod) (kube_pod_container_resource_requests{namespace=~\"$namespace\", resource=\"memory\"})\n      )\n      * on (namespace, pod) group_left (label_canfar_net_kind)\n      kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n    )[$__range:5m]\n  )\n)",
               "legendFormat": "__auto",
               "editorMode": "code",
               "range": false,
@@ -4998,11 +4997,11 @@
                 "uid": "__CANFAR_DS_UID__"
               },
               "instant": true,
-              "format": "table"
+              "format": "table",
+              "expr": "quantile by (kind) (0.1, max_over_time(canfar:session:memory_requested_bytes{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"}[$__range]))"
             },
             {
               "refId": "B",
-              "expr": "quantile by (label_canfar_net_kind) (0.5,\n  max_over_time(\n    (\n      (\n        sum by (namespace, pod) (kube_pod_container_resource_requests{namespace=~\"$namespace\", resource=\"memory\"})\n      )\n      * on (namespace, pod) group_left (label_canfar_net_kind)\n      kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n    )[$__range:5m]\n  )\n)",
               "legendFormat": "__auto",
               "editorMode": "code",
               "range": false,
@@ -5011,11 +5010,11 @@
                 "uid": "__CANFAR_DS_UID__"
               },
               "instant": true,
-              "format": "table"
+              "format": "table",
+              "expr": "quantile by (kind) (0.5, max_over_time(canfar:session:memory_requested_bytes{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"}[$__range]))"
             },
             {
               "refId": "C",
-              "expr": "quantile by (label_canfar_net_kind) (0.9,\n  max_over_time(\n    (\n      (\n        sum by (namespace, pod) (kube_pod_container_resource_requests{namespace=~\"$namespace\", resource=\"memory\"})\n      )\n      * on (namespace, pod) group_left (label_canfar_net_kind)\n      kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n    )[$__range:5m]\n  )\n)",
               "legendFormat": "__auto",
               "editorMode": "code",
               "range": false,
@@ -5024,11 +5023,11 @@
                 "uid": "__CANFAR_DS_UID__"
               },
               "instant": true,
-              "format": "table"
+              "format": "table",
+              "expr": "quantile by (kind) (0.9, max_over_time(canfar:session:memory_requested_bytes{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"}[$__range]))"
             },
             {
               "refId": "D",
-              "expr": "quantile by (label_canfar_net_kind) (0.1,\n  max_over_time(\n    (\n      (\n        sum by (namespace, pod) (container_memory_working_set_bytes{namespace=~\"$namespace\", container!=\"\", container!=\"POD\"})\n      )\n      * on (namespace, pod) group_left (label_canfar_net_kind)\n      kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n    )[$__range:5m]\n  )\n)",
               "legendFormat": "__auto",
               "editorMode": "code",
               "range": false,
@@ -5037,11 +5036,11 @@
                 "uid": "__CANFAR_DS_UID__"
               },
               "instant": true,
-              "format": "table"
+              "format": "table",
+              "expr": "quantile by (kind) (0.1, max_over_time(canfar:session:memory_used_bytes{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"}[$__range]))"
             },
             {
               "refId": "E",
-              "expr": "quantile by (label_canfar_net_kind) (0.5,\n  max_over_time(\n    (\n      (\n        sum by (namespace, pod) (container_memory_working_set_bytes{namespace=~\"$namespace\", container!=\"\", container!=\"POD\"})\n      )\n      * on (namespace, pod) group_left (label_canfar_net_kind)\n      kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n    )[$__range:5m]\n  )\n)",
               "legendFormat": "__auto",
               "editorMode": "code",
               "range": false,
@@ -5050,11 +5049,11 @@
                 "uid": "__CANFAR_DS_UID__"
               },
               "instant": true,
-              "format": "table"
+              "format": "table",
+              "expr": "quantile by (kind) (0.5, max_over_time(canfar:session:memory_used_bytes{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"}[$__range]))"
             },
             {
               "refId": "F",
-              "expr": "quantile by (label_canfar_net_kind) (0.9,\n  max_over_time(\n    (\n      (\n        sum by (namespace, pod) (container_memory_working_set_bytes{namespace=~\"$namespace\", container!=\"\", container!=\"POD\"})\n      )\n      * on (namespace, pod) group_left (label_canfar_net_kind)\n      kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n    )[$__range:5m]\n  )\n)",
               "legendFormat": "__auto",
               "editorMode": "code",
               "range": false,
@@ -5063,7 +5062,8 @@
                 "uid": "__CANFAR_DS_UID__"
               },
               "instant": true,
-              "format": "table"
+              "format": "table",
+              "expr": "quantile by (kind) (0.9, max_over_time(canfar:session:memory_used_bytes{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"}[$__range]))"
             }
           ],
           "fieldConfig": {
@@ -5141,7 +5141,7 @@
               {
                 "matcher": {
                   "id": "byName",
-                  "options": "label_canfar_net_kind"
+                  "options": "kind"
                 },
                 "properties": [
                   {
@@ -5170,7 +5170,7 @@
             {
               "id": "joinByField",
               "options": {
-                "byField": "label_canfar_net_kind",
+                "byField": "kind",
                 "mode": "outer"
               }
             },
@@ -5178,7 +5178,7 @@
               "id": "organize",
               "options": {
                 "renameByName": {
-                  "label_canfar_net_kind": "Session kind",
+                  "kind": "Session kind",
                   "Value #A": "p10 requested",
                   "Value #B": "p50 requested",
                   "Value #C": "p90 requested",
@@ -5196,7 +5196,7 @@
                   "Time 6": true
                 },
                 "indexByName": {
-                  "label_canfar_net_kind": 0,
+                  "kind": 0,
                   "Value #A": 1,
                   "Value #B": 2,
                   "Value #C": 3,
@@ -5252,7 +5252,7 @@
                 "uid": "__CANFAR_DS_UID__"
               },
               "legendFormat": "__auto",
-              "expr": "count(\n  count by (label_canfar_net_community) (\n  kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n  and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n)\n)\nor vector(0)"
+              "expr": "count(count by (community) (canfar:session:info{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"}))\nor vector(0)"
             }
           ],
           "options": {
@@ -5318,7 +5318,7 @@
                 "uid": "__CANFAR_DS_UID__"
               },
               "legendFormat": "__auto",
-              "expr": "count(\n  count by (label_canfar_net_project) (\n  kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n  and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n)\n)\nor vector(0)"
+              "expr": "count(count by (project) (canfar:session:info{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"}))\nor vector(0)"
             }
           ],
           "options": {
@@ -5384,7 +5384,7 @@
                 "uid": "__CANFAR_DS_UID__"
               },
               "legendFormat": "__auto",
-              "expr": "count(\n  count by (label_kueue_x_k8s_io_cluster_queue_name) (\n  kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n  and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n)\n)\nor vector(0)"
+              "expr": "count(count by (cluster_queue) (canfar:session:info{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"}))\nor vector(0)"
             }
           ],
           "options": {
@@ -5450,7 +5450,7 @@
                 "uid": "__CANFAR_DS_UID__"
               },
               "legendFormat": "__auto",
-              "expr": "count(\n  count by (label_kueue_x_k8s_io_local_queue_name) (\n  kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n  and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n)\n)\nor vector(0)"
+              "expr": "count(count by (local_queue) (canfar:session:info{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"}))\nor vector(0)"
             }
           ],
           "options": {
@@ -5508,98 +5508,7 @@
           "targets": [
             {
               "refId": "A",
-              "expr": "count by (label_canfar_net_community) (\n  kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n  and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n)",
-              "legendFormat": "{{label_canfar_net_community}}",
-              "editorMode": "code",
-              "range": false,
-              "datasource": {
-                "type": "prometheus",
-                "uid": "__CANFAR_DS_UID__"
-              },
-              "instant": true,
-              "format": "table"
-            },
-            {
-              "refId": "B",
-              "expr": "sum by (label_canfar_net_community) (\n  (\n    sum by (namespace, pod) (kube_pod_container_resource_requests{namespace=~\"$namespace\", resource=\"cpu\"})\n    and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n  )\n  * on (namespace, pod) group_left (label_canfar_net_community)\n  kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n)",
-              "legendFormat": "{{label_canfar_net_community}}",
-              "editorMode": "code",
-              "range": false,
-              "datasource": {
-                "type": "prometheus",
-                "uid": "__CANFAR_DS_UID__"
-              },
-              "instant": true,
-              "format": "table"
-            },
-            {
-              "refId": "C",
-              "expr": "sum by (label_canfar_net_community) (\n  (\n    sum by (namespace, pod) (rate(container_cpu_usage_seconds_total{namespace=~\"$namespace\", container!=\"\", container!=\"POD\"}[$__rate_interval]))\n    and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n  )\n  * on (namespace, pod) group_left (label_canfar_net_community)\n  kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n)",
-              "legendFormat": "{{label_canfar_net_community}}",
-              "editorMode": "code",
-              "range": false,
-              "datasource": {
-                "type": "prometheus",
-                "uid": "__CANFAR_DS_UID__"
-              },
-              "instant": true,
-              "format": "table"
-            },
-            {
-              "refId": "D",
-              "expr": "(\n  sum by (label_canfar_net_community) (\n    (\n      sum by (namespace, pod) (rate(container_cpu_usage_seconds_total{namespace=~\"$namespace\", container!=\"\", container!=\"POD\"}[$__rate_interval]))\n      and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n    )\n    * on (namespace, pod) group_left (label_canfar_net_community)\n    kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n  )\n)\n/\n(\n  sum by (label_canfar_net_community) (\n    (\n      sum by (namespace, pod) (kube_pod_container_resource_requests{namespace=~\"$namespace\", resource=\"cpu\"})\n      and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n    )\n    * on (namespace, pod) group_left (label_canfar_net_community)\n    kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n  )\n)",
-              "legendFormat": "{{label_canfar_net_community}}",
-              "editorMode": "code",
-              "range": false,
-              "datasource": {
-                "type": "prometheus",
-                "uid": "__CANFAR_DS_UID__"
-              },
-              "instant": true,
-              "format": "table"
-            },
-            {
-              "refId": "E",
-              "expr": "sum by (label_canfar_net_community) (\n  (\n    sum by (namespace, pod) (kube_pod_container_resource_requests{namespace=~\"$namespace\", resource=\"memory\"})\n    and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n  )\n  * on (namespace, pod) group_left (label_canfar_net_community)\n  kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n)",
-              "legendFormat": "{{label_canfar_net_community}}",
-              "editorMode": "code",
-              "range": false,
-              "datasource": {
-                "type": "prometheus",
-                "uid": "__CANFAR_DS_UID__"
-              },
-              "instant": true,
-              "format": "table"
-            },
-            {
-              "refId": "F",
-              "expr": "sum by (label_canfar_net_community) (\n  (\n    sum by (namespace, pod) (container_memory_working_set_bytes{namespace=~\"$namespace\", container!=\"\", container!=\"POD\"})\n    and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n  )\n  * on (namespace, pod) group_left (label_canfar_net_community)\n  kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n)",
-              "legendFormat": "{{label_canfar_net_community}}",
-              "editorMode": "code",
-              "range": false,
-              "datasource": {
-                "type": "prometheus",
-                "uid": "__CANFAR_DS_UID__"
-              },
-              "instant": true,
-              "format": "table"
-            },
-            {
-              "refId": "G",
-              "expr": "(\n  sum by (label_canfar_net_community) (\n    (\n      sum by (namespace, pod) (container_memory_working_set_bytes{namespace=~\"$namespace\", container!=\"\", container!=\"POD\"})\n      and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n    )\n    * on (namespace, pod) group_left (label_canfar_net_community)\n    kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n  )\n)\n/\n(\n  sum by (label_canfar_net_community) (\n    (\n      sum by (namespace, pod) (kube_pod_container_resource_requests{namespace=~\"$namespace\", resource=\"memory\"})\n      and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n    )\n    * on (namespace, pod) group_left (label_canfar_net_community)\n    kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n  )\n)",
-              "legendFormat": "{{label_canfar_net_community}}",
-              "editorMode": "code",
-              "range": false,
-              "datasource": {
-                "type": "prometheus",
-                "uid": "__CANFAR_DS_UID__"
-              },
-              "instant": true,
-              "format": "table"
-            },
-            {
-              "refId": "H",
-              "expr": "sum by (label_canfar_net_community) (\n  (\n    sum by (namespace, pod) (kube_pod_container_resource_requests{namespace=~\"$namespace\", resource=\"nvidia_com_gpu\"})\n    and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n  )\n  * on (namespace, pod) group_left (label_canfar_net_community)\n  kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n)",
+              "legendFormat": "{{community}}",
               "editorMode": "code",
               "range": false,
               "datasource": {
@@ -5608,7 +5517,98 @@
               },
               "instant": true,
               "format": "table",
-              "legendFormat": "{{label_canfar_net_community}}"
+              "expr": "count by (community) (canfar:session:info{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
+            },
+            {
+              "refId": "B",
+              "legendFormat": "{{community}}",
+              "editorMode": "code",
+              "range": false,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "__CANFAR_DS_UID__"
+              },
+              "instant": true,
+              "format": "table",
+              "expr": "sum by (community) (canfar:session:cpu_requested_cores{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
+            },
+            {
+              "refId": "C",
+              "legendFormat": "{{community}}",
+              "editorMode": "code",
+              "range": false,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "__CANFAR_DS_UID__"
+              },
+              "instant": true,
+              "format": "table",
+              "expr": "sum by (community) (canfar:session:cpu_used_cores{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
+            },
+            {
+              "refId": "D",
+              "legendFormat": "{{community}}",
+              "editorMode": "code",
+              "range": false,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "__CANFAR_DS_UID__"
+              },
+              "instant": true,
+              "format": "table",
+              "expr": "sum by (community) (canfar:session:cpu_used_cores{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})\n/\nsum by (community) (canfar:session:cpu_requested_cores{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
+            },
+            {
+              "refId": "E",
+              "legendFormat": "{{community}}",
+              "editorMode": "code",
+              "range": false,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "__CANFAR_DS_UID__"
+              },
+              "instant": true,
+              "format": "table",
+              "expr": "sum by (community) (canfar:session:memory_requested_bytes{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
+            },
+            {
+              "refId": "F",
+              "legendFormat": "{{community}}",
+              "editorMode": "code",
+              "range": false,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "__CANFAR_DS_UID__"
+              },
+              "instant": true,
+              "format": "table",
+              "expr": "sum by (community) (canfar:session:memory_used_bytes{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
+            },
+            {
+              "refId": "G",
+              "legendFormat": "{{community}}",
+              "editorMode": "code",
+              "range": false,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "__CANFAR_DS_UID__"
+              },
+              "instant": true,
+              "format": "table",
+              "expr": "sum by (community) (canfar:session:memory_used_bytes{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})\n/\nsum by (community) (canfar:session:memory_requested_bytes{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
+            },
+            {
+              "refId": "H",
+              "editorMode": "code",
+              "range": false,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "__CANFAR_DS_UID__"
+              },
+              "instant": true,
+              "format": "table",
+              "legendFormat": "{{community}}",
+              "expr": "sum by (community) (canfar:session:gpu_requested{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
             }
           ],
           "fieldConfig": {
@@ -5867,7 +5867,7 @@
             {
               "id": "joinByField",
               "options": {
-                "byField": "label_canfar_net_community",
+                "byField": "community",
                 "mode": "outer"
               }
             },
@@ -5883,7 +5883,7 @@
                   "Value #F": "RAM used",
                   "Value #G": "RAM efficiency",
                   "Value #H": "GPUs requested",
-                  "label_canfar_net_community": "Community"
+                  "community": "Community"
                 },
                 "excludeByName": {
                   "Time": true,
@@ -5905,7 +5905,7 @@
                   "Value #F": 6,
                   "Value #G": 7,
                   "Value #H": 8,
-                  "label_canfar_net_community": 0
+                  "community": 0
                 }
               }
             }
@@ -5929,14 +5929,14 @@
           "targets": [
             {
               "refId": "A",
-              "expr": "count by (label_canfar_net_community) (\n  kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n  and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n)",
-              "legendFormat": "{{label_canfar_net_community}}",
+              "legendFormat": "{{community}}",
               "editorMode": "code",
               "range": true,
               "datasource": {
                 "type": "prometheus",
                 "uid": "__CANFAR_DS_UID__"
-              }
+              },
+              "expr": "count by (community) (canfar:session:info{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
             }
           ],
           "fieldConfig": {
@@ -6047,98 +6047,7 @@
           "targets": [
             {
               "refId": "A",
-              "expr": "count by (label_canfar_net_project) (\n  kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n  and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n)",
-              "legendFormat": "{{label_canfar_net_project}}",
-              "editorMode": "code",
-              "range": false,
-              "datasource": {
-                "type": "prometheus",
-                "uid": "__CANFAR_DS_UID__"
-              },
-              "instant": true,
-              "format": "table"
-            },
-            {
-              "refId": "B",
-              "expr": "sum by (label_canfar_net_project) (\n  (\n    sum by (namespace, pod) (kube_pod_container_resource_requests{namespace=~\"$namespace\", resource=\"cpu\"})\n    and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n  )\n  * on (namespace, pod) group_left (label_canfar_net_project)\n  kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n)",
-              "legendFormat": "{{label_canfar_net_project}}",
-              "editorMode": "code",
-              "range": false,
-              "datasource": {
-                "type": "prometheus",
-                "uid": "__CANFAR_DS_UID__"
-              },
-              "instant": true,
-              "format": "table"
-            },
-            {
-              "refId": "C",
-              "expr": "sum by (label_canfar_net_project) (\n  (\n    sum by (namespace, pod) (rate(container_cpu_usage_seconds_total{namespace=~\"$namespace\", container!=\"\", container!=\"POD\"}[$__rate_interval]))\n    and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n  )\n  * on (namespace, pod) group_left (label_canfar_net_project)\n  kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n)",
-              "legendFormat": "{{label_canfar_net_project}}",
-              "editorMode": "code",
-              "range": false,
-              "datasource": {
-                "type": "prometheus",
-                "uid": "__CANFAR_DS_UID__"
-              },
-              "instant": true,
-              "format": "table"
-            },
-            {
-              "refId": "D",
-              "expr": "(\n  sum by (label_canfar_net_project) (\n    (\n      sum by (namespace, pod) (rate(container_cpu_usage_seconds_total{namespace=~\"$namespace\", container!=\"\", container!=\"POD\"}[$__rate_interval]))\n      and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n    )\n    * on (namespace, pod) group_left (label_canfar_net_project)\n    kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n  )\n)\n/\n(\n  sum by (label_canfar_net_project) (\n    (\n      sum by (namespace, pod) (kube_pod_container_resource_requests{namespace=~\"$namespace\", resource=\"cpu\"})\n      and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n    )\n    * on (namespace, pod) group_left (label_canfar_net_project)\n    kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n  )\n)",
-              "legendFormat": "{{label_canfar_net_project}}",
-              "editorMode": "code",
-              "range": false,
-              "datasource": {
-                "type": "prometheus",
-                "uid": "__CANFAR_DS_UID__"
-              },
-              "instant": true,
-              "format": "table"
-            },
-            {
-              "refId": "E",
-              "expr": "sum by (label_canfar_net_project) (\n  (\n    sum by (namespace, pod) (kube_pod_container_resource_requests{namespace=~\"$namespace\", resource=\"memory\"})\n    and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n  )\n  * on (namespace, pod) group_left (label_canfar_net_project)\n  kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n)",
-              "legendFormat": "{{label_canfar_net_project}}",
-              "editorMode": "code",
-              "range": false,
-              "datasource": {
-                "type": "prometheus",
-                "uid": "__CANFAR_DS_UID__"
-              },
-              "instant": true,
-              "format": "table"
-            },
-            {
-              "refId": "F",
-              "expr": "sum by (label_canfar_net_project) (\n  (\n    sum by (namespace, pod) (container_memory_working_set_bytes{namespace=~\"$namespace\", container!=\"\", container!=\"POD\"})\n    and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n  )\n  * on (namespace, pod) group_left (label_canfar_net_project)\n  kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n)",
-              "legendFormat": "{{label_canfar_net_project}}",
-              "editorMode": "code",
-              "range": false,
-              "datasource": {
-                "type": "prometheus",
-                "uid": "__CANFAR_DS_UID__"
-              },
-              "instant": true,
-              "format": "table"
-            },
-            {
-              "refId": "G",
-              "expr": "(\n  sum by (label_canfar_net_project) (\n    (\n      sum by (namespace, pod) (container_memory_working_set_bytes{namespace=~\"$namespace\", container!=\"\", container!=\"POD\"})\n      and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n    )\n    * on (namespace, pod) group_left (label_canfar_net_project)\n    kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n  )\n)\n/\n(\n  sum by (label_canfar_net_project) (\n    (\n      sum by (namespace, pod) (kube_pod_container_resource_requests{namespace=~\"$namespace\", resource=\"memory\"})\n      and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n    )\n    * on (namespace, pod) group_left (label_canfar_net_project)\n    kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n  )\n)",
-              "legendFormat": "{{label_canfar_net_project}}",
-              "editorMode": "code",
-              "range": false,
-              "datasource": {
-                "type": "prometheus",
-                "uid": "__CANFAR_DS_UID__"
-              },
-              "instant": true,
-              "format": "table"
-            },
-            {
-              "refId": "H",
-              "expr": "sum by (label_canfar_net_project) (\n  (\n    sum by (namespace, pod) (kube_pod_container_resource_requests{namespace=~\"$namespace\", resource=\"nvidia_com_gpu\"})\n    and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n  )\n  * on (namespace, pod) group_left (label_canfar_net_project)\n  kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n)",
+              "legendFormat": "{{project}}",
               "editorMode": "code",
               "range": false,
               "datasource": {
@@ -6147,7 +6056,98 @@
               },
               "instant": true,
               "format": "table",
-              "legendFormat": "{{label_canfar_net_project}}"
+              "expr": "count by (project) (canfar:session:info{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
+            },
+            {
+              "refId": "B",
+              "legendFormat": "{{project}}",
+              "editorMode": "code",
+              "range": false,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "__CANFAR_DS_UID__"
+              },
+              "instant": true,
+              "format": "table",
+              "expr": "sum by (project) (canfar:session:cpu_requested_cores{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
+            },
+            {
+              "refId": "C",
+              "legendFormat": "{{project}}",
+              "editorMode": "code",
+              "range": false,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "__CANFAR_DS_UID__"
+              },
+              "instant": true,
+              "format": "table",
+              "expr": "sum by (project) (canfar:session:cpu_used_cores{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
+            },
+            {
+              "refId": "D",
+              "legendFormat": "{{project}}",
+              "editorMode": "code",
+              "range": false,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "__CANFAR_DS_UID__"
+              },
+              "instant": true,
+              "format": "table",
+              "expr": "sum by (project) (canfar:session:cpu_used_cores{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})\n/\nsum by (project) (canfar:session:cpu_requested_cores{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
+            },
+            {
+              "refId": "E",
+              "legendFormat": "{{project}}",
+              "editorMode": "code",
+              "range": false,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "__CANFAR_DS_UID__"
+              },
+              "instant": true,
+              "format": "table",
+              "expr": "sum by (project) (canfar:session:memory_requested_bytes{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
+            },
+            {
+              "refId": "F",
+              "legendFormat": "{{project}}",
+              "editorMode": "code",
+              "range": false,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "__CANFAR_DS_UID__"
+              },
+              "instant": true,
+              "format": "table",
+              "expr": "sum by (project) (canfar:session:memory_used_bytes{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
+            },
+            {
+              "refId": "G",
+              "legendFormat": "{{project}}",
+              "editorMode": "code",
+              "range": false,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "__CANFAR_DS_UID__"
+              },
+              "instant": true,
+              "format": "table",
+              "expr": "sum by (project) (canfar:session:memory_used_bytes{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})\n/\nsum by (project) (canfar:session:memory_requested_bytes{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
+            },
+            {
+              "refId": "H",
+              "editorMode": "code",
+              "range": false,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "__CANFAR_DS_UID__"
+              },
+              "instant": true,
+              "format": "table",
+              "legendFormat": "{{project}}",
+              "expr": "sum by (project) (canfar:session:gpu_requested{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
             }
           ],
           "fieldConfig": {
@@ -6406,7 +6406,7 @@
             {
               "id": "joinByField",
               "options": {
-                "byField": "label_canfar_net_project",
+                "byField": "project",
                 "mode": "outer"
               }
             },
@@ -6422,7 +6422,7 @@
                   "Value #F": "RAM used",
                   "Value #G": "RAM efficiency",
                   "Value #H": "GPUs requested",
-                  "label_canfar_net_project": "Project"
+                  "project": "Project"
                 },
                 "excludeByName": {
                   "Time": true,
@@ -6444,7 +6444,7 @@
                   "Value #F": 6,
                   "Value #G": 7,
                   "Value #H": 8,
-                  "label_canfar_net_project": 0
+                  "project": 0
                 }
               }
             }
@@ -6468,14 +6468,14 @@
           "targets": [
             {
               "refId": "A",
-              "expr": "count by (label_canfar_net_project) (\n  kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n  and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n)",
-              "legendFormat": "{{label_canfar_net_project}}",
+              "legendFormat": "{{project}}",
               "editorMode": "code",
               "range": true,
               "datasource": {
                 "type": "prometheus",
                 "uid": "__CANFAR_DS_UID__"
-              }
+              },
+              "expr": "count by (project) (canfar:session:info{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
             }
           ],
           "fieldConfig": {
@@ -6586,98 +6586,7 @@
           "targets": [
             {
               "refId": "A",
-              "expr": "count by (label_kueue_x_k8s_io_cluster_queue_name) (\n  kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n  and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n)",
-              "legendFormat": "{{label_kueue_x_k8s_io_cluster_queue_name}}",
-              "editorMode": "code",
-              "range": false,
-              "datasource": {
-                "type": "prometheus",
-                "uid": "__CANFAR_DS_UID__"
-              },
-              "instant": true,
-              "format": "table"
-            },
-            {
-              "refId": "B",
-              "expr": "sum by (label_kueue_x_k8s_io_cluster_queue_name) (\n  (\n    sum by (namespace, pod) (kube_pod_container_resource_requests{namespace=~\"$namespace\", resource=\"cpu\"})\n    and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n  )\n  * on (namespace, pod) group_left (label_kueue_x_k8s_io_cluster_queue_name)\n  kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n)",
-              "legendFormat": "{{label_kueue_x_k8s_io_cluster_queue_name}}",
-              "editorMode": "code",
-              "range": false,
-              "datasource": {
-                "type": "prometheus",
-                "uid": "__CANFAR_DS_UID__"
-              },
-              "instant": true,
-              "format": "table"
-            },
-            {
-              "refId": "C",
-              "expr": "sum by (label_kueue_x_k8s_io_cluster_queue_name) (\n  (\n    sum by (namespace, pod) (rate(container_cpu_usage_seconds_total{namespace=~\"$namespace\", container!=\"\", container!=\"POD\"}[$__rate_interval]))\n    and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n  )\n  * on (namespace, pod) group_left (label_kueue_x_k8s_io_cluster_queue_name)\n  kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n)",
-              "legendFormat": "{{label_kueue_x_k8s_io_cluster_queue_name}}",
-              "editorMode": "code",
-              "range": false,
-              "datasource": {
-                "type": "prometheus",
-                "uid": "__CANFAR_DS_UID__"
-              },
-              "instant": true,
-              "format": "table"
-            },
-            {
-              "refId": "D",
-              "expr": "(\n  sum by (label_kueue_x_k8s_io_cluster_queue_name) (\n    (\n      sum by (namespace, pod) (rate(container_cpu_usage_seconds_total{namespace=~\"$namespace\", container!=\"\", container!=\"POD\"}[$__rate_interval]))\n      and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n    )\n    * on (namespace, pod) group_left (label_kueue_x_k8s_io_cluster_queue_name)\n    kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n  )\n)\n/\n(\n  sum by (label_kueue_x_k8s_io_cluster_queue_name) (\n    (\n      sum by (namespace, pod) (kube_pod_container_resource_requests{namespace=~\"$namespace\", resource=\"cpu\"})\n      and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n    )\n    * on (namespace, pod) group_left (label_kueue_x_k8s_io_cluster_queue_name)\n    kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n  )\n)",
-              "legendFormat": "{{label_kueue_x_k8s_io_cluster_queue_name}}",
-              "editorMode": "code",
-              "range": false,
-              "datasource": {
-                "type": "prometheus",
-                "uid": "__CANFAR_DS_UID__"
-              },
-              "instant": true,
-              "format": "table"
-            },
-            {
-              "refId": "E",
-              "expr": "sum by (label_kueue_x_k8s_io_cluster_queue_name) (\n  (\n    sum by (namespace, pod) (kube_pod_container_resource_requests{namespace=~\"$namespace\", resource=\"memory\"})\n    and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n  )\n  * on (namespace, pod) group_left (label_kueue_x_k8s_io_cluster_queue_name)\n  kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n)",
-              "legendFormat": "{{label_kueue_x_k8s_io_cluster_queue_name}}",
-              "editorMode": "code",
-              "range": false,
-              "datasource": {
-                "type": "prometheus",
-                "uid": "__CANFAR_DS_UID__"
-              },
-              "instant": true,
-              "format": "table"
-            },
-            {
-              "refId": "F",
-              "expr": "sum by (label_kueue_x_k8s_io_cluster_queue_name) (\n  (\n    sum by (namespace, pod) (container_memory_working_set_bytes{namespace=~\"$namespace\", container!=\"\", container!=\"POD\"})\n    and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n  )\n  * on (namespace, pod) group_left (label_kueue_x_k8s_io_cluster_queue_name)\n  kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n)",
-              "legendFormat": "{{label_kueue_x_k8s_io_cluster_queue_name}}",
-              "editorMode": "code",
-              "range": false,
-              "datasource": {
-                "type": "prometheus",
-                "uid": "__CANFAR_DS_UID__"
-              },
-              "instant": true,
-              "format": "table"
-            },
-            {
-              "refId": "G",
-              "expr": "(\n  sum by (label_kueue_x_k8s_io_cluster_queue_name) (\n    (\n      sum by (namespace, pod) (container_memory_working_set_bytes{namespace=~\"$namespace\", container!=\"\", container!=\"POD\"})\n      and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n    )\n    * on (namespace, pod) group_left (label_kueue_x_k8s_io_cluster_queue_name)\n    kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n  )\n)\n/\n(\n  sum by (label_kueue_x_k8s_io_cluster_queue_name) (\n    (\n      sum by (namespace, pod) (kube_pod_container_resource_requests{namespace=~\"$namespace\", resource=\"memory\"})\n      and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n    )\n    * on (namespace, pod) group_left (label_kueue_x_k8s_io_cluster_queue_name)\n    kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n  )\n)",
-              "legendFormat": "{{label_kueue_x_k8s_io_cluster_queue_name}}",
-              "editorMode": "code",
-              "range": false,
-              "datasource": {
-                "type": "prometheus",
-                "uid": "__CANFAR_DS_UID__"
-              },
-              "instant": true,
-              "format": "table"
-            },
-            {
-              "refId": "H",
-              "expr": "sum by (label_kueue_x_k8s_io_cluster_queue_name) (\n  (\n    sum by (namespace, pod) (kube_pod_container_resource_requests{namespace=~\"$namespace\", resource=\"nvidia_com_gpu\"})\n    and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n  )\n  * on (namespace, pod) group_left (label_kueue_x_k8s_io_cluster_queue_name)\n  kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n)",
+              "legendFormat": "{{cluster_queue}}",
               "editorMode": "code",
               "range": false,
               "datasource": {
@@ -6686,7 +6595,98 @@
               },
               "instant": true,
               "format": "table",
-              "legendFormat": "{{label_kueue_x_k8s_io_cluster_queue_name}}"
+              "expr": "count by (cluster_queue) (canfar:session:info{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
+            },
+            {
+              "refId": "B",
+              "legendFormat": "{{cluster_queue}}",
+              "editorMode": "code",
+              "range": false,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "__CANFAR_DS_UID__"
+              },
+              "instant": true,
+              "format": "table",
+              "expr": "sum by (cluster_queue) (canfar:session:cpu_requested_cores{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
+            },
+            {
+              "refId": "C",
+              "legendFormat": "{{cluster_queue}}",
+              "editorMode": "code",
+              "range": false,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "__CANFAR_DS_UID__"
+              },
+              "instant": true,
+              "format": "table",
+              "expr": "sum by (cluster_queue) (canfar:session:cpu_used_cores{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
+            },
+            {
+              "refId": "D",
+              "legendFormat": "{{cluster_queue}}",
+              "editorMode": "code",
+              "range": false,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "__CANFAR_DS_UID__"
+              },
+              "instant": true,
+              "format": "table",
+              "expr": "sum by (cluster_queue) (canfar:session:cpu_used_cores{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})\n/\nsum by (cluster_queue) (canfar:session:cpu_requested_cores{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
+            },
+            {
+              "refId": "E",
+              "legendFormat": "{{cluster_queue}}",
+              "editorMode": "code",
+              "range": false,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "__CANFAR_DS_UID__"
+              },
+              "instant": true,
+              "format": "table",
+              "expr": "sum by (cluster_queue) (canfar:session:memory_requested_bytes{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
+            },
+            {
+              "refId": "F",
+              "legendFormat": "{{cluster_queue}}",
+              "editorMode": "code",
+              "range": false,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "__CANFAR_DS_UID__"
+              },
+              "instant": true,
+              "format": "table",
+              "expr": "sum by (cluster_queue) (canfar:session:memory_used_bytes{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
+            },
+            {
+              "refId": "G",
+              "legendFormat": "{{cluster_queue}}",
+              "editorMode": "code",
+              "range": false,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "__CANFAR_DS_UID__"
+              },
+              "instant": true,
+              "format": "table",
+              "expr": "sum by (cluster_queue) (canfar:session:memory_used_bytes{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})\n/\nsum by (cluster_queue) (canfar:session:memory_requested_bytes{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
+            },
+            {
+              "refId": "H",
+              "editorMode": "code",
+              "range": false,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "__CANFAR_DS_UID__"
+              },
+              "instant": true,
+              "format": "table",
+              "legendFormat": "{{cluster_queue}}",
+              "expr": "sum by (cluster_queue) (canfar:session:gpu_requested{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
             }
           ],
           "fieldConfig": {
@@ -6945,7 +6945,7 @@
             {
               "id": "joinByField",
               "options": {
-                "byField": "label_kueue_x_k8s_io_cluster_queue_name",
+                "byField": "cluster_queue",
                 "mode": "outer"
               }
             },
@@ -6961,7 +6961,7 @@
                   "Value #F": "RAM used",
                   "Value #G": "RAM efficiency",
                   "Value #H": "GPUs requested",
-                  "label_kueue_x_k8s_io_cluster_queue_name": "ClusterQueue"
+                  "cluster_queue": "ClusterQueue"
                 },
                 "excludeByName": {
                   "Time": true,
@@ -6983,7 +6983,7 @@
                   "Value #F": 6,
                   "Value #G": 7,
                   "Value #H": 8,
-                  "label_kueue_x_k8s_io_cluster_queue_name": 0
+                  "cluster_queue": 0
                 }
               }
             }
@@ -7007,14 +7007,14 @@
           "targets": [
             {
               "refId": "A",
-              "expr": "count by (label_kueue_x_k8s_io_cluster_queue_name) (\n  kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n  and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n)",
-              "legendFormat": "{{label_kueue_x_k8s_io_cluster_queue_name}}",
+              "legendFormat": "{{cluster_queue}}",
               "editorMode": "code",
               "range": true,
               "datasource": {
                 "type": "prometheus",
                 "uid": "__CANFAR_DS_UID__"
-              }
+              },
+              "expr": "count by (cluster_queue) (canfar:session:info{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
             }
           ],
           "fieldConfig": {
@@ -7107,14 +7107,14 @@
           "targets": [
             {
               "refId": "A",
-              "expr": "count by (label_kueue_x_k8s_io_local_queue_name) (\n  kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n  and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n)",
-              "legendFormat": "{{label_kueue_x_k8s_io_local_queue_name}}",
+              "legendFormat": "{{local_queue}}",
               "editorMode": "code",
               "range": true,
               "datasource": {
                 "type": "prometheus",
                 "uid": "__CANFAR_DS_UID__"
-              }
+              },
+              "expr": "count by (local_queue) (canfar:session:info{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
             }
           ],
           "fieldConfig": {

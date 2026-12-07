@@ -286,3 +286,23 @@ def test_rule_groups_fit_the_ruler_limit() -> None:
     """The Mimir ruler on keel-prod rejects a group of more than 20 rules."""
     rules = yaml.safe_load((DASHBOARDS.parent / "mimir" / "rules.yaml").read_text(encoding="utf-8"))
     assert {g["name"]: len(g["rules"]) for g in rules["groups"] if len(g["rules"]) > 20} == {}
+
+
+# Dashboards that aggregate sessions read only recorded series: the per-Pod join to Pod
+# labels runs once a minute in the ruler, not on every panel load. Drilldown, Health,
+# Services and Cluster read raw series for one Pod, node or system workload.
+ROLLUP_ONLY = {"home.json", "sessions.json", "usage.json", "user.json"}
+RAW_SESSION_SERIES = re.compile(r"^(kube_pod_labels|container_\w+)$")
+
+
+@pytest.mark.parametrize("name", sorted(ROLLUP_ONLY))
+def test_session_dashboards_read_rollups(name: str) -> None:
+    raw = sorted(
+        {
+            f"{where}: {metric}"
+            for _, where, expr in queries(_load(DASHBOARDS / name))
+            for metric, _, _ in selectors(expr)
+            if RAW_SESSION_SERIES.match(metric)
+        }
+    )
+    assert not raw, f"{name}: read a canfar:* rollup instead of {raw}"

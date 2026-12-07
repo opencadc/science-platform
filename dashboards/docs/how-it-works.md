@@ -65,6 +65,59 @@ single installation, because staging and prod share them.
 has no scope. An unscoped selector is the easiest mistake to make, and the hardest to see.
 The panel looks right and silently counts all four installations.
 
+## Why panels read rollups, not raw series
+
+A session's usage and its identity live in different series. CPU and memory come from
+cAdvisor's `container_*` series. The user, kind, community and project come from
+`kube_pod_labels`. A panel that shows "CPU by community" has to join the two on
+`namespace` and `pod`. Run in a panel, that join reads every container series in the
+workloads namespace and every Pod-label series, on every load, for every viewer, at every
+step of a time series. Over a 30-day window it reads 30 days of both. On keel-prod that
+is the most expensive thing Grafana can ask Mimir to do.
+
+So the join runs once, in the Mimir ruler, and panels read its output. The rules work in
+three tiers. Each tier reads only the tier above it:
+
+```mermaid
+flowchart LR
+  R[Raw series: container_*, kube_pod_*] -->|join on Pod, every minute| S[canfar:session:*<br>one series per running session Pod]
+  S -->|sum by a dimension, every minute| A[canfar:kind:*, canfar:user:*,<br>canfar:community:*, canfar:cluster_queue:*]
+  S -->|each Pod's peak over a day, every hour| D[canfar:kind:*:pod_max_1d]
+```
+
+1. **Session series** (`canfar:session:*`) do the join. Each one is a running session Pod
+   with its identity already on it as labels: `installation`, `user`, `kind`, `flavor`,
+   `community`, `project`, `accelerator`, `cluster_queue`, `local_queue` and `session`.
+   There are as many as there are running sessions, a few hundred, not one per container.
+   A panel that needs one session or one user filters these by label and joins nothing.
+2. **Aggregates** (`canfar:kind:*`, `canfar:user:*`, `canfar:community:*`,
+   `canfar:cluster_queue:*`, `canfar:installation:*`) sum the session series by one
+   dimension. There are a handful of series per installation. A total over a month reads
+   one series per kind or per community, not one per Pod.
+3. **Daily summaries** (`canfar:kind:*:pod_max_1d`, `canfar:kind:pods:1d`) run hourly over
+   the trailing day. They hold the per-kind percentiles that would otherwise be a
+   subquery over every Pod.
+
+Home, Sessions, Usage and User read only these series. CI fails if any of them reads
+`kube_pod_labels` or a `container_*` series. Drilldown, Health, Services and Cluster still
+read raw series, because they look at one Pod, one node or one system workload. A selector
+on that one thing keeps the read small.
+
+The rollups are plain Mimir series, so a custom dashboard can read them too. Anyone can
+query a `canfar:*` series in Grafana Explore by name.
+
+The Metrics API, which feeds the Science Portal, does not read these rollups, on purpose.
+Not every deployment runs Mimir or this chart. The Metrics API talks to each metrics
+backend through its own adapter and returns one fixed shape, so it cannot depend on rules
+that only this chart installs. It caches its own answers in Redis instead. [Metrics the dashboards
+read](metrics.md#rollups-you-can-query) lists each one with its source and how often it
+is recorded.
+
+Rollups have two costs. A rollup has no history before its rule is first synced, so a new
+rollup shows an empty window until that much time has passed. And a rollup records only
+the dimensions it sums by. To slice by a new dimension, add a label to
+`canfar:session:info` or a new aggregate. Do not join raw series in a panel.
+
 ## A session as the dashboards see it
 
 Skaha launches every session as a Kubernetes Job. Kueue holds the Job suspended until the
