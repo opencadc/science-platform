@@ -2785,120 +2785,75 @@
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
           },
-          "description": "Claims in the selected installations' system and session namespaces. Every PersistentVolumeClaim in scope, whether or not usage can be measured. Capacity comes from the claim itself so it is always present; Used and Fill come from kubelet volume stats, which the kubelet only emits for some volumes \u2014 a blank Used is a measurement gap, not an empty volume. Sorted by capacity.",
+          "description": "Every PersistentVolumeClaim in the installation's system and session namespaces. Capacity and Used are what the filesystem reports to the kubelet (statfs). For static CephFS volumes that is the Ceph directory behind the mount: its quota, or the whole filesystem when it has none. The claim's own size (often a 1000Gi placeholder) is used only when the kubelet reports nothing. Claims that mount the same Ceph path show the same numbers, so the rows do not add up. Used shows \"not measurable\" when the kubelet emits no stats for the volume.",
           "targets": [
             {
               "refId": "A",
-              "expr": "label_join((kube_persistentvolumeclaim_info{namespace=~\"$namespace\"} or kube_persistentvolumeclaim_info{namespace=~\"$system_namespace\"}), \"key\", \"/\", \"namespace\", \"persistentvolumeclaim\")",
-              "editorMode": "code",
-              "instant": true,
-              "range": false,
-              "format": "table",
               "datasource": {
                 "type": "prometheus",
                 "uid": "__CANFAR_DS_UID__"
               },
-              "legendFormat": "__auto"
+              "expr": "max by (namespace, persistentvolumeclaim) (kubelet_volume_stats_capacity_bytes{namespace=~\"$namespace\"} or kubelet_volume_stats_capacity_bytes{namespace=~\"$system_namespace\"}) or max by (namespace, persistentvolumeclaim) (kube_persistentvolumeclaim_resource_requests_storage_bytes{namespace=~\"$namespace\"} or kube_persistentvolumeclaim_resource_requests_storage_bytes{namespace=~\"$system_namespace\"})",
+              "format": "table",
+              "instant": true,
+              "range": false
             },
             {
               "refId": "B",
-              "expr": "label_join((kube_persistentvolumeclaim_resource_requests_storage_bytes{namespace=~\"$namespace\"} or kube_persistentvolumeclaim_resource_requests_storage_bytes{namespace=~\"$system_namespace\"}), \"key\", \"/\", \"namespace\", \"persistentvolumeclaim\")",
-              "editorMode": "code",
-              "instant": true,
-              "range": false,
-              "format": "table",
               "datasource": {
                 "type": "prometheus",
                 "uid": "__CANFAR_DS_UID__"
               },
-              "legendFormat": "__auto"
+              "expr": "max by (namespace, persistentvolumeclaim) (kubelet_volume_stats_used_bytes{namespace=~\"$namespace\"} or kubelet_volume_stats_used_bytes{namespace=~\"$system_namespace\"})",
+              "format": "table",
+              "instant": true,
+              "range": false
             },
             {
               "refId": "C",
-              "expr": "label_join((kubelet_volume_stats_used_bytes{namespace=~\"$namespace\"} or kubelet_volume_stats_used_bytes{namespace=~\"$system_namespace\"}), \"key\", \"/\", \"namespace\", \"persistentvolumeclaim\")",
-              "editorMode": "code",
-              "instant": true,
-              "range": false,
-              "format": "table",
               "datasource": {
                 "type": "prometheus",
                 "uid": "__CANFAR_DS_UID__"
               },
-              "legendFormat": "__auto"
-            },
-            {
-              "refId": "D",
-              "expr": "label_join((kubelet_volume_stats_used_bytes{namespace=~\"$namespace\"} or kubelet_volume_stats_used_bytes{namespace=~\"$system_namespace\"})\n/ on (namespace, persistentvolumeclaim)\n(kube_persistentvolumeclaim_resource_requests_storage_bytes{namespace=~\"$namespace\"} or kube_persistentvolumeclaim_resource_requests_storage_bytes{namespace=~\"$system_namespace\"}), \"key\", \"/\", \"namespace\", \"persistentvolumeclaim\")",
-              "editorMode": "code",
-              "instant": true,
-              "range": false,
+              "expr": "max by (namespace, persistentvolumeclaim) (kubelet_volume_stats_used_bytes{namespace=~\"$namespace\"} or kubelet_volume_stats_used_bytes{namespace=~\"$system_namespace\"}) / on (namespace, persistentvolumeclaim) (max by (namespace, persistentvolumeclaim) (kubelet_volume_stats_capacity_bytes{namespace=~\"$namespace\"} or kubelet_volume_stats_capacity_bytes{namespace=~\"$system_namespace\"}) or max by (namespace, persistentvolumeclaim) (kube_persistentvolumeclaim_resource_requests_storage_bytes{namespace=~\"$namespace\"} or kube_persistentvolumeclaim_resource_requests_storage_bytes{namespace=~\"$system_namespace\"}))",
               "format": "table",
-              "datasource": {
-                "type": "prometheus",
-                "uid": "__CANFAR_DS_UID__"
-              },
-              "legendFormat": "__auto"
+              "instant": true,
+              "range": false
             }
           ],
           "transformations": [
             {
-              "id": "joinByField",
-              "options": {
-                "byField": "key",
-                "mode": "outer"
-              }
+              "id": "merge",
+              "options": {}
             },
             {
               "id": "organize",
               "options": {
                 "excludeByName": {
-                  "Time": true,
-                  "Time 1": true,
-                  "Time 2": true,
-                  "Time 3": true,
-                  "Time 4": true,
-                  "key": true,
-                  "Value #A": true,
-                  "job": true,
-                  "instance": true,
-                  "service": true,
-                  "endpoint": true,
-                  "container": true,
-                  "pod": true,
-                  "uid": true,
-                  "volumename": true,
-                  "namespace 2": true,
-                  "namespace 3": true,
-                  "namespace 4": true,
-                  "persistentvolumeclaim 2": true,
-                  "persistentvolumeclaim 3": true,
-                  "persistentvolumeclaim 4": true,
-                  "prometheus": true,
-                  "prometheus_replica": true,
-                  "cluster": true,
-                  "metrics_path": true,
-                  "node": true
+                  "Time": true
+                },
+                "indexByName": {
+                  "persistentvolumeclaim": 0,
+                  "namespace": 1,
+                  "Value #A": 2,
+                  "Value #B": 3,
+                  "Value #C": 4
                 },
                 "renameByName": {
+                  "persistentvolumeclaim": "Name",
                   "namespace": "Namespace",
-                  "namespace 1": "Namespace",
-                  "persistentvolumeclaim": "Volume",
-                  "persistentvolumeclaim 1": "Volume",
-                  "storageclass": "Class",
-                  "Value #B": "Capacity",
-                  "Value #C": "Used",
-                  "Value #D": "Fill"
-                },
-                "indexByName": {}
+                  "Value #A": "Capacity",
+                  "Value #B": "Used",
+                  "Value #C": "Fill"
+                }
               }
             },
             {
               "id": "sortBy",
               "options": {
-                "fields": {},
                 "sort": [
                   {
-                    "field": "Capacity",
+                    "field": "Used",
                     "desc": true
                   }
                 ]
@@ -2911,21 +2866,10 @@
             "enablePagination": false,
             "sortBy": [
               {
-                "displayName": "Capacity",
+                "displayName": "Used",
                 "desc": true
               }
-            ],
-            "footer": {
-              "show": true,
-              "reducer": [
-                "sum"
-              ],
-              "countRows": false,
-              "fields": [
-                "Capacity",
-                "Used"
-              ]
-            }
+            ]
           },
           "fieldConfig": {
             "defaults": {
@@ -2965,38 +2909,6 @@
                   {
                     "id": "custom.width",
                     "value": 190
-                  }
-                ]
-              },
-              {
-                "matcher": {
-                  "id": "byName",
-                  "options": "Class"
-                },
-                "properties": [
-                  {
-                    "id": "unit",
-                    "value": "string"
-                  },
-                  {
-                    "id": "custom.width",
-                    "value": 160
-                  },
-                  {
-                    "id": "noValue",
-                    "value": "static"
-                  }
-                ]
-              },
-              {
-                "matcher": {
-                  "id": "byName",
-                  "options": "Volume"
-                },
-                "properties": [
-                  {
-                    "id": "unit",
-                    "value": "string"
                   }
                 ]
               },
@@ -3064,6 +2976,18 @@
                         }
                       ]
                     }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Name"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "string"
                   }
                 ]
               }
