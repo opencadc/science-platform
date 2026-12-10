@@ -1,7 +1,7 @@
 {
   "uid": "canfar-health",
   "title": "CANFAR \u00b7 Health",
-  "description": "Operational health of the platform: load with trends, reliability, node-level OOM kills, and which users and session flavours those OOM kills affected. Carries no workload breakdown beyond that \u2014 for what is running see Platform Overview.",
+  "description": "What is stuck, failing or killed in this installation? Sessions waiting to start, terminations, restarts, evictions, OOM kills and who they hit, volumes, and whether every installation reports. For what is running, see Sessions.",
   "tags": [
     "canfar",
     "health",
@@ -241,7 +241,7 @@
   "panels": [
     {
       "type": "row",
-      "title": "Load",
+      "title": "Waiting to start",
       "collapsed": false,
       "panels": [],
       "datasource": {
@@ -250,173 +250,11 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 24,
+        "y": 0,
         "w": 24,
         "h": 1
       },
       "id": 6
-    },
-    {
-      "type": "stat",
-      "title": "Active sessions",
-      "description": "Running CANFAR sessions right now.",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "__CANFAR_DS_UID__"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "count(\n  kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\"}\n  and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n)",
-          "legendFormat": "__auto",
-          "editorMode": "code",
-          "range": true,
-          "datasource": {
-            "type": "prometheus",
-            "uid": "__CANFAR_DS_UID__"
-          }
-        }
-      ],
-      "options": {
-        "colorMode": "none",
-        "graphMode": "area",
-        "justifyMode": "auto",
-        "orientation": "auto",
-        "textMode": "auto",
-        "wideLayout": true,
-        "showPercentChange": false,
-        "percentChangeColorMode": "standard",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        }
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "color": {
-            "mode": "thresholds"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "text",
-                "value": null
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "x": 0,
-        "y": 25,
-        "w": 6,
-        "h": 6
-      },
-      "id": 7
-    },
-    {
-      "type": "timeseries",
-      "title": "Active sessions",
-      "description": "How the session count got to where it is. A number without its trend cannot tell you whether the platform is filling up or draining.",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "__CANFAR_DS_UID__"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "count(\n  kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\"}\n  and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$namespace\", phase=\"Running\"} == 1)\n)",
-          "legendFormat": "sessions",
-          "editorMode": "code",
-          "range": true,
-          "datasource": {
-            "type": "prometheus",
-            "uid": "__CANFAR_DS_UID__"
-          }
-        }
-      ],
-      "options": {
-        "legend": {
-          "showLegend": true,
-          "displayMode": "table",
-          "placement": "bottom",
-          "calcs": [
-            "lastNotNull",
-            "mean",
-            "max"
-          ]
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc",
-          "hideZeros": false
-        }
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "min": 0,
-          "color": {
-            "mode": "palette-classic"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "text",
-                "value": null
-              }
-            ]
-          },
-          "custom": {
-            "drawStyle": "line",
-            "lineInterpolation": "smooth",
-            "lineWidth": 2,
-            "fillOpacity": 15,
-            "gradientMode": "opacity",
-            "showPoints": "never",
-            "pointSize": 5,
-            "spanNulls": false,
-            "insertNulls": false,
-            "axisLabel": "",
-            "axisPlacement": "auto",
-            "axisColorMode": "text",
-            "axisBorderShow": false,
-            "axisCenteredZero": false,
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "stacking": {
-              "group": "A",
-              "mode": "none"
-            },
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "thresholdsStyle": {
-              "mode": "off"
-            }
-          }
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "x": 6,
-        "y": 25,
-        "w": 18,
-        "h": 6
-      },
-      "id": 8
     },
     {
       "type": "stat",
@@ -485,7 +323,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 31,
+        "y": 1,
         "w": 6,
         "h": 6
       },
@@ -582,7 +420,7 @@
       },
       "gridPos": {
         "x": 6,
-        "y": 31,
+        "y": 1,
         "w": 18,
         "h": 6
       },
@@ -654,7 +492,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 37,
+        "y": 7,
         "w": 6,
         "h": 6
       },
@@ -773,7 +611,7 @@
       },
       "gridPos": {
         "x": 6,
-        "y": 37,
+        "y": 7,
         "w": 18,
         "h": 6
       },
@@ -790,7 +628,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 43,
+        "y": 13,
         "w": 24,
         "h": 1
       },
@@ -933,7 +771,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 44,
+        "y": 14,
         "w": 12,
         "h": 8
       },
@@ -1034,7 +872,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 44,
+        "y": 14,
         "w": 12,
         "h": 8
       },
@@ -1132,7 +970,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 52,
+        "y": 22,
         "w": 12,
         "h": 8
       },
@@ -1230,7 +1068,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 52,
+        "y": 22,
         "w": 12,
         "h": 8
       },
@@ -1247,7 +1085,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 60,
+        "y": 30,
         "w": 24,
         "h": 1
       },
@@ -1378,7 +1216,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 61,
+        "y": 31,
         "w": 24,
         "h": 8
       },
@@ -1395,7 +1233,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 69,
+        "y": 39,
         "w": 24,
         "h": 1
       },
@@ -1407,7 +1245,7 @@
       "title": "Sessions OOM-killed",
       "gridPos": {
         "x": 0,
-        "y": 70,
+        "y": 40,
         "w": 6,
         "h": 4
       },
@@ -1472,7 +1310,7 @@
       "title": "Users affected",
       "gridPos": {
         "x": 6,
-        "y": 70,
+        "y": 40,
         "w": 6,
         "h": 4
       },
@@ -1537,7 +1375,7 @@
       "title": "Fixed sessions killed",
       "gridPos": {
         "x": 12,
-        "y": 70,
+        "y": 40,
         "w": 6,
         "h": 4
       },
@@ -1602,7 +1440,7 @@
       "title": "Flexible sessions killed",
       "gridPos": {
         "x": 18,
-        "y": 70,
+        "y": 40,
         "w": 6,
         "h": 4
       },
@@ -1667,7 +1505,7 @@
       "title": "OOM-killed sessions by user",
       "gridPos": {
         "x": 0,
-        "y": 74,
+        "y": 44,
         "w": 8,
         "h": 9
       },
@@ -1768,7 +1606,7 @@
       "title": "OOM-killed sessions by flavour",
       "gridPos": {
         "x": 8,
-        "y": 74,
+        "y": 44,
         "w": 8,
         "h": 9
       },
@@ -1869,7 +1707,7 @@
       "title": "OOM-killed sessions by kind",
       "gridPos": {
         "x": 16,
-        "y": 74,
+        "y": 44,
         "w": 8,
         "h": 9
       },
@@ -1970,7 +1808,7 @@
       "title": "OOM-killed sessions by user, flavour and kind",
       "gridPos": {
         "x": 0,
-        "y": 83,
+        "y": 53,
         "w": 24,
         "h": 9
       },
@@ -2301,7 +2139,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 93,
+            "y": 63,
             "w": 24,
             "h": 12
           },
@@ -2407,7 +2245,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 105,
+            "y": 75,
             "w": 24,
             "h": 9
           },
@@ -2420,7 +2258,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 92,
+        "y": 62,
         "w": 24,
         "h": 1
       },
@@ -2437,7 +2275,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 93,
+        "y": 63,
         "w": 24,
         "h": 1
       },
@@ -2686,7 +2524,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 94,
+        "y": 64,
         "w": 24,
         "h": 8
       },

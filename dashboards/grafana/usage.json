@@ -1,7 +1,7 @@
 {
   "uid": "canfar-usage",
   "title": "CANFAR \u00b7 Usage",
-  "description": "Cumulative resource consumption per user, community and session kind over a fixed window. Retrospective accounting, not a live view \u2014 for what is running now see Platform Overview, and for capacity being held but not used see Efficiency & Waste. The window is chosen by the variable, not the time picker, which is hidden because it does not apply.",
+  "description": "Who used how much over a period? Core-hours, memory, GPU-hours and efficiency per user, community, ClusterQueue and session kind over the window you pick. The window comes from the variable, so the time picker is hidden. For what is running now, see Sessions.",
   "tags": [
     "canfar"
   ],
@@ -509,7 +509,7 @@
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 10,
+        "y": 18,
         "w": 24,
         "h": 1
       },
@@ -522,7 +522,7 @@
       "title": "CPU core-hours by user",
       "gridPos": {
         "x": 0,
-        "y": 11,
+        "y": 19,
         "w": 12,
         "h": 14
       },
@@ -623,7 +623,7 @@
       "title": "Memory GiB-hours by user",
       "gridPos": {
         "x": 12,
-        "y": 11,
+        "y": 19,
         "w": 12,
         "h": 14
       },
@@ -724,7 +724,7 @@
       "title": "GPU-hours by user",
       "gridPos": {
         "x": 0,
-        "y": 25,
+        "y": 33,
         "w": 12,
         "h": 14
       },
@@ -825,7 +825,7 @@
       "title": "Session-hours by user",
       "gridPos": {
         "x": 12,
-        "y": 25,
+        "y": 33,
         "w": 12,
         "h": 14
       },
@@ -927,7 +927,7 @@
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 39,
+        "y": 47,
         "w": 24,
         "h": 1
       },
@@ -940,7 +940,7 @@
       "title": "CPU core-hours by community",
       "gridPos": {
         "x": 0,
-        "y": 40,
+        "y": 48,
         "w": 12,
         "h": 6
       },
@@ -1041,7 +1041,7 @@
       "title": "CPU core-hours by ClusterQueue",
       "gridPos": {
         "x": 12,
-        "y": 40,
+        "y": 48,
         "w": 12,
         "h": 6
       },
@@ -1142,7 +1142,7 @@
       "title": "Memory GiB-hours by community",
       "gridPos": {
         "x": 0,
-        "y": 46,
+        "y": 54,
         "w": 12,
         "h": 6
       },
@@ -1243,7 +1243,7 @@
       "title": "Memory GiB-hours by ClusterQueue",
       "gridPos": {
         "x": 12,
-        "y": 46,
+        "y": 54,
         "w": 12,
         "h": 6
       },
@@ -1345,7 +1345,7 @@
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 52,
+        "y": 60,
         "w": 24,
         "h": 1
       },
@@ -1358,7 +1358,7 @@
       "title": "CPU core-hours by session kind",
       "gridPos": {
         "x": 0,
-        "y": 53,
+        "y": 61,
         "w": 12,
         "h": 10
       },
@@ -1459,7 +1459,7 @@
       "title": "Memory GiB-hours by session kind",
       "gridPos": {
         "x": 12,
-        "y": 53,
+        "y": 61,
         "w": 12,
         "h": 10
       },
@@ -1560,7 +1560,7 @@
       "title": "GPU-hours by session kind",
       "gridPos": {
         "x": 0,
-        "y": 63,
+        "y": 71,
         "w": 12,
         "h": 10
       },
@@ -1661,7 +1661,7 @@
       "title": "Session-hours by session kind",
       "gridPos": {
         "x": 12,
-        "y": 63,
+        "y": 71,
         "w": 12,
         "h": 10
       },
@@ -2098,7 +2098,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 73,
+        "y": 81,
         "w": 24,
         "h": 1
       },
@@ -2312,7 +2312,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 74,
+        "y": 82,
         "w": 24,
         "h": 12
       },
@@ -2441,7 +2441,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 86,
+        "y": 94,
         "w": 24,
         "h": 8
       },
@@ -2468,6 +2468,242 @@
         }
       ],
       "id": 34
+    },
+    {
+      "id": 35,
+      "type": "barchart",
+      "title": "CPU efficiency by session kind",
+      "gridPos": {
+        "x": 0,
+        "y": 10,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "description": "CPU used over cpu requested per session kind, over the window. A low bar is a kind that reserves far more than it uses. From the canfar:* rollups.",
+      "targets": [
+        {
+          "expr": "sum by (kind) (sum_over_time(canfar:kind:cpu_used_cores{installation=~\"$installation\"}[$window]))\n/ (sum by (kind) (sum_over_time(canfar:kind:cpu_requested_cores{installation=~\"$installation\"}[$window])) > 0)",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "kind": "Name",
+              "Value": "Efficiency"
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "fields": {},
+            "sort": [
+              {
+                "field": "Efficiency",
+                "desc": false
+              }
+            ]
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "decimals": 1,
+          "min": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "custom": {
+            "axisPlacement": "auto",
+            "fillOpacity": 85,
+            "gradientMode": "hue",
+            "lineWidth": 0,
+            "axisSoftMin": 0
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 0
+              },
+              {
+                "color": "orange",
+                "value": 0.25
+              },
+              {
+                "color": "yellow",
+                "value": 0.5
+              },
+              {
+                "color": "green",
+                "value": 0.75
+              }
+            ]
+          },
+          "max": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 0,
+        "showValue": "auto",
+        "stacking": "none",
+        "groupWidth": 0.7,
+        "barWidth": 0.8,
+        "fullHighlight": false,
+        "legend": {
+          "showLegend": false,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 36,
+      "type": "barchart",
+      "title": "Memory efficiency by session kind",
+      "gridPos": {
+        "x": 12,
+        "y": 10,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "description": "Memory used over memory requested per session kind, over the window. A low bar is a kind that reserves far more than it uses. From the canfar:* rollups.",
+      "targets": [
+        {
+          "expr": "sum by (kind) (sum_over_time(canfar:kind:memory_used_bytes{installation=~\"$installation\"}[$window]))\n/ (sum by (kind) (sum_over_time(canfar:kind:memory_requested_bytes{installation=~\"$installation\"}[$window])) > 0)",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "kind": "Name",
+              "Value": "Efficiency"
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "fields": {},
+            "sort": [
+              {
+                "field": "Efficiency",
+                "desc": false
+              }
+            ]
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "decimals": 1,
+          "min": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "custom": {
+            "axisPlacement": "auto",
+            "fillOpacity": 85,
+            "gradientMode": "hue",
+            "lineWidth": 0,
+            "axisSoftMin": 0
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 0
+              },
+              {
+                "color": "orange",
+                "value": 0.25
+              },
+              {
+                "color": "yellow",
+                "value": 0.5
+              },
+              {
+                "color": "green",
+                "value": 0.75
+              }
+            ]
+          },
+          "max": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 0,
+        "showValue": "auto",
+        "stacking": "none",
+        "groupWidth": 0.7,
+        "barWidth": 0.8,
+        "fullHighlight": false,
+        "legend": {
+          "showLegend": false,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      }
     }
   ]
 }

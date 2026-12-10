@@ -307,7 +307,7 @@ max by (installation, kind, quantile) (last_over_time(canfar:kind:cpu_used_cores
 
 | Dashboard | uid | Recorded series | Scraped and pushed series |
 |---|---|---|---|
-| Home | `canfar-home` | `canfar:kind:*`, `canfar:installation:*`, `canfar:session:queue_wait_seconds` | `perfpulse_probe_success`, `session_launch_start_seconds`, `vospace_listing_*`, `session_launch_*`, `arc_scratch_copy_*`, `arc_usage_*`, `cpu_benchmark_*`, `disk_benchmark_*`, `kube_cronjob_*` |
+| Home | `canfar-home` | `canfar:kind:*`, `canfar:installation:*` | `perfpulse_probe_success`, `session_launch_start_seconds`, `vospace_listing_*`, `session_launch_*`, `arc_scratch_copy_*`, `arc_usage_*`, `cpu_benchmark_*`, `disk_benchmark_*`, `kube_cronjob_*` |
 | Sessions | `canfar-sessions` | `canfar:session:*` | `kube_job_*` |
 | Usage | `canfar-usage` | `canfar:kind:*`, `canfar:user:*`, `canfar:community:*`, `canfar:cluster_queue:*`, `canfar:session:info` | none |
 | User | `canfar-user` | `canfar:session:*`, `canfar:user:*` | none |

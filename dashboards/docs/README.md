@@ -20,19 +20,20 @@ under the `grafanaDashboards` key, off by default. The chart also installs on it
 
 | Dashboard | uid | Scope | Question it answers |
 |---|---|---|---|
-| **Home** | `canfar-home` | installation | Does a session start, is storage fast, and is anything queued or failing, for each installation? Click a stat to see its time series. The Probes row holds every perfpulse result: launch, storage, /arc usage and node benchmarks. |
-| **Sessions** | `canfar-sessions` | installation | Who is running what, what does each kind hold, and is it wasted? |
-| **Usage** | `canfar-usage` | installation | Who consumed what over a day, a week, a month or all time, and what does a typical session of each kind use? |
+| **Home** | `canfar-home` | installation | Is CANFAR OK right now? One row per installation: does a session start, is storage fast, is anything queued or failing. Click a stat to see its time series. The Probes row holds every perfpulse result. |
+| **Sessions** | `canfar-sessions` | installation | What is running now, and who holds it? Live sessions, kinds, communities and queues, and where held capacity sits idle. |
+| **Usage** | `canfar-usage` | installation | Who used how much over a period? Totals, efficiency and the typical session of each kind, over a day, a week, a month or all time. |
 | **User** | `canfar-user` | installation | What has one user held and used, and how did each of their sessions end? |
 | **Session Drilldown** | `canfar-drilldown` | installation | What did one session do? |
-| **Health** | `canfar-health` | installation | Is anything queued, killed or evicted, how full are the volumes, and does every installation report? |
+| **Health** | `canfar-health` | installation | What is stuck, failing or killed? Sessions waiting to start, terminations, evictions, OOM kills, volumes and coverage. |
 | **Platform Services** | `canfar-services` | installation | Is every system workload up, what traffic reaches it, and what do Skaha and the Metrics API report? |
-| **Cluster** | `canfar-cluster` | shared | Is there room, is Kueue admitting, and is any node in an OOM loop? |
+| **Cluster** | `canfar-cluster` | shared | Is there room on the cluster, is Kueue admitting, and are the nodes healthy? |
 
 An installation-scoped dashboard filters every query by the `$installation` picker.
 Cluster describes the nodes and queues that all installations share, so it has no picker.
-Every dashboard links to Home, and Home links to the others with the same installations and
-time range.
+Every dashboard links to Home and to the others, with the same installations and time range.
+Each dashboard answers its own question. A number that belongs to another dashboard links
+there instead of being repeated.
 
 ## Read more
 
