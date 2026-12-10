@@ -1431,7 +1431,61 @@
             ]
           }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Name"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "notebook": {
+                        "color": "#0072B2",
+                        "index": 0
+                      },
+                      "desktop": {
+                        "color": "#E69F00",
+                        "index": 1
+                      },
+                      "headless": {
+                        "color": "#009E73",
+                        "index": 2
+                      },
+                      "carta": {
+                        "color": "#CC79A7",
+                        "index": 3
+                      },
+                      "firefly": {
+                        "color": "#D55E00",
+                        "index": 4
+                      },
+                      "contributed": {
+                        "color": "#56B4E9",
+                        "index": 5
+                      },
+                      "desktop-app": {
+                        "color": "#F0E442",
+                        "index": 6
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "text"
+                }
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "orientation": "horizontal",
@@ -1450,7 +1504,8 @@
         "tooltip": {
           "mode": "single",
           "sort": "none"
-        }
+        },
+        "colorByField": "Name"
       }
     },
     {
@@ -1532,7 +1587,61 @@
             ]
           }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Name"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "notebook": {
+                        "color": "#0072B2",
+                        "index": 0
+                      },
+                      "desktop": {
+                        "color": "#E69F00",
+                        "index": 1
+                      },
+                      "headless": {
+                        "color": "#009E73",
+                        "index": 2
+                      },
+                      "carta": {
+                        "color": "#CC79A7",
+                        "index": 3
+                      },
+                      "firefly": {
+                        "color": "#D55E00",
+                        "index": 4
+                      },
+                      "contributed": {
+                        "color": "#56B4E9",
+                        "index": 5
+                      },
+                      "desktop-app": {
+                        "color": "#F0E442",
+                        "index": 6
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "text"
+                }
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "orientation": "horizontal",
@@ -1551,7 +1660,8 @@
         "tooltip": {
           "mode": "single",
           "sort": "none"
-        }
+        },
+        "colorByField": "Name"
       }
     },
     {
@@ -1633,7 +1743,61 @@
             ]
           }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Name"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "notebook": {
+                        "color": "#0072B2",
+                        "index": 0
+                      },
+                      "desktop": {
+                        "color": "#E69F00",
+                        "index": 1
+                      },
+                      "headless": {
+                        "color": "#009E73",
+                        "index": 2
+                      },
+                      "carta": {
+                        "color": "#CC79A7",
+                        "index": 3
+                      },
+                      "firefly": {
+                        "color": "#D55E00",
+                        "index": 4
+                      },
+                      "contributed": {
+                        "color": "#56B4E9",
+                        "index": 5
+                      },
+                      "desktop-app": {
+                        "color": "#F0E442",
+                        "index": 6
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "text"
+                }
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "orientation": "horizontal",
@@ -1652,7 +1816,8 @@
         "tooltip": {
           "mode": "single",
           "sort": "none"
-        }
+        },
+        "colorByField": "Name"
       }
     },
     {
@@ -1734,7 +1899,61 @@
             ]
           }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Name"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "notebook": {
+                        "color": "#0072B2",
+                        "index": 0
+                      },
+                      "desktop": {
+                        "color": "#E69F00",
+                        "index": 1
+                      },
+                      "headless": {
+                        "color": "#009E73",
+                        "index": 2
+                      },
+                      "carta": {
+                        "color": "#CC79A7",
+                        "index": 3
+                      },
+                      "firefly": {
+                        "color": "#D55E00",
+                        "index": 4
+                      },
+                      "contributed": {
+                        "color": "#56B4E9",
+                        "index": 5
+                      },
+                      "desktop-app": {
+                        "color": "#F0E442",
+                        "index": 6
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "text"
+                }
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "orientation": "horizontal",
@@ -1753,7 +1972,8 @@
         "tooltip": {
           "mode": "single",
           "sort": "none"
-        }
+        },
+        "colorByField": "Name"
       }
     },
     {
