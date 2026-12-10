@@ -19,6 +19,7 @@ import io.fabric8.kubernetes.api.model.TopologySpreadConstraintBuilder;
 import io.fabric8.kubernetes.api.model.batch.v1.Job;
 import io.fabric8.kubernetes.client.utils.Serialization;
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -62,6 +63,7 @@ public class SessionJobBuilder {
     private String priorityClassName;
     private HeadlessCommand headlessCommand;
     private BatchSpec batch;
+    private Scratch scratch;
     private FlexibleSpread flexibleSpread;
 
     /**
@@ -274,6 +276,11 @@ public class SessionJobBuilder {
         return this;
     }
 
+    SessionJobBuilder withScratch(final Scratch scratch) {
+        this.scratch = scratch;
+        return this;
+    }
+
     LaunchArtifacts buildLaunch() throws IOException {
         String jobFileString = Files.readString(jobFilePath, StandardCharsets.UTF_8);
         // Request values are set as typed fields after parsing; the template text only ever gets fixed stand-ins,
@@ -301,6 +308,7 @@ public class SessionJobBuilder {
         applyPriorityClass(launchJob);
         applyHeadlessCommand(launchJob);
         applyBatch(launchJob);
+        applyScratch(launchJob);
         applySessionEnv(launchJob, labelPlan);
 
         return new LaunchArtifacts(launchJob, labelPlan, this.assignment);
@@ -494,6 +502,58 @@ public class SessionJobBuilder {
         container.setResources(resourceRequirements);
 
         return resourceRequirements;
+    }
+
+    private static Quantity helmQuantity(final String name) {
+        final String value = System.getenv(name);
+        if (!StringUtil.hasText(value)) {
+            throw new IllegalStateException("missing configuration item " + name);
+        }
+        try {
+            final Quantity quantity = new Quantity(value.trim());
+            if (quantity.getNumericalAmount().signum() <= 0) {
+                throw new IllegalStateException(name + " must be a positive quantity");
+            }
+            return quantity;
+        } catch (RuntimeException invalid) {
+            throw new IllegalStateException(name + " is not a valid quantity", invalid);
+        }
+    }
+
+    private void applyScratch(final Job launchJob) {
+        if (this.scratch == null) {
+            return;
+        }
+        final ResourceRequirements resources = getResourceRequirements(podSpec(launchJob));
+        if (resources.getRequests() == null) {
+            resources.setRequests(new HashMap<>());
+        }
+        if (resources.getLimits() == null) {
+            resources.setLimits(new HashMap<>());
+        }
+        final BigDecimal requested = new Quantity(this.scratch.quantity()).getNumericalAmount();
+        final Quantity minimum;
+        final Quantity maximum;
+        if ("desktop".equals(this.parameters.get(PostAction.SKAHA_SESSIONTYPE))) {
+            minimum = resources.getRequests() == null
+                    ? null
+                    : resources.getRequests().get("ephemeral-storage");
+            maximum = resources.getLimits().get("ephemeral-storage");
+            if (minimum == null || maximum == null) {
+                throw new IllegalStateException("desktop template has no ephemeral-storage request or limit");
+            }
+        } else {
+            minimum = helmQuantity("SKAHA_MIN_SCRATCH_STORAGE");
+            maximum = helmQuantity("SKAHA_MAX_SCRATCH_STORAGE");
+        }
+        if (requested.compareTo(minimum.getNumericalAmount()) < 0) {
+            throw new IllegalArgumentException("scratch is below the minimum");
+        }
+        if (requested.compareTo(maximum.getNumericalAmount()) > 0) {
+            throw new IllegalArgumentException("scratch exceeds the maximum");
+        }
+        resources.getRequests().put("ephemeral-storage", new Quantity(this.scratch.quantity()));
+        resources.getLimits().put("ephemeral-storage", new Quantity(this.scratch.quantity()));
     }
 
     /** Place the Job in the assignment's namespace, suspended until its LocalQueue admits it. */
