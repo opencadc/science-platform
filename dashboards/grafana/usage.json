@@ -246,8 +246,8 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
-          "decimals": 1,
+          "unit": "suffix: core-h",
+          "decimals": 0,
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -303,8 +303,8 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
-          "decimals": 1,
+          "unit": "suffix: GiB-h",
+          "decimals": 0,
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -360,8 +360,8 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
-          "decimals": 1,
+          "unit": "suffix: GPU-h",
+          "decimals": 0,
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -417,8 +417,8 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
-          "decimals": 1,
+          "unit": "suffix: h",
+          "decimals": 0,
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -572,8 +572,8 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
-          "decimals": 1,
+          "unit": "suffix: core-h",
+          "decimals": 0,
           "min": 0,
           "color": {
             "mode": "continuous-BlPu"
@@ -673,8 +673,8 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
-          "decimals": 1,
+          "unit": "suffix: GiB-h",
+          "decimals": 0,
           "min": 0,
           "color": {
             "mode": "continuous-BlPu"
@@ -774,8 +774,8 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
-          "decimals": 1,
+          "unit": "suffix: GPU-h",
+          "decimals": 0,
           "min": 0,
           "color": {
             "mode": "continuous-BlPu"
@@ -875,8 +875,8 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
-          "decimals": 1,
+          "unit": "suffix: h",
+          "decimals": 0,
           "min": 0,
           "color": {
             "mode": "continuous-BlPu"
@@ -990,8 +990,8 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
-          "decimals": 1,
+          "unit": "suffix: core-h",
+          "decimals": 0,
           "min": 0,
           "color": {
             "mode": "continuous-BlPu"
@@ -1091,8 +1091,8 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
-          "decimals": 1,
+          "unit": "suffix: core-h",
+          "decimals": 0,
           "min": 0,
           "color": {
             "mode": "continuous-BlPu"
@@ -1192,8 +1192,8 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
-          "decimals": 1,
+          "unit": "suffix: GiB-h",
+          "decimals": 0,
           "min": 0,
           "color": {
             "mode": "continuous-BlPu"
@@ -1293,8 +1293,8 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
-          "decimals": 1,
+          "unit": "suffix: GiB-h",
+          "decimals": 0,
           "min": 0,
           "color": {
             "mode": "continuous-BlPu"
@@ -1408,8 +1408,8 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
-          "decimals": 1,
+          "unit": "suffix: core-h",
+          "decimals": 0,
           "min": 0,
           "color": {
             "mode": "continuous-BlPu"
@@ -1509,8 +1509,8 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
-          "decimals": 1,
+          "unit": "suffix: GiB-h",
+          "decimals": 0,
           "min": 0,
           "color": {
             "mode": "continuous-BlPu"
@@ -1610,8 +1610,8 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
-          "decimals": 1,
+          "unit": "suffix: GPU-h",
+          "decimals": 0,
           "min": 0,
           "color": {
             "mode": "continuous-BlPu"
@@ -1711,8 +1711,8 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
-          "decimals": 1,
+          "unit": "suffix: h",
+          "decimals": 0,
           "min": 0,
           "color": {
             "mode": "continuous-BlPu"
@@ -1785,8 +1785,8 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
-          "decimals": 1,
+          "unit": "suffix: core-h",
+          "decimals": 0,
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -1842,8 +1842,8 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
-          "decimals": 1,
+          "unit": "suffix: GiB-h",
+          "decimals": 0,
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -2705,5 +2705,6 @@
         }
       }
     }
-  ]
+  ],
+  "graphTooltip": 1
 }

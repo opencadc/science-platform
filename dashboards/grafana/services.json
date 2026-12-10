@@ -2404,7 +2404,7 @@
     {
       "type": "timeseries",
       "title": "Requests by route and method",
-      "description": "",
+      "description": "Requests per second Skaha served, split by route and HTTP method.",
       "datasource": {
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
@@ -3025,7 +3025,7 @@
         {
           "type": "stat",
           "title": "Heap used (busiest replica)",
-          "description": "",
+          "description": "Heap memory in use on the Skaha replica that uses the most.",
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
@@ -3159,7 +3159,7 @@
         {
           "type": "stat",
           "title": "Threads (busiest replica)",
-          "description": "",
+          "description": "Live JVM threads on the Skaha replica that runs the most.",
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
@@ -3222,7 +3222,7 @@
         {
           "type": "timeseries",
           "title": "Heap used against limit, per replica",
-          "description": "",
+          "description": "Heap in use on each Skaha replica, against the JVM heap limit.",
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
@@ -3329,7 +3329,7 @@
         {
           "type": "timeseries",
           "title": "CPU used by the JVM, per replica",
-          "description": "",
+          "description": "CPU cores the Skaha JVM uses, per replica.",
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
@@ -3425,7 +3425,7 @@
         {
           "type": "timeseries",
           "title": "GC pause and collection rate",
-          "description": "",
+          "description": "Time spent in garbage collection per second, by collector.",
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
@@ -3521,7 +3521,7 @@
         {
           "type": "timeseries",
           "title": "Threads by state",
-          "description": "",
+          "description": "Skaha JVM threads, split by state (runnable, waiting, blocked).",
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
@@ -3636,7 +3636,7 @@
     {
       "type": "stat",
       "title": "Replicas reporting",
-      "description": "",
+      "description": "Metrics API replicas that push telemetry. Zero means none report.",
       "datasource": {
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
@@ -3699,7 +3699,7 @@
     {
       "type": "stat",
       "title": "Replicas ready",
-      "description": "",
+      "description": "Metrics API replicas that report themselves ready.",
       "datasource": {
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
@@ -3762,7 +3762,7 @@
     {
       "type": "stat",
       "title": "Requests per second",
-      "description": "",
+      "description": "Requests per second the Metrics API computes, across all surfaces.",
       "datasource": {
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
@@ -3896,7 +3896,7 @@
     {
       "type": "stat",
       "title": "p95 response time",
-      "description": "",
+      "description": "95th percentile time to compute a Metrics API response over the selected range.",
       "datasource": {
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
@@ -4030,7 +4030,7 @@
     {
       "type": "timeseries",
       "title": "Requests by surface and outcome",
-      "description": "",
+      "description": "Metrics API requests per second, split by surface (platform, user, community, session) and outcome.",
       "datasource": {
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
@@ -4126,7 +4126,7 @@
     {
       "type": "timeseries",
       "title": "Latency percentiles",
-      "description": "",
+      "description": "Median, 90th and 99th percentile time to compute a Metrics API response.",
       "datasource": {
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
@@ -4340,7 +4340,7 @@
     {
       "type": "timeseries",
       "title": "Source errors",
-      "description": "",
+      "description": "Errors per second from the sources Metrics reads (Kubernetes, Kueue, PromQL). Empty means no errors.",
       "datasource": {
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
@@ -4436,7 +4436,7 @@
     {
       "type": "timeseries",
       "title": "Cache lookups by result",
-      "description": "",
+      "description": "Cache lookups per second by result: hit, stale, miss or invalid.",
       "datasource": {
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
@@ -4645,7 +4645,7 @@
         {
           "type": "timeseries",
           "title": "Lease outcomes",
-          "description": "",
+          "description": "Cache fill leases per second by outcome: acquired, contended, cooldown or error. A lease stops two replicas filling the same entry.",
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
@@ -4741,7 +4741,7 @@
         {
           "type": "timeseries",
           "title": "Fills by outcome",
-          "description": "",
+          "description": "Cache fills per second by outcome.",
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
@@ -4837,7 +4837,7 @@
         {
           "type": "timeseries",
           "title": "Redis command latency (p95) and errors",
-          "description": "",
+          "description": "95th percentile Redis command time per operation, and Redis errors per second.",
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
