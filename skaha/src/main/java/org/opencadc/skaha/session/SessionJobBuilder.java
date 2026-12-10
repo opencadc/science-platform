@@ -63,7 +63,7 @@ public class SessionJobBuilder {
     private String priorityClassName;
     private HeadlessCommand headlessCommand;
     private BatchSpec batch;
-    private Scratch scratch;
+    private String scratch;
     private FlexibleSpread flexibleSpread;
 
     /**
@@ -276,7 +276,21 @@ public class SessionJobBuilder {
         return this;
     }
 
-    SessionJobBuilder withScratch(final Scratch scratch) {
+    static String scratchFromRequest(final String raw) {
+        if (!StringUtil.hasText(raw)) {
+            return null;
+        }
+        try {
+            if (quantity(raw).getNumericalAmount().signum() <= 0) {
+                throw new IllegalArgumentException();
+            }
+        } catch (RuntimeException invalid) {
+            throw new IllegalArgumentException("Invalid value for 'scratch': " + raw, invalid);
+        }
+        return raw.trim();
+    }
+
+    SessionJobBuilder withScratch(final String scratch) {
         this.scratch = scratch;
         return this;
     }
@@ -504,17 +518,23 @@ public class SessionJobBuilder {
         return resourceRequirements;
     }
 
+    private static Quantity quantity(final String raw) {
+        final Quantity quantity = new Quantity(raw.trim());
+        quantity.getNumericalAmount();
+        return quantity;
+    }
+
     private static Quantity helmQuantity(final String name) {
         final String value = System.getenv(name);
         if (!StringUtil.hasText(value)) {
             throw new IllegalStateException("missing configuration item " + name);
         }
         try {
-            final Quantity quantity = new Quantity(value.trim());
-            if (quantity.getNumericalAmount().signum() <= 0) {
-                throw new IllegalStateException(name + " must be a positive quantity");
+            final Quantity parsed = quantity(value);
+            if (parsed.getNumericalAmount().signum() <= 0) {
+                throw new IllegalArgumentException();
             }
-            return quantity;
+            return parsed;
         } catch (RuntimeException invalid) {
             throw new IllegalStateException(name + " is not a valid quantity", invalid);
         }
@@ -525,19 +545,11 @@ public class SessionJobBuilder {
             return;
         }
         final ResourceRequirements resources = getResourceRequirements(podSpec(launchJob));
-        if (resources.getRequests() == null) {
-            resources.setRequests(new HashMap<>());
-        }
-        if (resources.getLimits() == null) {
-            resources.setLimits(new HashMap<>());
-        }
-        final BigDecimal requested = new Quantity(this.scratch.quantity()).getNumericalAmount();
+        final BigDecimal requested = quantity(this.scratch).getNumericalAmount();
         final Quantity minimum;
         final Quantity maximum;
         if ("desktop".equals(this.parameters.get(PostAction.SKAHA_SESSIONTYPE))) {
-            minimum = resources.getRequests() == null
-                    ? null
-                    : resources.getRequests().get("ephemeral-storage");
+            minimum = resources.getRequests().get("ephemeral-storage");
             maximum = resources.getLimits().get("ephemeral-storage");
             if (minimum == null || maximum == null) {
                 throw new IllegalStateException("desktop template has no ephemeral-storage request or limit");
@@ -552,8 +564,8 @@ public class SessionJobBuilder {
         if (requested.compareTo(maximum.getNumericalAmount()) > 0) {
             throw new IllegalArgumentException("scratch exceeds the maximum");
         }
-        resources.getRequests().put("ephemeral-storage", new Quantity(this.scratch.quantity()));
-        resources.getLimits().put("ephemeral-storage", new Quantity(this.scratch.quantity()));
+        resources.getRequests().put("ephemeral-storage", quantity(this.scratch));
+        resources.getLimits().put("ephemeral-storage", quantity(this.scratch));
     }
 
     /** Place the Job in the assignment's namespace, suspended until its LocalQueue admits it. */

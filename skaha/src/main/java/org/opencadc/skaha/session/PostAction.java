@@ -196,7 +196,7 @@ public class PostAction extends SessionAction {
 
                 final BatchSpec batch = BatchSpec.fromRequest(
                         validatedType, syncInput.getParameter("replicas"), syncInput.getParameter("maxfail"));
-                final Scratch scratch = Scratch.fromRequest(syncInput.getParameter("scratch"));
+                final String scratch = SessionJobBuilder.scratchFromRequest(syncInput.getParameter("scratch"));
                 final List<String> env = syncInput.getParameters("env");
                 requireNoReservedEnv(env);
                 final SessionJobBuilder.HeadlessCommand command = validatedType.isInteractive()
@@ -353,7 +353,7 @@ public class PostAction extends SessionAction {
             Integer gpus,
             SessionJobBuilder.HeadlessCommand command,
             BatchSpec batch,
-            Scratch scratch)
+            String scratch)
             throws Exception {
 
         String supplementalGroups = getSupplementalGroupsList();
@@ -562,7 +562,7 @@ public class PostAction extends SessionAction {
                         StringUtil.hasText(supplementalGroups) ? supplementalGroups : "")
                 .withParameter(PostAction.SKAHA_JOBUID, ownerJob.getMetadata().getUid())
                 .withParameter(PostAction.SKAHA_JOBNAME, ownerJob.getMetadata().getName())
-                .withScratch(Scratch.fromRequest(syncInput.getParameter("scratch")));
+                .withScratch(SessionJobBuilder.scratchFromRequest(syncInput.getParameter("scratch")));
 
         final SessionJobBuilder.LaunchArtifacts app = sessionJobBuilder.buildLaunch();
         SessionDAO.created(new SessionLauncher(SkahaKubernetesClient.get()).launch(app, List.of()));

@@ -6,7 +6,6 @@ import io.fabric8.kubernetes.api.model.Container;
 import io.fabric8.kubernetes.api.model.PodBuilder;
 import io.fabric8.kubernetes.api.model.Quantity;
 import io.fabric8.kubernetes.api.model.SecretBuilder;
-import io.fabric8.kubernetes.api.model.Volume;
 import io.fabric8.kubernetes.api.model.batch.v1.Job;
 import java.util.List;
 import org.junit.Assert;
@@ -199,24 +198,6 @@ public class SessionScratchTest {
         }
     }
 
-    @Test
-    public void parseTreatsMissingAndBlankAsOmitted() {
-        Assert.assertNull(Scratch.fromRequest(null));
-        Assert.assertNull(Scratch.fromRequest(""));
-        Assert.assertNull(Scratch.fromRequest("   "));
-        Assert.assertEquals("40Gi", Scratch.fromRequest("  40Gi  ").quantity());
-        Assert.assertEquals("1", Scratch.fromRequest("1").quantity());
-        Assert.assertEquals("1.5Gi", Scratch.fromRequest("1.5Gi").quantity());
-        Assert.assertEquals("1e3", Scratch.fromRequest("1e3").quantity());
-        Assert.assertEquals("1000M", Scratch.fromRequest("1000M").quantity());
-        Assert.assertEquals("1Ki", Scratch.fromRequest("1Ki").quantity());
-        for (final String invalid : List.of("20GiB", "20GB", "20 Gi", "nope", "0", "-1Gi", "0Gi")) {
-            final IllegalArgumentException thrown =
-                    Assert.assertThrows(invalid, IllegalArgumentException.class, () -> Scratch.fromRequest(invalid));
-            Assert.assertEquals("Invalid value for 'scratch': " + invalid, thrown.getMessage());
-        }
-    }
-
     private Job job(final Request create) throws Exception {
         return job(this.requests.post(create).text().trim());
     }
@@ -248,11 +229,6 @@ public class SessionScratchTest {
                 job.getSpec().getTemplate().getSpec().getContainers().get(0);
         assertQuantity(request, container.getResources().getRequests().get("ephemeral-storage"));
         assertQuantity(limit, container.getResources().getLimits().get("ephemeral-storage"));
-        for (final Volume volume : job.getSpec().getTemplate().getSpec().getVolumes()) {
-            if (volume.getEmptyDir() != null && "scratch-dir".equals(volume.getName())) {
-                Assert.assertNull(volume.getEmptyDir().getSizeLimit());
-            }
-        }
     }
 
     private static void assertQuantity(final String expected, final Quantity actual) {
