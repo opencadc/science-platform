@@ -1948,7 +1948,7 @@
       "id": 26
     },
     {
-      "type": "table",
+      "type": "timeseries",
       "title": "Node benchmarks",
       "description": "Latest CPU and scratch-disk benchmark per node over the last day. A node missing here was not benchmarked.",
       "datasource": {
@@ -1958,47 +1958,47 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "max by (node) (last_over_time(cpu_benchmark_sha256_bytes_per_second{job=~\"${installation:regex}/perfpulse\"}[1d]))",
-          "legendFormat": "__auto",
+          "expr": "max by (node) (last_over_time(cpu_benchmark_sha256_bytes_per_second{job=~\"${installation:regex}/perfpulse\"}[$__interval]))",
+          "legendFormat": "CPU sha256 \u00b7 {{node}}",
           "editorMode": "code",
-          "range": false,
+          "range": true,
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
           },
-          "instant": true,
-          "format": "table"
+          "instant": false
         },
         {
           "refId": "B",
-          "expr": "max by (node) (last_over_time(disk_benchmark_write_bytes_per_second{job=~\"${installation:regex}/perfpulse\"}[1d]))",
-          "legendFormat": "__auto",
+          "expr": "max by (node) (last_over_time(disk_benchmark_write_bytes_per_second{job=~\"${installation:regex}/perfpulse\"}[$__interval]))",
+          "legendFormat": "Disk write \u00b7 {{node}}",
           "editorMode": "code",
-          "range": false,
+          "range": true,
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
           },
-          "instant": true,
-          "format": "table"
+          "instant": false
         },
         {
           "refId": "C",
-          "expr": "max by (node) (last_over_time(disk_benchmark_read_bytes_per_second{job=~\"${installation:regex}/perfpulse\"}[1d]))",
-          "legendFormat": "__auto",
+          "expr": "max by (node) (last_over_time(disk_benchmark_read_bytes_per_second{job=~\"${installation:regex}/perfpulse\"}[$__interval]))",
+          "legendFormat": "Disk read \u00b7 {{node}}",
           "editorMode": "code",
-          "range": false,
+          "range": true,
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
           },
-          "instant": true,
-          "format": "table"
+          "instant": false
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
+          "unit": "Bps",
+          "color": {
+            "mode": "palette-classic"
+          },
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -2008,104 +2008,69 @@
               }
             ]
           },
-          "color": {
-            "mode": "thresholds"
-          },
           "custom": {
-            "align": "auto",
-            "cellOptions": {
-              "type": "auto"
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "gradientMode": "opacity",
+            "showPoints": "always",
+            "pointSize": 5,
+            "spanNulls": true,
+            "insertNulls": false,
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "axisColorMode": "text",
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "scaleDistribution": {
+              "type": "linear"
             },
-            "filterable": true,
-            "inspect": false
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
           }
         },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "CPU sha256"
-            },
-            "properties": [
-              {
-                "id": "unit",
-                "value": "Bps"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Disk write"
-            },
-            "properties": [
-              {
-                "id": "unit",
-                "value": "Bps"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Disk read"
-            },
-            "properties": [
-              {
-                "id": "unit",
-                "value": "Bps"
-              }
-            ]
-          }
-        ]
+        "overrides": []
       },
       "options": {
-        "showHeader": true,
-        "cellHeight": "sm",
-        "enablePagination": false,
-        "sortBy": [
-          {
-            "displayName": "CPU requested",
-            "desc": true
-          }
-        ],
-        "footer": {
-          "show": false,
-          "reducer": [
-            "sum"
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "mean"
           ],
-          "countRows": false,
-          "fields": ""
+          "sortBy": "Last *",
+          "sortDesc": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc",
+          "hideZeros": false
         }
       },
       "gridPos": {
         "x": 12,
         "y": 43,
         "w": 12,
-        "h": 5
+        "h": 8
       },
-      "transformations": [
-        {
-          "id": "merge",
-          "options": {}
-        },
-        {
-          "id": "organize",
-          "options": {
-            "excludeByName": {
-              "Time": true
-            },
-            "renameByName": {
-              "node": "Node",
-              "Value #A": "CPU sha256",
-              "Value #B": "Disk write",
-              "Value #C": "Disk read"
-            },
-            "indexByName": {}
-          }
-        }
-      ],
-      "id": 27
+      "transformations": [],
+      "id": 27,
+      "interval": "1h"
     }
   ]
 }

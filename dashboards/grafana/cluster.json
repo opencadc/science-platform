@@ -1048,179 +1048,151 @@
     {
       "type": "table",
       "title": "Node inventory",
-      "description": "Capacity, commitment, and real usage per node. A node with high requested and low used is where reclaimable capacity is hiding.",
+      "description": "Share of each node's capacity that pods request or use. Hover a cell for used / capacity.",
       "datasource": {
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "expr": "max by (node, pods_tip) (label_replace(label_join(\n  (count by (node) (kube_pod_info{node=~\"$node\"})) / (sum by (node) (kube_node_status_allocatable{resource=\"pods\", node=~\"$node\"}))\n  * on (node) group_left (u) count_values by (node) (\"u\", round(count by (node) (kube_pod_info{node=~\"$node\"}), 1))\n  * on (node) group_left (c) count_values by (node) (\"c\", round(sum by (node) (kube_node_status_allocatable{resource=\"pods\", node=~\"$node\"}), 1)),\n\"pods_tip\", \"/\", \"u\", \"c\"), \"pods_tip\", \"$1 pods\", \"pods_tip\", \"(.*)\"))",
           "refId": "A",
-          "expr": "count by (node) (kube_pod_info{node=~\"$node\"})",
-          "legendFormat": "__auto",
-          "editorMode": "code",
+          "instant": true,
           "range": false,
+          "format": "table"
+        },
+        {
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
           },
-          "instant": true,
-          "format": "table"
-        },
-        {
+          "expr": "max by (node, cpu_req_tip) (label_replace(label_join(\n  (sum by (node) (kube_pod_container_resource_requests{resource=\"cpu\", node=~\"$node\"}\n  and on (namespace, pod) (kube_pod_status_phase{phase=~\"Pending|Running\"} == 1))) / (sum by (node) (kube_node_status_allocatable{resource=\"cpu\", node=~\"$node\"}))\n  * on (node) group_left (u) count_values by (node) (\"u\", round(sum by (node) (kube_pod_container_resource_requests{resource=\"cpu\", node=~\"$node\"}\n  and on (namespace, pod) (kube_pod_status_phase{phase=~\"Pending|Running\"} == 1)), 0.1))\n  * on (node) group_left (c) count_values by (node) (\"c\", round(sum by (node) (kube_node_status_allocatable{resource=\"cpu\", node=~\"$node\"}), 0.1)),\n\"cpu_req_tip\", \"/\", \"u\", \"c\"), \"cpu_req_tip\", \"$1 cores\", \"cpu_req_tip\", \"(.*)\"))",
           "refId": "B",
-          "expr": "sum by (node) (kube_node_status_allocatable{resource=\"pods\", node=~\"$node\"})",
-          "legendFormat": "__auto",
-          "editorMode": "code",
+          "instant": true,
           "range": false,
+          "format": "table"
+        },
+        {
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
           },
-          "instant": true,
-          "format": "table"
-        },
-        {
+          "expr": "max by (node, cpu_used_tip) (label_replace(label_join(\n  (sum by (node) (rate(container_cpu_usage_seconds_total{container!=\"\"}[$__rate_interval])\n  * on (namespace, pod) group_left (node) kube_pod_info{node=~\"$node\"})) / (sum by (node) (kube_node_status_allocatable{resource=\"cpu\", node=~\"$node\"}))\n  * on (node) group_left (u) count_values by (node) (\"u\", round(sum by (node) (rate(container_cpu_usage_seconds_total{container!=\"\"}[$__rate_interval])\n  * on (namespace, pod) group_left (node) kube_pod_info{node=~\"$node\"}), 0.1))\n  * on (node) group_left (c) count_values by (node) (\"c\", round(sum by (node) (kube_node_status_allocatable{resource=\"cpu\", node=~\"$node\"}), 0.1)),\n\"cpu_used_tip\", \"/\", \"u\", \"c\"), \"cpu_used_tip\", \"$1 cores\", \"cpu_used_tip\", \"(.*)\"))",
           "refId": "C",
-          "expr": "sum by (node) (kube_node_status_allocatable{resource=\"cpu\", node=~\"$node\"})",
-          "legendFormat": "__auto",
-          "editorMode": "code",
+          "instant": true,
           "range": false,
+          "format": "table"
+        },
+        {
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
           },
-          "instant": true,
-          "format": "table"
-        },
-        {
+          "expr": "max by (node, mem_req_tip) (label_replace(label_join(\n  (sum by (node) (kube_pod_container_resource_requests{resource=\"memory\", node=~\"$node\"}\n  and on (namespace, pod) (kube_pod_status_phase{phase=~\"Pending|Running\"} == 1)) / 2^30) / (sum by (node) (kube_node_status_allocatable{resource=\"memory\", node=~\"$node\"}) / 2^30)\n  * on (node) group_left (u) count_values by (node) (\"u\", round(sum by (node) (kube_pod_container_resource_requests{resource=\"memory\", node=~\"$node\"}\n  and on (namespace, pod) (kube_pod_status_phase{phase=~\"Pending|Running\"} == 1)) / 2^30, 1))\n  * on (node) group_left (c) count_values by (node) (\"c\", round(sum by (node) (kube_node_status_allocatable{resource=\"memory\", node=~\"$node\"}) / 2^30, 1)),\n\"mem_req_tip\", \"/\", \"u\", \"c\"), \"mem_req_tip\", \"$1 GiB\", \"mem_req_tip\", \"(.*)\"))",
           "refId": "D",
-          "expr": "sum by (node) ((kube_pod_container_resource_requests{resource=\"cpu\", node=~\"$node\"} and on (namespace, pod) (kube_pod_status_phase{phase=~\"Pending|Running\"} == 1)))",
-          "legendFormat": "__auto",
-          "editorMode": "code",
+          "instant": true,
           "range": false,
+          "format": "table"
+        },
+        {
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
           },
-          "instant": true,
-          "format": "table"
-        },
-        {
+          "expr": "max by (node, mem_used_tip) (label_replace(label_join(\n  (sum by (node) (container_memory_working_set_bytes{container!=\"\"}\n  * on (namespace, pod) group_left (node) kube_pod_info{node=~\"$node\"}) / 2^30) / (sum by (node) (kube_node_status_allocatable{resource=\"memory\", node=~\"$node\"}) / 2^30)\n  * on (node) group_left (u) count_values by (node) (\"u\", round(sum by (node) (container_memory_working_set_bytes{container!=\"\"}\n  * on (namespace, pod) group_left (node) kube_pod_info{node=~\"$node\"}) / 2^30, 1))\n  * on (node) group_left (c) count_values by (node) (\"c\", round(sum by (node) (kube_node_status_allocatable{resource=\"memory\", node=~\"$node\"}) / 2^30, 1)),\n\"mem_used_tip\", \"/\", \"u\", \"c\"), \"mem_used_tip\", \"$1 GiB\", \"mem_used_tip\", \"(.*)\"))",
           "refId": "E",
-          "expr": "sum by (node) (rate(container_cpu_usage_seconds_total{container!=\"\"}[$__rate_interval])\n  * on (namespace, pod) group_left (node) kube_pod_info{node=~\"$node\"})",
-          "legendFormat": "__auto",
-          "editorMode": "code",
+          "instant": true,
           "range": false,
+          "format": "table"
+        },
+        {
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
           },
-          "instant": true,
-          "format": "table"
-        },
-        {
+          "expr": "max by (node, gpu_req_tip) (label_replace(label_join(\n  (sum by (node) (kube_pod_container_resource_requests{resource=\"nvidia_com_gpu\", node=~\"$node\"}\n  and on (namespace, pod) (kube_pod_status_phase{phase=~\"Pending|Running\"} == 1))) / (sum by (node) (kube_node_status_allocatable{resource=\"nvidia_com_gpu\", node=~\"$node\"}))\n  * on (node) group_left (u) count_values by (node) (\"u\", round(sum by (node) (kube_pod_container_resource_requests{resource=\"nvidia_com_gpu\", node=~\"$node\"}\n  and on (namespace, pod) (kube_pod_status_phase{phase=~\"Pending|Running\"} == 1)), 1))\n  * on (node) group_left (c) count_values by (node) (\"c\", round(sum by (node) (kube_node_status_allocatable{resource=\"nvidia_com_gpu\", node=~\"$node\"}), 1)),\n\"gpu_req_tip\", \"/\", \"u\", \"c\"), \"gpu_req_tip\", \"$1 GPUs\", \"gpu_req_tip\", \"(.*)\"))",
           "refId": "F",
-          "expr": "sum by (node) (kube_node_status_allocatable{resource=\"memory\", node=~\"$node\"})",
-          "legendFormat": "__auto",
-          "editorMode": "code",
-          "range": false,
-          "datasource": {
-            "type": "prometheus",
-            "uid": "__CANFAR_DS_UID__"
-          },
           "instant": true,
-          "format": "table"
-        },
-        {
-          "refId": "G",
-          "expr": "sum by (node) ((kube_pod_container_resource_requests{resource=\"memory\", node=~\"$node\"} and on (namespace, pod) (kube_pod_status_phase{phase=~\"Pending|Running\"} == 1)))",
-          "legendFormat": "__auto",
-          "editorMode": "code",
           "range": false,
-          "datasource": {
-            "type": "prometheus",
-            "uid": "__CANFAR_DS_UID__"
-          },
-          "instant": true,
-          "format": "table"
-        },
-        {
-          "refId": "H",
-          "expr": "sum by (node) (container_memory_working_set_bytes{container!=\"\"}\n  * on (namespace, pod) group_left (node) kube_pod_info{node=~\"$node\"})",
-          "legendFormat": "__auto",
-          "editorMode": "code",
-          "range": false,
-          "datasource": {
-            "type": "prometheus",
-            "uid": "__CANFAR_DS_UID__"
-          },
-          "instant": true,
-          "format": "table"
-        },
-        {
-          "refId": "I",
-          "expr": "sum by (node) (kube_node_status_allocatable{resource=\"nvidia_com_gpu\", node=~\"$node\"})",
-          "editorMode": "code",
-          "range": false,
-          "datasource": {
-            "type": "prometheus",
-            "uid": "__CANFAR_DS_UID__"
-          },
-          "instant": true,
-          "format": "table"
-        },
-        {
-          "refId": "J",
-          "expr": "sum by (node) ((kube_pod_container_resource_requests{resource=\"nvidia_com_gpu\"} and on (namespace, pod) (kube_pod_status_phase{phase=~\"Pending|Running\"} == 1))\n  * on (namespace, pod) group_left (node) kube_pod_info{node=~\"$node\"})",
-          "editorMode": "code",
-          "range": false,
-          "datasource": {
-            "type": "prometheus",
-            "uid": "__CANFAR_DS_UID__"
-          },
-          "instant": true,
           "format": "table"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
+          "unit": "percentunit",
+          "decimals": 0,
+          "min": 0,
+          "max": 1,
+          "color": {
+            "mode": "thresholds"
+          },
           "thresholds": {
             "mode": "absolute",
             "steps": [
               {
-                "color": "text",
+                "color": "green",
                 "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 0.7
+              },
+              {
+                "color": "red",
+                "value": 0.9
               }
             ]
           },
-          "color": {
-            "mode": "thresholds"
-          },
           "custom": {
             "align": "auto",
-            "cellOptions": {
-              "type": "auto"
-            },
             "filterable": true,
-            "inspect": false
+            "inspect": false,
+            "cellOptions": {
+              "type": "color-background",
+              "mode": "gradient"
+            }
           }
         },
         "overrides": [
           {
             "matcher": {
               "id": "byName",
-              "options": "Cores"
+              "options": "Node"
             },
             "properties": [
               {
-                "id": "unit",
-                "value": "suffix:cores"
-              },
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "auto"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*_tip"
+            },
+            "properties": [
               {
-                "id": "decimals",
-                "value": 0
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Pods"
+            },
+            "properties": [
+              {
+                "id": "custom.tooltip.field",
+                "value": "pods_tip"
               }
             ]
           },
@@ -1231,25 +1203,8 @@
             },
             "properties": [
               {
-                "id": "unit",
-                "value": "suffix:cores"
-              },
-              {
-                "id": "decimals",
-                "value": 1
-              },
-              {
-                "id": "custom.cellOptions",
-                "value": {
-                  "type": "color-background",
-                  "mode": "gradient"
-                }
-              },
-              {
-                "id": "color",
-                "value": {
-                  "mode": "continuous-GrYlRd"
-                }
+                "id": "custom.tooltip.field",
+                "value": "cpu_req_tip"
               }
             ]
           },
@@ -1260,37 +1215,8 @@
             },
             "properties": [
               {
-                "id": "unit",
-                "value": "suffix:cores"
-              },
-              {
-                "id": "decimals",
-                "value": 1
-              },
-              {
-                "id": "custom.cellOptions",
-                "value": {
-                  "type": "color-background",
-                  "mode": "gradient"
-                }
-              },
-              {
-                "id": "color",
-                "value": {
-                  "mode": "continuous-GrYlRd"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Memory"
-            },
-            "properties": [
-              {
-                "id": "unit",
-                "value": "bytes"
+                "id": "custom.tooltip.field",
+                "value": "cpu_used_tip"
               }
             ]
           },
@@ -1301,21 +1227,8 @@
             },
             "properties": [
               {
-                "id": "unit",
-                "value": "bytes"
-              },
-              {
-                "id": "custom.cellOptions",
-                "value": {
-                  "type": "color-background",
-                  "mode": "gradient"
-                }
-              },
-              {
-                "id": "color",
-                "value": {
-                  "mode": "continuous-GrYlRd"
-                }
+                "id": "custom.tooltip.field",
+                "value": "mem_req_tip"
               }
             ]
           },
@@ -1326,37 +1239,8 @@
             },
             "properties": [
               {
-                "id": "unit",
-                "value": "bytes"
-              },
-              {
-                "id": "custom.cellOptions",
-                "value": {
-                  "type": "color-background",
-                  "mode": "gradient"
-                }
-              },
-              {
-                "id": "color",
-                "value": {
-                  "mode": "continuous-GrYlRd"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "GPUs"
-            },
-            "properties": [
-              {
-                "id": "unit",
-                "value": "short"
-              },
-              {
-                "id": "decimals",
-                "value": 0
+                "id": "custom.tooltip.field",
+                "value": "mem_used_tip"
               }
             ]
           },
@@ -1367,12 +1251,8 @@
             },
             "properties": [
               {
-                "id": "unit",
-                "value": "short"
-              },
-              {
-                "id": "decimals",
-                "value": 0
+                "id": "custom.tooltip.field",
+                "value": "gpu_req_tip"
               }
             ]
           }
@@ -1384,16 +1264,15 @@
         "enablePagination": false,
         "sortBy": [
           {
-            "displayName": "CPU requested",
+            "displayName": "Memory requested",
             "desc": true
           }
         ],
         "footer": {
-          "show": true,
+          "show": false,
           "reducer": [
-            "sum"
+            "mean"
           ],
-          "countRows": false,
           "fields": ""
         }
       },
@@ -1411,15 +1290,11 @@
             "renameByName": {
               "node": "Node",
               "Value #A": "Pods",
-              "Value #B": "Pod capacity",
-              "Value #C": "Cores",
-              "Value #D": "CPU requested",
-              "Value #E": "CPU used",
-              "Value #F": "Memory",
-              "Value #G": "Memory requested",
-              "Value #H": "Memory used",
-              "Value #I": "GPUs",
-              "Value #J": "GPUs requested"
+              "Value #B": "CPU requested",
+              "Value #C": "CPU used",
+              "Value #D": "Memory requested",
+              "Value #E": "Memory used",
+              "Value #F": "GPUs requested"
             },
             "excludeByName": {
               "Time": true,
@@ -1428,11 +1303,7 @@
               "Time 3": true,
               "Time 4": true,
               "Time 5": true,
-              "Time 6": true,
-              "Time 7": true,
-              "Time 8": true,
-              "Time 9": true,
-              "Time 10": true
+              "Time 6": true
             },
             "indexByName": {
               "node": 0,
@@ -1441,11 +1312,7 @@
               "Value #C": 3,
               "Value #D": 4,
               "Value #E": 5,
-              "Value #F": 6,
-              "Value #G": 7,
-              "Value #H": 8,
-              "Value #I": 9,
-              "Value #J": 10
+              "Value #F": 6
             }
           }
         }
