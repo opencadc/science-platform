@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.7.1](https://github.com/opencadc/science-platform/compare/1.7.0...1.7.1) (2026-12-10)
+
+
+### Bug Fixes
+
+* **helm:** default communities to an empty map ([28c4e02](https://github.com/opencadc/science-platform/commit/28c4e02fcedde40210db2c6826c43b537629d540))
+* **metrics:** build the image on Python 3.14 ([edd927d](https://github.com/opencadc/science-platform/commit/edd927d21d81c96bc4922d347803cf0e7ca3abe7))
+* **metrics:** build the image on Python 3.14 ([368d034](https://github.com/opencadc/science-platform/commit/368d034006fa6ad1019a57164cd10bb00fb26f17))
+
 ## [1.7.0](https://github.com/opencadc/science-platform/compare/1.6.3...1.7.0) (2026-11-25)
 
 
