@@ -19,7 +19,6 @@ import io.fabric8.kubernetes.api.model.TopologySpreadConstraintBuilder;
 import io.fabric8.kubernetes.api.model.batch.v1.Job;
 import io.fabric8.kubernetes.client.utils.Serialization;
 import java.io.IOException;
-import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -49,6 +48,16 @@ public class SessionJobBuilder {
     static final String IMAGE_PLACEHOLDER = "skaha-session-image";
 
     record LaunchArtifacts(Job job, SessionLabelPlan labels, LaunchAssignment assignment) {}
+
+    record EphemeralStorage(Quantity request, Quantity limit) {
+        void writeTo(final ResourceRequirements resources) {
+            if (resources.getRequests() == null || resources.getLimits() == null) {
+                throw new IllegalStateException("session template has no ephemeral-storage request or limit");
+            }
+            resources.getRequests().put("ephemeral-storage", this.request);
+            resources.getLimits().put("ephemeral-storage", this.limit);
+        }
+    }
 
     private final Map<String, String> parameters = new HashMap<>();
 
@@ -541,31 +550,22 @@ public class SessionJobBuilder {
     }
 
     private void applyScratch(final Job launchJob) {
+        final ResourceRequirements resources = getResourceRequirements(podSpec(launchJob));
         if (this.scratch == null) {
+            if (!"desktop".equals(this.parameters.get(PostAction.SKAHA_SESSIONTYPE))) {
+                new EphemeralStorage(
+                                helmQuantity("SKAHA_EPHEMERAL_STORAGE_DEFAULT_REQUEST"),
+                                helmQuantity("SKAHA_EPHEMERAL_STORAGE_DEFAULT_LIMIT"))
+                        .writeTo(resources);
+            }
             return;
         }
-        final ResourceRequirements resources = getResourceRequirements(podSpec(launchJob));
-        final BigDecimal requested = quantity(this.scratch).getNumericalAmount();
-        final Quantity minimum;
-        final Quantity maximum;
-        if ("desktop".equals(this.parameters.get(PostAction.SKAHA_SESSIONTYPE))) {
-            minimum = resources.getRequests().get("ephemeral-storage");
-            maximum = resources.getLimits().get("ephemeral-storage");
-            if (minimum == null || maximum == null) {
-                throw new IllegalStateException("desktop template has no ephemeral-storage request or limit");
-            }
-        } else {
-            minimum = helmQuantity("SKAHA_MIN_SCRATCH_STORAGE");
-            maximum = helmQuantity("SKAHA_MAX_SCRATCH_STORAGE");
-        }
-        if (requested.compareTo(minimum.getNumericalAmount()) < 0) {
-            throw new IllegalArgumentException("scratch is below the minimum");
-        }
-        if (requested.compareTo(maximum.getNumericalAmount()) > 0) {
+        final Quantity requested = quantity(this.scratch);
+        final Quantity maximum = helmQuantity("SKAHA_EPHEMERAL_STORAGE_MAXIMUM");
+        if (requested.getNumericalAmount().compareTo(maximum.getNumericalAmount()) > 0) {
             throw new IllegalArgumentException("scratch exceeds the maximum");
         }
-        resources.getRequests().put("ephemeral-storage", quantity(this.scratch));
-        resources.getLimits().put("ephemeral-storage", quantity(this.scratch));
+        new EphemeralStorage(requested, requested).writeTo(resources);
     }
 
     /** Place the Job in the assignment's namespace, suspended until its LocalQueue admits it. */

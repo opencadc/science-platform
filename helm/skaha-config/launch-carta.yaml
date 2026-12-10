@@ -64,11 +64,11 @@ spec:
           requests:
             memory: "${software.requests.ram}"
             cpu: "${software.requests.cores}"
-            ephemeral-storage: "{{ .Values.deployment.skaha.sessions.minEphemeralStorage }}"
+            ephemeral-storage: "{{ .Values.deployment.skaha.sessions.ephemeralStorage.default.request }}"
           limits:
             memory: "${software.limits.ram}"
             cpu: "${software.limits.cores}"
-            ephemeral-storage: "{{ .Values.deployment.skaha.sessions.maxEphemeralStorage }}"
+            ephemeral-storage: "{{ .Values.deployment.skaha.sessions.ephemeralStorage.default.limit }}"
         livenessProbe:
           httpGet:
             path: "${skaha.sessionurlpath}/"

@@ -77,11 +77,11 @@ spec:
           requests:
             memory: "4Gi"
             cpu: "0.1"
-            ephemeral-storage: "{{ .Values.deployment.skaha.sessions.minEphemeralStorage }}"
+            ephemeral-storage: "{{ .Values.deployment.skaha.sessions.ephemeralStorage.default.request }}"
           limits:
             memory: "4Gi"
             cpu: "1"
-            ephemeral-storage: "{{ .Values.deployment.skaha.sessions.maxEphemeralStorage }}"
+            ephemeral-storage: "{{ .Values.deployment.skaha.sessions.ephemeralStorage.default.limit }}"
         ports:
         - containerPort: 8080
           protocol: TCP

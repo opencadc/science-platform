@@ -60,36 +60,22 @@ public class SessionScratchTest {
     }
 
     @Test
-    public void notebookScratchEqualToMinimumIsAccepted() throws Exception {
+    public void notebookScratchEqualToDefaultRequestIsAccepted() throws Exception {
         assertEphemeral(job(launch("notebook", "min").param("scratch", "20Gi")), "20Gi", "20Gi");
     }
 
     @Test
-    public void notebookScratchBareNumberIsBytesAndRejectedBelowMinimum() throws Exception {
-        Assert.assertThrows(
-                IllegalArgumentException.class,
-                () -> this.requests.post(launch("notebook", "bytes").param("scratch", "20")));
-        final Response response =
-                this.requests.run("POST", launch("notebook", "bytes").param("scratch", "20"));
-        Assert.assertEquals(response.text(), 400, response.code);
-        Assert.assertTrue(
-                this.api.client().batch().v1().jobs().list().getItems().isEmpty());
+    public void notebookScratchBareNumberIsBytesAndAccepted() throws Exception {
+        assertEphemeral(job(launch("notebook", "bytes").param("scratch", "20")), "20", "20");
     }
 
     @Test
-    public void notebookScratchBelowMinimumIsRejected() throws Exception {
-        Assert.assertThrows(
-                IllegalArgumentException.class,
-                () -> this.requests.post(launch("notebook", "ten").param("scratch", "10Gi")));
-        final Response response =
-                this.requests.run("POST", launch("notebook", "ten").param("scratch", "10Gi"));
-        Assert.assertEquals(response.text(), 400, response.code);
-        Assert.assertTrue(
-                this.api.client().batch().v1().jobs().list().getItems().isEmpty());
+    public void notebookScratchBelowDefaultRequestIsAccepted() throws Exception {
+        assertEphemeral(job(launch("notebook", "ten").param("scratch", "10Gi")), "10Gi", "10Gi");
     }
 
     @Test
-    public void notebookScratchEqualToLimitIsAccepted() throws Exception {
+    public void notebookScratchEqualToDefaultLimitIsAccepted() throws Exception {
         assertEphemeral(job(launch("notebook", "max").param("scratch", "200Gi")), "200Gi", "200Gi");
     }
 
@@ -100,7 +86,7 @@ public class SessionScratchTest {
 
     @Test
     public void invalidNotebookScratchCreatesNoJob() throws Exception {
-        for (final String scratch : List.of("20GiB", "0", "201Gi", "nope")) {
+        for (final String scratch : List.of("20GiB", "0", "401Gi", "nope")) {
             final IllegalArgumentException thrown = Assert.assertThrows(
                     scratch,
                     IllegalArgumentException.class,
@@ -115,29 +101,61 @@ public class SessionScratchTest {
     }
 
     @Test
+    public void fixedNotebookScratchWritesRequestAndLimit() throws Exception {
+        assertEphemeral(job(launch("notebook", "fixed").param("ram", "4").param("scratch", "40Gi")), "40Gi", "40Gi");
+    }
+
+    @Test
+    public void fixedNotebookScratchBelowDefaultRequestIsAccepted() throws Exception {
+        assertEphemeral(
+                job(launch("notebook", "fixed-ten").param("ram", "4").param("scratch", "10Gi")), "10Gi", "10Gi");
+    }
+
+    @Test
+    public void fireflyScratchWritesRequestAndLimit() throws Exception {
+        assertEphemeral(job(launch("firefly", "ff").param("scratch", "40Gi")), "40Gi", "40Gi");
+    }
+
+    @Test
     public void desktopScratchWritesRequestAndLimit() throws Exception {
         assertEphemeral(job(launch("desktop", "eight").param("scratch", "8Gi")), "8Gi", "8Gi");
     }
 
     @Test
-    public void desktopScratchBelowTemplateRequestIsRejected() throws Exception {
-        Assert.assertThrows(
-                IllegalArgumentException.class,
-                () -> this.requests.post(launch("desktop", "one").param("scratch", "1Gi")));
-        final Response response =
-                this.requests.run("POST", launch("desktop", "one").param("scratch", "1Gi"));
-        Assert.assertEquals(response.text(), 400, response.code);
-        Assert.assertTrue(
-                this.api.client().batch().v1().jobs().list().getItems().isEmpty());
+    public void desktopScratchBelowTemplateRequestIsAccepted() throws Exception {
+        assertEphemeral(job(launch("desktop", "one").param("scratch", "1Gi")), "1Gi", "1Gi");
     }
 
     @Test
-    public void desktopScratchAboveTemplateLimitIsRejected() throws Exception {
+    public void desktopScratchAboveTemplateLimitIsAccepted() throws Exception {
+        assertEphemeral(job(launch("desktop", "eleven").param("scratch", "11Gi")), "11Gi", "11Gi");
+    }
+
+    @Test
+    public void notebookScratchAboveDefaultLimitIsAccepted() throws Exception {
+        assertEphemeral(job(launch("notebook", "flex-250").param("scratch", "250Gi")), "250Gi", "250Gi");
+    }
+
+    @Test
+    public void fixedNotebookScratchAboveDefaultLimitIsAccepted() throws Exception {
+        assertEphemeral(
+                job(launch("notebook", "fixed-250").param("ram", "4").param("scratch", "250Gi")), "250Gi", "250Gi");
+    }
+
+    @Test
+    public void scratchEqualToCeilingIsAccepted() throws Exception {
+        assertEphemeral(job(launch("notebook", "ceil").param("scratch", "400Gi")), "400Gi", "400Gi");
+        assertEphemeral(
+                job(launch("notebook", "ceil-fixed").param("ram", "4").param("scratch", "400Gi")), "400Gi", "400Gi");
+    }
+
+    @Test
+    public void scratchAboveCeilingIsRejected() throws Exception {
         Assert.assertThrows(
                 IllegalArgumentException.class,
-                () -> this.requests.post(launch("desktop", "eleven").param("scratch", "11Gi")));
+                () -> this.requests.post(launch("notebook", "too-big").param("scratch", "401Gi")));
         final Response response =
-                this.requests.run("POST", launch("desktop", "eleven").param("scratch", "11Gi"));
+                this.requests.run("POST", launch("notebook", "too-big").param("scratch", "401Gi"));
         Assert.assertEquals(response.text(), 400, response.code);
         Assert.assertTrue(
                 this.api.client().batch().v1().jobs().list().getItems().isEmpty());
@@ -188,7 +206,7 @@ public class SessionScratchTest {
     }
 
     @Test
-    public void otherKindsAcceptScratch() throws Exception {
+    public void otherKindsWriteRequestAndLimit() throws Exception {
         for (final String kind : List.of("carta", "contributed", "firefly", "headless")) {
             final Request create = launch(kind, kind).param("scratch", "40Gi");
             if ("headless".equals(kind)) {
