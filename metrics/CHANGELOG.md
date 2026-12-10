@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.2.0](https://github.com/opencadc/science-platform/compare/metrics-v0.1.7...metrics-v0.2.0) (2026-12-10)
+
+
+### ⚠ BREAKING CHANGES
+
+* reject non-DNS LocalQueue names; read user Metrics from LocalQueues only
+* **metrics:** a configured ClusterQueue set with a repeated community label now fails Metrics startup and reads instead of summing.
+
+### Features
+
+* **metrics:** read each Community from exactly one ClusterQueue ([28b5445](https://github.com/opencadc/science-platform/commit/28b54459e8dfdba9323849f655a4efb4e9de234b))
+* reject non-DNS LocalQueue names; read user Metrics from LocalQueues only ([3104eca](https://github.com/opencadc/science-platform/commit/3104ecaf8c0970bd87e68ca08a4bc3969ab0b1bd))
+
+
+### Bug Fixes
+
+* **metrics:** build the image on Python 3.14 ([edd927d](https://github.com/opencadc/science-platform/commit/edd927d21d81c96bc4922d347803cf0e7ca3abe7))
+* **metrics:** build the image on Python 3.14 ([368d034](https://github.com/opencadc/science-platform/commit/368d034006fa6ad1019a57164cd10bb00fb26f17))
+* **metrics:** give cq-fair its own community label ([fa8ec2f](https://github.com/opencadc/science-platform/commit/fa8ec2f1070ef4c3e0d97c1f820d2f1ac8b8d9fe))
+* **metrics:** pin image to python 3.13-slim for wheels ([0570ffa](https://github.com/opencadc/science-platform/commit/0570ffa5704860e30a8a6606c7a56c08b52b7031))
+* **skaha:** format LocalQueue labels for Spotless ([b64d6d1](https://github.com/opencadc/science-platform/commit/b64d6d14934e521eb8dd796f338a14cace61971f))
+
 ## [0.1.7](https://github.com/opencadc/science-platform/compare/metrics-v0.1.6...metrics-v0.1.7) (2026-10-01)
 
 
