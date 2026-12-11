@@ -1,0 +1,5191 @@
+{
+  "uid": "canfar-services",
+  "title": "CANFAR \u00b7 Platform Services",
+  "description": "Health of each installation's system namespace: its Deployments, StatefulSets and CronJobs, the traffic Traefik sends them, and the OpenTelemetry metrics Skaha and the Metrics API export. User sessions are on Sessions and Health.",
+  "tags": [
+    "canfar",
+    "services"
+  ],
+  "editable": true,
+  "graphTooltip": 1,
+  "schemaVersion": 41,
+  "version": 1,
+  "refresh": "5m",
+  "timezone": "browser",
+  "fiscalYearStartMonth": 0,
+  "preload": false,
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "timepicker": {},
+  "templating": {
+    "list": [
+      {
+        "name": "installation",
+        "type": "query",
+        "label": "Installation",
+        "description": "CANFAR installation(s) to show: the Skaha release names in canfar_installation_info, recorded in Mimir from grafanaDashboards.installations. An empty list means that rule group is not loaded.",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "__CANFAR_DS_UID__"
+        },
+        "definition": "label_values(canfar_installation_info, installation)",
+        "query": {
+          "qryType": 1,
+          "query": "label_values(canfar_installation_info, installation)",
+          "refId": "installation-variable-query"
+        },
+        "refresh": 2,
+        "regex": "",
+        "sort": 1,
+        "multi": true,
+        "includeAll": true,
+        "allValue": null,
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": [],
+        "hide": 0,
+        "skipUrlSync": false,
+        "allowCustomValue": false
+      },
+      {
+        "name": "namespace",
+        "type": "query",
+        "label": "Workload namespace",
+        "description": "Session namespaces of the selected installations. Derived from $installation, never picked.",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "__CANFAR_DS_UID__"
+        },
+        "definition": "label_values(canfar_installation_info{installation=~\"$installation\", role=\"workloads\"}, namespace)",
+        "query": {
+          "qryType": 1,
+          "query": "label_values(canfar_installation_info{installation=~\"$installation\", role=\"workloads\"}, namespace)",
+          "refId": "namespace-variable-query"
+        },
+        "refresh": 2,
+        "regex": "",
+        "sort": 1,
+        "multi": true,
+        "includeAll": true,
+        "allValue": null,
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": [],
+        "hide": 2,
+        "skipUrlSync": true,
+        "allowCustomValue": false
+      },
+      {
+        "name": "system_namespace",
+        "type": "query",
+        "label": "System namespace",
+        "description": "Skaha and Metrics namespaces of the selected installations. Derived from $installation, never picked.",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "__CANFAR_DS_UID__"
+        },
+        "definition": "label_values(canfar_installation_info{installation=~\"$installation\", role=\"system\"}, namespace)",
+        "query": {
+          "qryType": 1,
+          "query": "label_values(canfar_installation_info{installation=~\"$installation\", role=\"system\"}, namespace)",
+          "refId": "system_namespace-variable-query"
+        },
+        "refresh": 2,
+        "regex": "",
+        "sort": 1,
+        "multi": true,
+        "includeAll": true,
+        "allValue": null,
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": [],
+        "hide": 2,
+        "skipUrlSync": true,
+        "allowCustomValue": false
+      }
+    ]
+  },
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "links": [
+    {
+      "title": "Home",
+      "type": "link",
+      "url": "/d/canfar-home",
+      "icon": "dashboard",
+      "tooltip": "CANFAR Home: one row per installation",
+      "includeVars": true,
+      "keepTime": true,
+      "asDropdown": false,
+      "targetBlank": false,
+      "tags": []
+    },
+    {
+      "type": "dashboards",
+      "title": "CANFAR",
+      "tags": [
+        "canfar"
+      ],
+      "asDropdown": true,
+      "includeVars": true,
+      "keepTime": true,
+      "targetBlank": false,
+      "icon": "external link",
+      "tooltip": "Other CANFAR Science Platform dashboards",
+      "url": ""
+    }
+  ],
+  "panels": [
+    {
+      "type": "row",
+      "title": "Control plane for CANFAR itself",
+      "collapsed": false,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 1
+      },
+      "id": 1
+    },
+    {
+      "type": "stat",
+      "title": "Workloads",
+      "description": "Deployments and StatefulSets in the installation's system namespace.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "count(kube_deployment_spec_replicas{namespace=~\"$system_namespace\"}) + (count(kube_statefulset_replicas{namespace=~\"$system_namespace\"}) or vector(0))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "editorMode": "code",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "none",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "textMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 1,
+        "w": 4,
+        "h": 5
+      },
+      "id": 2
+    },
+    {
+      "type": "stat",
+      "title": "Replicas unavailable",
+      "description": "Desired replicas that are not ready, across Deployments and StatefulSets.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(sum(kube_deployment_status_replicas_unavailable{namespace=~\"$system_namespace\"}) or vector(0)) + (sum(kube_statefulset_replicas{namespace=~\"$system_namespace\"} - kube_statefulset_status_replicas_ready{namespace=~\"$system_namespace\"}) or vector(0))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "editorMode": "code",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "textMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "gridPos": {
+        "x": 4,
+        "y": 1,
+        "w": 4,
+        "h": 5
+      },
+      "id": 3
+    },
+    {
+      "type": "stat",
+      "title": "Pods with problems",
+      "description": "Pods that are Pending, waiting to start, or not ready at any point in the last 5 minutes. Finished CronJob pods are not counted.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "count(count by (namespace, pod) (max by (namespace, pod, reason) (max_over_time(kube_pod_container_status_waiting_reason{namespace=~\"$system_namespace\"}[5m]) > 0) or max by (namespace, pod, reason) (label_replace(kube_pod_status_phase{namespace=~\"$system_namespace\", phase=\"Pending\"} == 1, \"reason\", \"Pending\", \"\", \"\")) or max by (namespace, pod, reason) (label_replace((min_over_time(kube_pod_status_ready{namespace=~\"$system_namespace\", condition=\"true\"}[5m]) == 0) and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$system_namespace\", phase=\"Running\"} == 1), \"reason\", \"NotReady\", \"\", \"\") unless on (namespace, pod) max by (namespace, pod, reason) (max_over_time(kube_pod_container_status_waiting_reason{namespace=~\"$system_namespace\"}[5m]) > 0)))) or vector(0)",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "editorMode": "code",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "textMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 1,
+        "w": 4,
+        "h": 5
+      },
+      "id": 4
+    },
+    {
+      "type": "stat",
+      "title": "Restarts in range",
+      "description": "Container restarts over the selected range.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(increase(kube_pod_container_status_restarts_total{namespace=~\"$system_namespace\"}[$__range])) or vector(0)",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "editorMode": "code",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 10
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "textMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 1,
+        "w": 4,
+        "h": 5
+      },
+      "id": 5
+    },
+    {
+      "type": "stat",
+      "title": "Containers failing to start",
+      "description": "Containers in CrashLoopBackOff, image pull or create errors at any point in the last 5 minutes.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "count(max by (namespace, pod, container) (max_over_time(kube_pod_container_status_waiting_reason{namespace=~\"$system_namespace\", reason=~\"CrashLoopBackOff|ImagePullBackOff|ErrImagePull|CreateContainerError|CreateContainerConfigError\"}[5m]) > 0)) or vector(0)",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "editorMode": "code",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "textMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 1,
+        "w": 4,
+        "h": 5
+      },
+      "id": 6
+    },
+    {
+      "type": "stat",
+      "title": "Ingress 5xx share",
+      "description": "Share of requests through Traefik to this installation's services that returned 5xx over the range.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(sum(rate(traefik_service_requests_total{service=~\"(${system_namespace:regex})-.+\", code=~\"5..\"}[$__range])) or vector(0)) / (sum(rate(traefik_service_requests_total{service=~\"(${system_namespace:regex})-.+\"}[$__range])) > 0)",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "editorMode": "code",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 0.001
+              },
+              {
+                "color": "red",
+                "value": 0.01
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "textMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "gridPos": {
+        "x": 20,
+        "y": 1,
+        "w": 4,
+        "h": 5
+      },
+      "id": 7
+    },
+    {
+      "type": "row",
+      "title": "Workloads",
+      "collapsed": false,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 6,
+        "w": 24,
+        "h": 1
+      },
+      "id": 8
+    },
+    {
+      "id": 9,
+      "type": "table",
+      "title": "Workloads",
+      "gridPos": {
+        "x": 0,
+        "y": 7,
+        "w": 24,
+        "h": 12
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "description": "Every Deployment, StatefulSet and CronJob in the system namespace, unavailable first. Desired, Ready and Unavailable are blank for CronJobs. Restarts cover the selected range; CPU and memory are now.",
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max by (namespace, workload) (label_replace(kube_deployment_spec_replicas{namespace=~\"$system_namespace\"}, \"workload\", \"$1\", \"deployment\", \"(.+)\") or label_replace(kube_statefulset_replicas{namespace=~\"$system_namespace\"}, \"workload\", \"$1\", \"statefulset\", \"(.+)\"))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "B",
+          "expr": "max by (namespace, workload) (label_replace(kube_deployment_status_replicas_ready{namespace=~\"$system_namespace\"}, \"workload\", \"$1\", \"deployment\", \"(.+)\") or label_replace(kube_statefulset_status_replicas_ready{namespace=~\"$system_namespace\"}, \"workload\", \"$1\", \"statefulset\", \"(.+)\"))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "C",
+          "expr": "sum by (namespace, workload) (label_replace(label_replace(increase(kube_pod_container_status_restarts_total{namespace=~\"$system_namespace\"}[$__range]), \"workload\", \"$1\", \"pod\", \"(.+)-[a-z0-9]{6,10}-[a-z0-9]{5}\"), \"workload\", \"$1\", \"pod\", \"(.+)-[0-9]+\"))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "D",
+          "expr": "sum by (namespace, workload) (label_replace(label_replace(rate(container_cpu_usage_seconds_total{namespace=~\"$system_namespace\", container!=\"\"}[5m]), \"workload\", \"$1\", \"pod\", \"(.+)-[a-z0-9]{6,10}-[a-z0-9]{5}\"), \"workload\", \"$1\", \"pod\", \"(.+)-[0-9]+\"))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "E",
+          "expr": "sum by (namespace, workload) (label_replace(label_replace(kube_pod_container_resource_requests{namespace=~\"$system_namespace\", resource=\"cpu\"}, \"workload\", \"$1\", \"pod\", \"(.+)-[a-z0-9]{6,10}-[a-z0-9]{5}\"), \"workload\", \"$1\", \"pod\", \"(.+)-[0-9]+\"))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "F",
+          "expr": "sum by (namespace, workload) (label_replace(label_replace(container_memory_working_set_bytes{namespace=~\"$system_namespace\", container!=\"\"}, \"workload\", \"$1\", \"pod\", \"(.+)-[a-z0-9]{6,10}-[a-z0-9]{5}\"), \"workload\", \"$1\", \"pod\", \"(.+)-[0-9]+\"))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "G",
+          "expr": "sum by (namespace, workload) (label_replace(label_replace(kube_pod_container_resource_limits{namespace=~\"$system_namespace\", resource=\"memory\"}, \"workload\", \"$1\", \"pod\", \"(.+)-[a-z0-9]{6,10}-[a-z0-9]{5}\"), \"workload\", \"$1\", \"pod\", \"(.+)-[0-9]+\"))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "H",
+          "expr": "max by (namespace, workload) (label_replace(kube_deployment_status_replicas_unavailable{namespace=~\"$system_namespace\"}, \"workload\", \"$1\", \"deployment\", \"(.+)\") or label_replace(kube_statefulset_replicas{namespace=~\"$system_namespace\"} - kube_statefulset_status_replicas_ready{namespace=~\"$system_namespace\"}, \"workload\", \"$1\", \"statefulset\", \"(.+)\"))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "Time 1": true,
+              "Time 2": true,
+              "Time 3": true,
+              "Time 4": true,
+              "Time 5": true,
+              "Time 6": true,
+              "Time 7": true,
+              "Time 8": true,
+              "Time 9": true,
+              "Time 10": true,
+              "Time 11": true
+            },
+            "renameByName": {
+              "namespace": "Namespace",
+              "workload": "Workload",
+              "Value #A": "Desired",
+              "Value #B": "Ready",
+              "Value #C": "Restarts",
+              "Value #D": "CPU used",
+              "Value #E": "CPU requested",
+              "Value #F": "Memory used",
+              "Value #G": "Memory limit",
+              "Value #H": "Unavailable"
+            },
+            "indexByName": {
+              "namespace": 0,
+              "workload": 1,
+              "Value #A": 2,
+              "Value #B": 3,
+              "Value #H": 4,
+              "Value #C": 5,
+              "Value #D": 6,
+              "Value #E": 7,
+              "Value #F": 8,
+              "Value #G": 9
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "fields": {},
+            "sort": [
+              {
+                "field": "Unavailable",
+                "desc": true
+              }
+            ]
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Restarts"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "short"
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 1
+                    },
+                    {
+                      "color": "red",
+                      "value": 5
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "CPU used"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "suffix:cores"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "CPU requested"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "suffix:cores"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Memory used"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Memory limit"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Unavailable"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "short"
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "red",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "enablePagination": false,
+        "footer": {
+          "show": false,
+          "reducer": [],
+          "countRows": false,
+          "fields": ""
+        }
+      }
+    },
+    {
+      "id": 10,
+      "type": "table",
+      "title": "Pods with problems",
+      "gridPos": {
+        "x": 0,
+        "y": 19,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "description": "Pending, waiting to start (with the container's reason) or not ready in the last 5 minutes.",
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max by (namespace, pod, reason) (max_over_time(kube_pod_container_status_waiting_reason{namespace=~\"$system_namespace\"}[5m]) > 0) or max by (namespace, pod, reason) (label_replace(kube_pod_status_phase{namespace=~\"$system_namespace\", phase=\"Pending\"} == 1, \"reason\", \"Pending\", \"\", \"\")) or max by (namespace, pod, reason) (label_replace((min_over_time(kube_pod_status_ready{namespace=~\"$system_namespace\", condition=\"true\"}[5m]) == 0) and on (namespace, pod) (kube_pod_status_phase{namespace=~\"$system_namespace\", phase=\"Running\"} == 1), \"reason\", \"NotReady\", \"\", \"\") unless on (namespace, pod) max by (namespace, pod, reason) (max_over_time(kube_pod_container_status_waiting_reason{namespace=~\"$system_namespace\"}[5m]) > 0))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "Time 1": true,
+              "Time 2": true,
+              "Time 3": true,
+              "Time 4": true,
+              "Time 5": true,
+              "Time 6": true,
+              "Time 7": true,
+              "Time 8": true,
+              "Time 9": true,
+              "Time 10": true,
+              "Time 11": true,
+              "Value": true
+            },
+            "renameByName": {
+              "namespace": "Namespace",
+              "pod": "Pod",
+              "reason": "Reason"
+            },
+            "indexByName": {
+              "namespace": 0,
+              "pod": 1,
+              "reason": 2
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "fields": {},
+            "sort": [
+              {
+                "field": "Namespace",
+                "desc": true
+              }
+            ]
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "enablePagination": false,
+        "footer": {
+          "show": false,
+          "reducer": [],
+          "countRows": false,
+          "fields": ""
+        }
+      }
+    },
+    {
+      "id": 11,
+      "type": "table",
+      "title": "Images",
+      "gridPos": {
+        "x": 12,
+        "y": 19,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "description": "The image each workload's containers run now, with the pod count. Versions that differ between installations show up here.",
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "count by (namespace, workload, container, image) (label_replace(label_replace(kube_pod_container_info{namespace=~\"$system_namespace\"}, \"workload\", \"$1\", \"pod\", \"(.+)-[a-z0-9]{6,10}-[a-z0-9]{5}\"), \"workload\", \"$1\", \"pod\", \"(.+)-[0-9]+\"))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "Time 1": true,
+              "Time 2": true,
+              "Time 3": true,
+              "Time 4": true,
+              "Time 5": true,
+              "Time 6": true,
+              "Time 7": true,
+              "Time 8": true,
+              "Time 9": true,
+              "Time 10": true,
+              "Time 11": true
+            },
+            "renameByName": {
+              "namespace": "Namespace",
+              "workload": "Workload",
+              "container": "Container",
+              "image": "Image",
+              "Value": "Pods"
+            },
+            "indexByName": {
+              "namespace": 0,
+              "workload": 1,
+              "container": 2,
+              "image": 3,
+              "Value": 4
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "fields": {},
+            "sort": [
+              {
+                "field": "Pods",
+                "desc": true
+              }
+            ]
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "enablePagination": false,
+        "footer": {
+          "show": false,
+          "reducer": [],
+          "countRows": false,
+          "fields": ""
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "CPU used by workload",
+      "description": "Top 10 workloads by CPU, summed over their pods.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "topk(10, sum by (namespace, workload) (label_replace(label_replace(rate(container_cpu_usage_seconds_total{namespace=~\"$system_namespace\", container!=\"\"}[$__rate_interval]), \"workload\", \"$1\", \"pod\", \"(.+)-[a-z0-9]{6,10}-[a-z0-9]{5}\"), \"workload\", \"$1\", \"pod\", \"(.+)-[0-9]+\")))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "editorMode": "code",
+          "range": true,
+          "legendFormat": "{{namespace}} {{workload}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix:cores",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "gradientMode": "opacity",
+            "showPoints": "never",
+            "pointSize": 5,
+            "spanNulls": false,
+            "insertNulls": false,
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "axisColorMode": "text",
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc",
+          "hideZeros": false
+        }
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 26,
+        "w": 12,
+        "h": 9
+      },
+      "id": 12
+    },
+    {
+      "type": "timeseries",
+      "title": "Memory used against limit, worst container",
+      "description": "Working set over the memory limit for each workload's fullest container. Near 100% the container is OOM-killed.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "topk(10, max by (namespace, workload) (label_replace(label_replace(max by (namespace, pod, container) (container_memory_working_set_bytes{namespace=~\"$system_namespace\", container!=\"\"}) / on (namespace, pod, container) max by (namespace, pod, container) (kube_pod_container_resource_limits{namespace=~\"$system_namespace\", resource=\"memory\"}), \"workload\", \"$1\", \"pod\", \"(.+)-[a-z0-9]{6,10}-[a-z0-9]{5}\"), \"workload\", \"$1\", \"pod\", \"(.+)-[0-9]+\")))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "editorMode": "code",
+          "range": true,
+          "legendFormat": "{{namespace}} {{workload}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "gradientMode": "opacity",
+            "showPoints": "never",
+            "pointSize": 5,
+            "spanNulls": false,
+            "insertNulls": false,
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "axisColorMode": "text",
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc",
+          "hideZeros": false
+        }
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 26,
+        "w": 12,
+        "h": 9
+      },
+      "id": 13
+    },
+    {
+      "type": "timeseries",
+      "title": "Restarts by workload",
+      "description": "Container restarts per workload. Steps up mean a crash loop or OOM kill.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (namespace, workload) (label_replace(label_replace(increase(kube_pod_container_status_restarts_total{namespace=~\"$system_namespace\"}[$__rate_interval]), \"workload\", \"$1\", \"pod\", \"(.+)-[a-z0-9]{6,10}-[a-z0-9]{5}\"), \"workload\", \"$1\", \"pod\", \"(.+)-[0-9]+\")) > 0",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "editorMode": "code",
+          "range": true,
+          "legendFormat": "{{namespace}} {{workload}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "drawStyle": "bars",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "gradientMode": "opacity",
+            "showPoints": "never",
+            "pointSize": 5,
+            "spanNulls": false,
+            "insertNulls": false,
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "axisColorMode": "text",
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc",
+          "hideZeros": false
+        }
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 35,
+        "w": 12,
+        "h": 9
+      },
+      "id": 14
+    },
+    {
+      "type": "timeseries",
+      "title": "Replicas unavailable by workload",
+      "description": "A lasting value is a rollout that never finished or a crash loop.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max by (namespace, workload) (label_replace(kube_deployment_status_replicas_unavailable{namespace=~\"$system_namespace\"}, \"workload\", \"$1\", \"deployment\", \"(.+)\") or label_replace(kube_statefulset_replicas{namespace=~\"$system_namespace\"} - kube_statefulset_status_replicas_ready{namespace=~\"$system_namespace\"}, \"workload\", \"$1\", \"statefulset\", \"(.+)\")) > 0",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "editorMode": "code",
+          "range": true,
+          "legendFormat": "{{namespace}} {{workload}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "drawStyle": "bars",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "gradientMode": "opacity",
+            "showPoints": "never",
+            "pointSize": 5,
+            "spanNulls": false,
+            "insertNulls": false,
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "axisColorMode": "text",
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc",
+          "hideZeros": false
+        }
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 35,
+        "w": 12,
+        "h": 9
+      },
+      "id": 15
+    },
+    {
+      "type": "row",
+      "title": "Ingress traffic",
+      "collapsed": false,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 44,
+        "w": 24,
+        "h": 1
+      },
+      "id": 16,
+      "description": "Requests that reach this installation's services through Traefik. It covers every service, not only those that export OpenTelemetry."
+    },
+    {
+      "type": "stat",
+      "title": "Requests per second",
+      "description": "Through Traefik to this installation's services.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(traefik_service_requests_total{service=~\"(${system_namespace:regex})-.+\"}[$__rate_interval]))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "editorMode": "code",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "none",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "textMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 45,
+        "w": 8,
+        "h": 5
+      },
+      "id": 17
+    },
+    {
+      "type": "stat",
+      "title": "5xx per second",
+      "description": "Server errors through Traefik.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(traefik_service_requests_total{service=~\"(${system_namespace:regex})-.+\", code=~\"5..\"}[$__rate_interval])) or vector(0)",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "editorMode": "code",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 0.01
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "textMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 45,
+        "w": 8,
+        "h": 5
+      },
+      "id": 18
+    },
+    {
+      "type": "stat",
+      "title": "p95 latency",
+      "description": "Across all services over the range.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum by (le) (label_replace(rate(traefik_service_request_duration_seconds_bucket{service=~\"(${system_namespace:regex})-.+\"}[$__range]), \"service\", \"$1\", \"service\", \"(.+)-[0-9]+@kubernetes\")))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "editorMode": "code",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 5
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "textMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 45,
+        "w": 8,
+        "h": 5
+      },
+      "id": 19
+    },
+    {
+      "type": "timeseries",
+      "title": "Requests by service",
+      "description": "Per service, all response codes.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (service) (label_replace(rate(traefik_service_requests_total{service=~\"(${system_namespace:regex})-.+\"}[$__rate_interval]), \"service\", \"$1\", \"service\", \"(.+)-[0-9]+@kubernetes\"))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "editorMode": "code",
+          "range": true,
+          "legendFormat": "{{service}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "gradientMode": "opacity",
+            "showPoints": "never",
+            "pointSize": 5,
+            "spanNulls": false,
+            "insertNulls": false,
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "axisColorMode": "text",
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc",
+          "hideZeros": false
+        }
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 50,
+        "w": 12,
+        "h": 9
+      },
+      "id": 20
+    },
+    {
+      "type": "timeseries",
+      "title": "Errors by service and code",
+      "description": "4xx and 5xx responses per service. 401 and 403 are often expected.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (service, code) (label_replace(rate(traefik_service_requests_total{service=~\"(${system_namespace:regex})-.+\", code=~\"[45]..\"}[$__rate_interval]), \"service\", \"$1\", \"service\", \"(.+)-[0-9]+@kubernetes\")) > 0",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "editorMode": "code",
+          "range": true,
+          "legendFormat": "{{code}} {{service}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "gradientMode": "opacity",
+            "showPoints": "never",
+            "pointSize": 5,
+            "spanNulls": false,
+            "insertNulls": false,
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "axisColorMode": "text",
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc",
+          "hideZeros": false
+        }
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 50,
+        "w": 12,
+        "h": 9
+      },
+      "id": 21
+    },
+    {
+      "id": 22,
+      "type": "table",
+      "title": "Service breakdown",
+      "gridPos": {
+        "x": 0,
+        "y": 59,
+        "w": 24,
+        "h": 10
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "description": "Volume, server-error share and tail latency per service over the range. Traefik's latency buckets stop at 5 s, so a p95 of 5 s means 5 s or more; long /arc transfers sit there.",
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (service) (label_replace(increase(traefik_service_requests_total{service=~\"(${system_namespace:regex})-.+\"}[$__range]), \"service\", \"$1\", \"service\", \"(.+)-[0-9]+@kubernetes\"))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "B",
+          "expr": "(sum by (service) (label_replace(rate(traefik_service_requests_total{service=~\"(${system_namespace:regex})-.+\", code=~\"5..\"}[$__range]), \"service\", \"$1\", \"service\", \"(.+)-[0-9]+@kubernetes\")) or sum by (service) (label_replace(rate(traefik_service_requests_total{service=~\"(${system_namespace:regex})-.+\"}[$__range]), \"service\", \"$1\", \"service\", \"(.+)-[0-9]+@kubernetes\")) * 0) / clamp_min(sum by (service) (label_replace(rate(traefik_service_requests_total{service=~\"(${system_namespace:regex})-.+\"}[$__range]), \"service\", \"$1\", \"service\", \"(.+)-[0-9]+@kubernetes\")), 1e-9)",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "C",
+          "expr": "histogram_quantile(0.95, sum by (service, le) (label_replace(rate(traefik_service_request_duration_seconds_bucket{service=~\"(${system_namespace:regex})-.+\"}[$__range]), \"service\", \"$1\", \"service\", \"(.+)-[0-9]+@kubernetes\")))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "Time 1": true,
+              "Time 2": true,
+              "Time 3": true,
+              "Time 4": true,
+              "Time 5": true,
+              "Time 6": true,
+              "Time 7": true,
+              "Time 8": true,
+              "Time 9": true,
+              "Time 10": true,
+              "Time 11": true
+            },
+            "renameByName": {
+              "service": "Service",
+              "Value #A": "Requests",
+              "Value #B": "5xx share",
+              "Value #C": "p95"
+            },
+            "indexByName": {}
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "fields": {},
+            "sort": [
+              {
+                "field": "Requests",
+                "desc": true
+              }
+            ]
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "5xx share"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 0.001
+                    },
+                    {
+                      "color": "red",
+                      "value": 0.01
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "p95"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "s"
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 1
+                    },
+                    {
+                      "color": "red",
+                      "value": 5
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "enablePagination": false,
+        "footer": {
+          "show": false,
+          "reducer": [],
+          "countRows": false,
+          "fields": ""
+        }
+      }
+    },
+    {
+      "type": "row",
+      "title": "Skaha API",
+      "collapsed": false,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 69,
+        "w": 24,
+        "h": 1
+      },
+      "id": 23,
+      "description": "OpenTelemetry metrics from the Skaha Java agent. Only installations with telemetry.controller on report here."
+    },
+    {
+      "type": "stat",
+      "title": "Replicas reporting",
+      "description": "Skaha pods exporting OpenTelemetry now.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "count((label_replace(target_info{job=~\"(.+/)?skaha-controller\"}, \"pod\", \"$1\", \"host.name\", \"(.+)\") * on (pod) group_left () max by (pod) (kube_pod_info{namespace=~\"$system_namespace\"}))) or vector(0)",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "editorMode": "code",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "none",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "textMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 70,
+        "w": 6,
+        "h": 5
+      },
+      "id": 24
+    },
+    {
+      "type": "stat",
+      "title": "Requests per second",
+      "description": "All routes except the readiness probe.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum((rate({\"http.server.request.duration_seconds_count\",job=~\"(.+/)?skaha-controller\",\"http.route\"!=\"/skaha/availability\"}[$__rate_interval]) and on (instance) (label_replace(target_info{job=~\"(.+/)?skaha-controller\"}, \"pod\", \"$1\", \"host.name\", \"(.+)\") * on (pod) group_left () max by (pod) (kube_pod_info{namespace=~\"$system_namespace\"}))))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "editorMode": "code",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "none",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "textMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 70,
+        "w": 6,
+        "h": 5
+      },
+      "id": 25
+    },
+    {
+      "type": "stat",
+      "title": "Server error ratio",
+      "description": "5xx share over the range.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(sum((rate({\"http.server.request.duration_seconds_count\",job=~\"(.+/)?skaha-controller\",\"http.route\"!=\"/skaha/availability\",\"http.response.status_code\"=~\"5..\"}[$__range]) and on (instance) (label_replace(target_info{job=~\"(.+/)?skaha-controller\"}, \"pod\", \"$1\", \"host.name\", \"(.+)\") * on (pod) group_left () max by (pod) (kube_pod_info{namespace=~\"$system_namespace\"})))) or vector(0)) / (sum((rate({\"http.server.request.duration_seconds_count\",job=~\"(.+/)?skaha-controller\",\"http.route\"!=\"/skaha/availability\"}[$__range]) and on (instance) (label_replace(target_info{job=~\"(.+/)?skaha-controller\"}, \"pod\", \"$1\", \"host.name\", \"(.+)\") * on (pod) group_left () max by (pod) (kube_pod_info{namespace=~\"$system_namespace\"})))) > 0)",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "editorMode": "code",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 0.001
+              },
+              {
+                "color": "red",
+                "value": 0.01
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "textMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 70,
+        "w": 6,
+        "h": 5
+      },
+      "id": 26
+    },
+    {
+      "type": "stat",
+      "title": "p95 latency",
+      "description": "All routes except the readiness probe, over the range.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum by (le) ((rate({\"http.server.request.duration_seconds_bucket\",job=~\"(.+/)?skaha-controller\",\"http.route\"!=\"/skaha/availability\"}[$__range]) and on (instance) (label_replace(target_info{job=~\"(.+/)?skaha-controller\"}, \"pod\", \"$1\", \"host.name\", \"(.+)\") * on (pod) group_left () max by (pod) (kube_pod_info{namespace=~\"$system_namespace\"})))))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "editorMode": "code",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 5
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "textMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 70,
+        "w": 6,
+        "h": 5
+      },
+      "id": 27
+    },
+    {
+      "type": "timeseries",
+      "title": "Requests by route and method",
+      "description": "Requests per second Skaha served, split by route and HTTP method.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (\"http.route\", \"http.request.method\") ((rate({\"http.server.request.duration_seconds_count\",job=~\"(.+/)?skaha-controller\"}[$__rate_interval]) and on (instance) (label_replace(target_info{job=~\"(.+/)?skaha-controller\"}, \"pod\", \"$1\", \"host.name\", \"(.+)\") * on (pod) group_left () max by (pod) (kube_pod_info{namespace=~\"$system_namespace\"}))))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "editorMode": "code",
+          "range": true,
+          "legendFormat": "{{http.request.method}} {{http.route}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "gradientMode": "opacity",
+            "showPoints": "never",
+            "pointSize": 5,
+            "spanNulls": false,
+            "insertNulls": false,
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "axisColorMode": "text",
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc",
+          "hideZeros": false
+        }
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 75,
+        "w": 12,
+        "h": 9
+      },
+      "id": 28
+    },
+    {
+      "type": "timeseries",
+      "title": "Latency percentiles",
+      "description": "All routes except the readiness probe.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.5, sum by (le) ((rate({\"http.server.request.duration_seconds_bucket\",job=~\"(.+/)?skaha-controller\",\"http.route\"!=\"/skaha/availability\"}[$__rate_interval]) and on (instance) (label_replace(target_info{job=~\"(.+/)?skaha-controller\"}, \"pod\", \"$1\", \"host.name\", \"(.+)\") * on (pod) group_left () max by (pod) (kube_pod_info{namespace=~\"$system_namespace\"})))))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "editorMode": "code",
+          "range": true,
+          "legendFormat": "p50"
+        },
+        {
+          "refId": "B",
+          "expr": "histogram_quantile(0.9, sum by (le) ((rate({\"http.server.request.duration_seconds_bucket\",job=~\"(.+/)?skaha-controller\",\"http.route\"!=\"/skaha/availability\"}[$__rate_interval]) and on (instance) (label_replace(target_info{job=~\"(.+/)?skaha-controller\"}, \"pod\", \"$1\", \"host.name\", \"(.+)\") * on (pod) group_left () max by (pod) (kube_pod_info{namespace=~\"$system_namespace\"})))))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "editorMode": "code",
+          "range": true,
+          "legendFormat": "p90"
+        },
+        {
+          "refId": "C",
+          "expr": "histogram_quantile(0.99, sum by (le) ((rate({\"http.server.request.duration_seconds_bucket\",job=~\"(.+/)?skaha-controller\",\"http.route\"!=\"/skaha/availability\"}[$__rate_interval]) and on (instance) (label_replace(target_info{job=~\"(.+/)?skaha-controller\"}, \"pod\", \"$1\", \"host.name\", \"(.+)\") * on (pod) group_left () max by (pod) (kube_pod_info{namespace=~\"$system_namespace\"})))))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "editorMode": "code",
+          "range": true,
+          "legendFormat": "p99"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "gradientMode": "opacity",
+            "showPoints": "never",
+            "pointSize": 5,
+            "spanNulls": false,
+            "insertNulls": false,
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "axisColorMode": "text",
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc",
+          "hideZeros": false
+        }
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 75,
+        "w": 12,
+        "h": 9
+      },
+      "id": 29
+    },
+    {
+      "type": "timeseries",
+      "title": "Responses by status code",
+      "description": "4xx are client errors such as expired tokens; 5xx are Skaha's.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (\"http.response.status_code\") ((rate({\"http.server.request.duration_seconds_count\",job=~\"(.+/)?skaha-controller\"}[$__rate_interval]) and on (instance) (label_replace(target_info{job=~\"(.+/)?skaha-controller\"}, \"pod\", \"$1\", \"host.name\", \"(.+)\") * on (pod) group_left () max by (pod) (kube_pod_info{namespace=~\"$system_namespace\"}))))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "editorMode": "code",
+          "range": true,
+          "legendFormat": "{{http.response.status_code}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "gradientMode": "opacity",
+            "showPoints": "never",
+            "pointSize": 5,
+            "spanNulls": false,
+            "insertNulls": false,
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "axisColorMode": "text",
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc",
+          "hideZeros": false
+        }
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 84,
+        "w": 12,
+        "h": 9
+      },
+      "id": 30
+    },
+    {
+      "type": "timeseries",
+      "title": "Outbound dependency latency (p95)",
+      "description": "Calls Skaha makes: the Kubernetes API (by IP), the Metrics API, the registry and credential services.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum by (\"server.address\", \"http.request.method\", le) ((rate({\"http.client.request.duration_seconds_bucket\",job=~\"(.+/)?skaha-controller\"}[$__rate_interval]) and on (instance) (label_replace(target_info{job=~\"(.+/)?skaha-controller\"}, \"pod\", \"$1\", \"host.name\", \"(.+)\") * on (pod) group_left () max by (pod) (kube_pod_info{namespace=~\"$system_namespace\"})))))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "editorMode": "code",
+          "range": true,
+          "legendFormat": "{{http.request.method}} {{server.address}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "gradientMode": "opacity",
+            "showPoints": "never",
+            "pointSize": 5,
+            "spanNulls": false,
+            "insertNulls": false,
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "axisColorMode": "text",
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc",
+          "hideZeros": false
+        }
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 84,
+        "w": 12,
+        "h": 9
+      },
+      "id": 31
+    },
+    {
+      "id": 32,
+      "type": "table",
+      "title": "Route breakdown",
+      "gridPos": {
+        "x": 0,
+        "y": 93,
+        "w": 24,
+        "h": 9
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "description": "Volume, server-error share and tail latency per route over the range.",
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (\"http.route\") ((increase({\"http.server.request.duration_seconds_count\",job=~\"(.+/)?skaha-controller\"}[$__range]) and on (instance) (label_replace(target_info{job=~\"(.+/)?skaha-controller\"}, \"pod\", \"$1\", \"host.name\", \"(.+)\") * on (pod) group_left () max by (pod) (kube_pod_info{namespace=~\"$system_namespace\"}))))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "B",
+          "expr": "(sum by (\"http.route\") ((rate({\"http.server.request.duration_seconds_count\",job=~\"(.+/)?skaha-controller\",\"http.response.status_code\"=~\"5..\"}[$__range]) and on (instance) (label_replace(target_info{job=~\"(.+/)?skaha-controller\"}, \"pod\", \"$1\", \"host.name\", \"(.+)\") * on (pod) group_left () max by (pod) (kube_pod_info{namespace=~\"$system_namespace\"})))) or sum by (\"http.route\") ((rate({\"http.server.request.duration_seconds_count\",job=~\"(.+/)?skaha-controller\"}[$__range]) and on (instance) (label_replace(target_info{job=~\"(.+/)?skaha-controller\"}, \"pod\", \"$1\", \"host.name\", \"(.+)\") * on (pod) group_left () max by (pod) (kube_pod_info{namespace=~\"$system_namespace\"})))) * 0) / clamp_min(sum by (\"http.route\") ((rate({\"http.server.request.duration_seconds_count\",job=~\"(.+/)?skaha-controller\"}[$__range]) and on (instance) (label_replace(target_info{job=~\"(.+/)?skaha-controller\"}, \"pod\", \"$1\", \"host.name\", \"(.+)\") * on (pod) group_left () max by (pod) (kube_pod_info{namespace=~\"$system_namespace\"})))), 1e-9)",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "C",
+          "expr": "histogram_quantile(0.95, sum by (\"http.route\", le) ((rate({\"http.server.request.duration_seconds_bucket\",job=~\"(.+/)?skaha-controller\"}[$__range]) and on (instance) (label_replace(target_info{job=~\"(.+/)?skaha-controller\"}, \"pod\", \"$1\", \"host.name\", \"(.+)\") * on (pod) group_left () max by (pod) (kube_pod_info{namespace=~\"$system_namespace\"})))))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "Time 1": true,
+              "Time 2": true,
+              "Time 3": true,
+              "Time 4": true,
+              "Time 5": true,
+              "Time 6": true,
+              "Time 7": true,
+              "Time 8": true,
+              "Time 9": true,
+              "Time 10": true,
+              "Time 11": true
+            },
+            "renameByName": {
+              "http.route": "Route",
+              "Value #A": "Requests",
+              "Value #B": "5xx share",
+              "Value #C": "p95"
+            },
+            "indexByName": {}
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "fields": {},
+            "sort": [
+              {
+                "field": "Requests",
+                "desc": true
+              }
+            ]
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "5xx share"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 0.001
+                    },
+                    {
+                      "color": "red",
+                      "value": 0.01
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "p95"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "s"
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 1
+                    },
+                    {
+                      "color": "red",
+                      "value": 5
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "enablePagination": false,
+        "footer": {
+          "show": false,
+          "reducer": [],
+          "countRows": false,
+          "fields": ""
+        }
+      }
+    },
+    {
+      "type": "row",
+      "title": "Skaha JVM runtime",
+      "collapsed": true,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 102,
+        "w": 24,
+        "h": 1
+      },
+      "id": 33,
+      "description": "Diagnostic depth for when the API is slow or restarting. A collapsed row runs no queries.",
+      "panels": [
+        {
+          "type": "stat",
+          "title": "Heap used (busiest replica)",
+          "description": "Heap memory in use on the Skaha replica that uses the most.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "max(sum by (instance) (({\"jvm.memory.used_bytes\",job=~\"(.+/)?skaha-controller\",\"jvm.memory.type\"=\"heap\"} and on (instance) (label_replace(target_info{job=~\"(.+/)?skaha-controller\"}, \"pod\", \"$1\", \"host.name\", \"(.+)\") * on (pod) group_left () max by (pod) (kube_pod_info{namespace=~\"$system_namespace\"})))) / sum by (instance) (({\"jvm.memory.limit_bytes\",job=~\"(.+/)?skaha-controller\",\"jvm.memory.type\"=\"heap\"} and on (instance) (label_replace(target_info{job=~\"(.+/)?skaha-controller\"}, \"pod\", \"$1\", \"host.name\", \"(.+)\") * on (pod) group_left () max by (pod) (kube_pod_info{namespace=~\"$system_namespace\"})))))",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "__CANFAR_DS_UID__"
+              },
+              "editorMode": "code",
+              "range": true
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percentunit",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 0.75
+                  },
+                  {
+                    "color": "red",
+                    "value": 0.9
+                  }
+                ]
+              },
+              "color": {
+                "mode": "thresholds"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "colorMode": "value",
+            "graphMode": "area",
+            "justifyMode": "auto",
+            "orientation": "auto",
+            "textMode": "auto",
+            "wideLayout": true,
+            "showPercentChange": false,
+            "percentChangeColorMode": "standard",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            }
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 103,
+            "w": 8,
+            "h": 5
+          },
+          "id": 34
+        },
+        {
+          "type": "stat",
+          "title": "Time spent in GC",
+          "description": "Seconds of GC per second on the busiest replica.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "max(sum by (instance) ((rate({\"jvm.gc.duration_seconds_sum\",job=~\"(.+/)?skaha-controller\"}[$__rate_interval]) and on (instance) (label_replace(target_info{job=~\"(.+/)?skaha-controller\"}, \"pod\", \"$1\", \"host.name\", \"(.+)\") * on (pod) group_left () max by (pod) (kube_pod_info{namespace=~\"$system_namespace\"})))))",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "__CANFAR_DS_UID__"
+              },
+              "editorMode": "code",
+              "range": true
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percentunit",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "text",
+                    "value": null
+                  }
+                ]
+              },
+              "color": {
+                "mode": "thresholds"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "colorMode": "none",
+            "graphMode": "area",
+            "justifyMode": "auto",
+            "orientation": "auto",
+            "textMode": "auto",
+            "wideLayout": true,
+            "showPercentChange": false,
+            "percentChangeColorMode": "standard",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            }
+          },
+          "gridPos": {
+            "x": 8,
+            "y": 103,
+            "w": 8,
+            "h": 5
+          },
+          "id": 35
+        },
+        {
+          "type": "stat",
+          "title": "Threads (busiest replica)",
+          "description": "Live JVM threads on the Skaha replica that runs the most.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "max(sum by (instance) (({\"jvm.thread.count\",job=~\"(.+/)?skaha-controller\"} and on (instance) (label_replace(target_info{job=~\"(.+/)?skaha-controller\"}, \"pod\", \"$1\", \"host.name\", \"(.+)\") * on (pod) group_left () max by (pod) (kube_pod_info{namespace=~\"$system_namespace\"})))))",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "__CANFAR_DS_UID__"
+              },
+              "editorMode": "code",
+              "range": true
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "text",
+                    "value": null
+                  }
+                ]
+              },
+              "color": {
+                "mode": "thresholds"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "colorMode": "none",
+            "graphMode": "area",
+            "justifyMode": "auto",
+            "orientation": "auto",
+            "textMode": "auto",
+            "wideLayout": true,
+            "showPercentChange": false,
+            "percentChangeColorMode": "standard",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            }
+          },
+          "gridPos": {
+            "x": 16,
+            "y": 103,
+            "w": 8,
+            "h": 5
+          },
+          "id": 36
+        },
+        {
+          "type": "timeseries",
+          "title": "Heap used against limit, per replica",
+          "description": "Heap in use on each Skaha replica, against the JVM heap limit.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by (pod) (({\"jvm.memory.used_bytes\",job=~\"(.+/)?skaha-controller\",\"jvm.memory.type\"=\"heap\"} and on (instance) (label_replace(target_info{job=~\"(.+/)?skaha-controller\"}, \"pod\", \"$1\", \"host.name\", \"(.+)\") * on (pod) group_left () max by (pod) (kube_pod_info{namespace=~\"$system_namespace\"}))) * on (instance) group_left (pod) (label_replace(target_info{job=~\"(.+/)?skaha-controller\"}, \"pod\", \"$1\", \"host.name\", \"(.+)\") * on (pod) group_left () max by (pod) (kube_pod_info{namespace=~\"$system_namespace\"})))",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "__CANFAR_DS_UID__"
+              },
+              "editorMode": "code",
+              "range": true,
+              "legendFormat": "{{pod}}"
+            },
+            {
+              "refId": "B",
+              "expr": "max(({\"jvm.memory.limit_bytes\",job=~\"(.+/)?skaha-controller\",\"jvm.memory.type\"=\"heap\"} and on (instance) (label_replace(target_info{job=~\"(.+/)?skaha-controller\"}, \"pod\", \"$1\", \"host.name\", \"(.+)\") * on (pod) group_left () max by (pod) (kube_pod_info{namespace=~\"$system_namespace\"}))))",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "__CANFAR_DS_UID__"
+              },
+              "editorMode": "code",
+              "range": true,
+              "legendFormat": "heap limit"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "bytes",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "text",
+                    "value": null
+                  }
+                ]
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineInterpolation": "smooth",
+                "lineWidth": 2,
+                "fillOpacity": 0,
+                "gradientMode": "opacity",
+                "showPoints": "never",
+                "pointSize": 5,
+                "spanNulls": false,
+                "insertNulls": false,
+                "axisLabel": "",
+                "axisPlacement": "auto",
+                "axisColorMode": "text",
+                "axisBorderShow": false,
+                "axisCenteredZero": false,
+                "barAlignment": 0,
+                "barWidthFactor": 0.6,
+                "scaleDistribution": {
+                  "type": "linear"
+                },
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                },
+                "hideFrom": {
+                  "legend": false,
+                  "tooltip": false,
+                  "viz": false
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "min": 0
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "showLegend": true,
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc",
+              "hideZeros": false
+            }
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 108,
+            "w": 12,
+            "h": 9
+          },
+          "id": 37
+        },
+        {
+          "type": "timeseries",
+          "title": "CPU used by the JVM, per replica",
+          "description": "CPU cores the Skaha JVM uses, per replica.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by (pod) ((rate({\"jvm.cpu.time_seconds_total\",job=~\"(.+/)?skaha-controller\"}[$__rate_interval]) and on (instance) (label_replace(target_info{job=~\"(.+/)?skaha-controller\"}, \"pod\", \"$1\", \"host.name\", \"(.+)\") * on (pod) group_left () max by (pod) (kube_pod_info{namespace=~\"$system_namespace\"}))) * on (instance) group_left (pod) (label_replace(target_info{job=~\"(.+/)?skaha-controller\"}, \"pod\", \"$1\", \"host.name\", \"(.+)\") * on (pod) group_left () max by (pod) (kube_pod_info{namespace=~\"$system_namespace\"})))",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "__CANFAR_DS_UID__"
+              },
+              "editorMode": "code",
+              "range": true,
+              "legendFormat": "{{pod}}"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "suffix:cores",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "text",
+                    "value": null
+                  }
+                ]
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineInterpolation": "smooth",
+                "lineWidth": 2,
+                "fillOpacity": 0,
+                "gradientMode": "opacity",
+                "showPoints": "never",
+                "pointSize": 5,
+                "spanNulls": false,
+                "insertNulls": false,
+                "axisLabel": "",
+                "axisPlacement": "auto",
+                "axisColorMode": "text",
+                "axisBorderShow": false,
+                "axisCenteredZero": false,
+                "barAlignment": 0,
+                "barWidthFactor": 0.6,
+                "scaleDistribution": {
+                  "type": "linear"
+                },
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                },
+                "hideFrom": {
+                  "legend": false,
+                  "tooltip": false,
+                  "viz": false
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "min": 0
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "showLegend": true,
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc",
+              "hideZeros": false
+            }
+          },
+          "gridPos": {
+            "x": 12,
+            "y": 108,
+            "w": 12,
+            "h": 9
+          },
+          "id": 38
+        },
+        {
+          "type": "timeseries",
+          "title": "GC pause and collection rate",
+          "description": "Time spent in garbage collection per second, by collector.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by (\"jvm.gc.name\") ((rate({\"jvm.gc.duration_seconds_sum\",job=~\"(.+/)?skaha-controller\"}[$__rate_interval]) and on (instance) (label_replace(target_info{job=~\"(.+/)?skaha-controller\"}, \"pod\", \"$1\", \"host.name\", \"(.+)\") * on (pod) group_left () max by (pod) (kube_pod_info{namespace=~\"$system_namespace\"})))) / clamp_min(sum by (\"jvm.gc.name\") ((rate({\"jvm.gc.duration_seconds_count\",job=~\"(.+/)?skaha-controller\"}[$__rate_interval]) and on (instance) (label_replace(target_info{job=~\"(.+/)?skaha-controller\"}, \"pod\", \"$1\", \"host.name\", \"(.+)\") * on (pod) group_left () max by (pod) (kube_pod_info{namespace=~\"$system_namespace\"})))), 1e-7)",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "__CANFAR_DS_UID__"
+              },
+              "editorMode": "code",
+              "range": true,
+              "legendFormat": "mean pause {{jvm.gc.name}}"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "text",
+                    "value": null
+                  }
+                ]
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineInterpolation": "smooth",
+                "lineWidth": 2,
+                "fillOpacity": 0,
+                "gradientMode": "opacity",
+                "showPoints": "never",
+                "pointSize": 5,
+                "spanNulls": false,
+                "insertNulls": false,
+                "axisLabel": "",
+                "axisPlacement": "auto",
+                "axisColorMode": "text",
+                "axisBorderShow": false,
+                "axisCenteredZero": false,
+                "barAlignment": 0,
+                "barWidthFactor": 0.6,
+                "scaleDistribution": {
+                  "type": "linear"
+                },
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                },
+                "hideFrom": {
+                  "legend": false,
+                  "tooltip": false,
+                  "viz": false
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "min": 0
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "showLegend": true,
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc",
+              "hideZeros": false
+            }
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 117,
+            "w": 12,
+            "h": 9
+          },
+          "id": 39
+        },
+        {
+          "type": "timeseries",
+          "title": "Threads by state",
+          "description": "Skaha JVM threads, split by state (runnable, waiting, blocked).",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by (\"jvm.thread.state\") (({\"jvm.thread.count\",job=~\"(.+/)?skaha-controller\"} and on (instance) (label_replace(target_info{job=~\"(.+/)?skaha-controller\"}, \"pod\", \"$1\", \"host.name\", \"(.+)\") * on (pod) group_left () max by (pod) (kube_pod_info{namespace=~\"$system_namespace\"}))))",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "__CANFAR_DS_UID__"
+              },
+              "editorMode": "code",
+              "range": true,
+              "legendFormat": "{{jvm.thread.state}}"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "text",
+                    "value": null
+                  }
+                ]
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineInterpolation": "smooth",
+                "lineWidth": 2,
+                "fillOpacity": 0,
+                "gradientMode": "opacity",
+                "showPoints": "never",
+                "pointSize": 5,
+                "spanNulls": false,
+                "insertNulls": false,
+                "axisLabel": "",
+                "axisPlacement": "auto",
+                "axisColorMode": "text",
+                "axisBorderShow": false,
+                "axisCenteredZero": false,
+                "barAlignment": 0,
+                "barWidthFactor": 0.6,
+                "scaleDistribution": {
+                  "type": "linear"
+                },
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                },
+                "hideFrom": {
+                  "legend": false,
+                  "tooltip": false,
+                  "viz": false
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "min": 0
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "showLegend": true,
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc",
+              "hideZeros": false
+            }
+          },
+          "gridPos": {
+            "x": 12,
+            "y": 117,
+            "w": 12,
+            "h": 9
+          },
+          "id": 40
+        }
+      ]
+    },
+    {
+      "type": "row",
+      "title": "Metrics API",
+      "collapsed": false,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 103,
+        "w": 24,
+        "h": 1
+      },
+      "id": 41,
+      "description": "OpenTelemetry metrics the Metrics API exports. Compute duration is recorded once per API request, cache hits included."
+    },
+    {
+      "type": "stat",
+      "title": "Replicas reporting",
+      "description": "Metrics API replicas that push telemetry. Zero means none report.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "count(target_info{job=~\"(.+/)?skaha-metrics\", \"k8s.namespace.name\"=~\"$system_namespace\"}) or vector(0)",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "editorMode": "code",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "none",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "textMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 104,
+        "w": 4,
+        "h": 5
+      },
+      "id": 42
+    },
+    {
+      "type": "stat",
+      "title": "Replicas ready",
+      "description": "Metrics API replicas that report themselves ready.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum({\"canfar.metrics.readiness\",\"k8s.namespace.name\"=~\"$system_namespace\"})",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "editorMode": "code",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "none",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "textMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "gridPos": {
+        "x": 4,
+        "y": 104,
+        "w": 4,
+        "h": 5
+      },
+      "id": 43
+    },
+    {
+      "type": "stat",
+      "title": "Requests per second",
+      "description": "Requests per second the Metrics API computes, across all surfaces.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate({\"canfar.metrics.compute.duration_seconds_count\",\"k8s.namespace.name\"=~\"$system_namespace\"}[$__rate_interval])) or vector(0)",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "editorMode": "code",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "none",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "textMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 104,
+        "w": 4,
+        "h": 5
+      },
+      "id": 44
+    },
+    {
+      "type": "stat",
+      "title": "Error ratio",
+      "description": "Requests that ended in error or timeout over the range. Not-found is a client answer and is excluded.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(sum(rate({\"canfar.metrics.compute.duration_seconds_count\",\"k8s.namespace.name\"=~\"$system_namespace\",\"result.status\"=~\"error|timeout\"}[$__range])) or vector(0)) / (sum(rate({\"canfar.metrics.compute.duration_seconds_count\",\"k8s.namespace.name\"=~\"$system_namespace\"}[$__range])) > 0)",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "editorMode": "code",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 0.001
+              },
+              {
+                "color": "red",
+                "value": 0.01
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "textMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 104,
+        "w": 4,
+        "h": 5
+      },
+      "id": 45
+    },
+    {
+      "type": "stat",
+      "title": "p95 response time",
+      "description": "95th percentile time to compute a Metrics API response over the selected range.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate({\"canfar.metrics.compute.duration_seconds_bucket\",\"k8s.namespace.name\"=~\"$system_namespace\"}[$__range])))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "editorMode": "code",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 5
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "textMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 104,
+        "w": 4,
+        "h": 5
+      },
+      "id": 46
+    },
+    {
+      "type": "stat",
+      "title": "Cache hit ratio",
+      "description": "Lookups answered from Redis, fresh or stale.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(sum(increase({\"canfar.metrics.cache.lookups_total\",\"k8s.namespace.name\"=~\"$system_namespace\",\"cache.result\"=~\"hit|stale\"}[$__range])) or vector(0)) / (sum(increase({\"canfar.metrics.cache.lookups_total\",\"k8s.namespace.name\"=~\"$system_namespace\"}[$__range])) > 0)",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "editorMode": "code",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "none",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "textMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "gridPos": {
+        "x": 20,
+        "y": 104,
+        "w": 4,
+        "h": 5
+      },
+      "id": 47
+    },
+    {
+      "type": "timeseries",
+      "title": "Requests by surface and outcome",
+      "description": "Metrics API requests per second, split by surface (platform, user, community, session) and outcome.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (\"metrics.scope\", \"result.status\") (rate({\"canfar.metrics.compute.duration_seconds_count\",\"k8s.namespace.name\"=~\"$system_namespace\"}[$__rate_interval]))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "editorMode": "code",
+          "range": true,
+          "legendFormat": "{{metrics.scope}} {{result.status}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "gradientMode": "opacity",
+            "showPoints": "never",
+            "pointSize": 5,
+            "spanNulls": false,
+            "insertNulls": false,
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "axisColorMode": "text",
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc",
+          "hideZeros": false
+        }
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 109,
+        "w": 12,
+        "h": 9
+      },
+      "id": 48
+    },
+    {
+      "type": "timeseries",
+      "title": "Latency percentiles",
+      "description": "Median, 90th and 99th percentile time to compute a Metrics API response.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.5, sum by (le) (rate({\"canfar.metrics.compute.duration_seconds_bucket\",\"k8s.namespace.name\"=~\"$system_namespace\"}[$__rate_interval])))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "editorMode": "code",
+          "range": true,
+          "legendFormat": "p50"
+        },
+        {
+          "refId": "B",
+          "expr": "histogram_quantile(0.9, sum by (le) (rate({\"canfar.metrics.compute.duration_seconds_bucket\",\"k8s.namespace.name\"=~\"$system_namespace\"}[$__rate_interval])))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "editorMode": "code",
+          "range": true,
+          "legendFormat": "p90"
+        },
+        {
+          "refId": "C",
+          "expr": "histogram_quantile(0.99, sum by (le) (rate({\"canfar.metrics.compute.duration_seconds_bucket\",\"k8s.namespace.name\"=~\"$system_namespace\"}[$__rate_interval])))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "editorMode": "code",
+          "range": true,
+          "legendFormat": "p99"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "gradientMode": "opacity",
+            "showPoints": "never",
+            "pointSize": 5,
+            "spanNulls": false,
+            "insertNulls": false,
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "axisColorMode": "text",
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc",
+          "hideZeros": false
+        }
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 109,
+        "w": 12,
+        "h": 9
+      },
+      "id": 49
+    },
+    {
+      "type": "timeseries",
+      "title": "Source read duration (p95)",
+      "description": "Kueue, Kubernetes session and PromQL reads that fill the cache.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum by (\"provider.name\", le) (rate({\"canfar.metrics.provider.duration_seconds_bucket\",\"k8s.namespace.name\"=~\"$system_namespace\"}[$__rate_interval])))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "editorMode": "code",
+          "range": true,
+          "legendFormat": "{{provider.name}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "gradientMode": "opacity",
+            "showPoints": "never",
+            "pointSize": 5,
+            "spanNulls": false,
+            "insertNulls": false,
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "axisColorMode": "text",
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc",
+          "hideZeros": false
+        }
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 118,
+        "w": 12,
+        "h": 9
+      },
+      "id": 50
+    },
+    {
+      "type": "timeseries",
+      "title": "Source errors",
+      "description": "Errors per second from the sources Metrics reads (Kubernetes, Kueue, PromQL). Empty means no errors.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (\"provider.name\", \"metrics.scope\") (rate({\"canfar.metrics.provider.errors_total\",\"k8s.namespace.name\"=~\"$system_namespace\"}[$__rate_interval])) > 0",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "editorMode": "code",
+          "range": true,
+          "legendFormat": "{{provider.name}} {{metrics.scope}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "gradientMode": "opacity",
+            "showPoints": "never",
+            "pointSize": 5,
+            "spanNulls": false,
+            "insertNulls": false,
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "axisColorMode": "text",
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc",
+          "hideZeros": false
+        }
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 118,
+        "w": 12,
+        "h": 9
+      },
+      "id": 51
+    },
+    {
+      "type": "timeseries",
+      "title": "Cache lookups by result",
+      "description": "Cache lookups per second by result: hit, stale, miss or invalid.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (\"cache.result\") (rate({\"canfar.metrics.cache.lookups_total\",\"k8s.namespace.name\"=~\"$system_namespace\"}[$__rate_interval]))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "editorMode": "code",
+          "range": true,
+          "legendFormat": "{{cache.result}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "gradientMode": "opacity",
+            "showPoints": "never",
+            "pointSize": 5,
+            "spanNulls": false,
+            "insertNulls": false,
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "axisColorMode": "text",
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc",
+          "hideZeros": false
+        }
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 127,
+        "w": 12,
+        "h": 9
+      },
+      "id": 52
+    },
+    {
+      "type": "timeseries",
+      "title": "Age of served snapshots (p95)",
+      "description": "Compare with each surface's fresh and stale windows.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum by (\"metrics.scope\", le) (rate({\"canfar.metrics.cache.age_seconds_bucket\",\"k8s.namespace.name\"=~\"$system_namespace\"}[$__rate_interval])))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "editorMode": "code",
+          "range": true,
+          "legendFormat": "{{metrics.scope}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "gradientMode": "opacity",
+            "showPoints": "never",
+            "pointSize": 5,
+            "spanNulls": false,
+            "insertNulls": false,
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "axisColorMode": "text",
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc",
+          "hideZeros": false
+        }
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 127,
+        "w": 12,
+        "h": 9
+      },
+      "id": 53
+    },
+    {
+      "type": "row",
+      "title": "Metrics API cache internals",
+      "collapsed": true,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 136,
+        "w": 24,
+        "h": 1
+      },
+      "id": 54,
+      "description": "Leases, fills and Redis. Collapsed by default.",
+      "panels": [
+        {
+          "type": "timeseries",
+          "title": "Lease outcomes",
+          "description": "Cache fill leases per second by outcome: acquired, contended, cooldown or error. A lease stops two replicas filling the same entry.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by (\"lease.outcome\") (rate({\"canfar.metrics.cache.leases_total\",\"k8s.namespace.name\"=~\"$system_namespace\"}[$__rate_interval]))",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "__CANFAR_DS_UID__"
+              },
+              "editorMode": "code",
+              "range": true,
+              "legendFormat": "{{lease.outcome}}"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "reqps",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "text",
+                    "value": null
+                  }
+                ]
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineInterpolation": "smooth",
+                "lineWidth": 2,
+                "fillOpacity": 0,
+                "gradientMode": "opacity",
+                "showPoints": "never",
+                "pointSize": 5,
+                "spanNulls": false,
+                "insertNulls": false,
+                "axisLabel": "",
+                "axisPlacement": "auto",
+                "axisColorMode": "text",
+                "axisBorderShow": false,
+                "axisCenteredZero": false,
+                "barAlignment": 0,
+                "barWidthFactor": 0.6,
+                "scaleDistribution": {
+                  "type": "linear"
+                },
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                },
+                "hideFrom": {
+                  "legend": false,
+                  "tooltip": false,
+                  "viz": false
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "min": 0
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "showLegend": true,
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc",
+              "hideZeros": false
+            }
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 137,
+            "w": 12,
+            "h": 9
+          },
+          "id": 55
+        },
+        {
+          "type": "timeseries",
+          "title": "Fills by outcome",
+          "description": "Cache fills per second by outcome.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by (\"result.status\") (rate({\"canfar.metrics.cache.fill.duration_seconds_count\",\"k8s.namespace.name\"=~\"$system_namespace\"}[$__rate_interval]))",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "__CANFAR_DS_UID__"
+              },
+              "editorMode": "code",
+              "range": true,
+              "legendFormat": "{{result.status}}"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "reqps",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "text",
+                    "value": null
+                  }
+                ]
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineInterpolation": "smooth",
+                "lineWidth": 2,
+                "fillOpacity": 0,
+                "gradientMode": "opacity",
+                "showPoints": "never",
+                "pointSize": 5,
+                "spanNulls": false,
+                "insertNulls": false,
+                "axisLabel": "",
+                "axisPlacement": "auto",
+                "axisColorMode": "text",
+                "axisBorderShow": false,
+                "axisCenteredZero": false,
+                "barAlignment": 0,
+                "barWidthFactor": 0.6,
+                "scaleDistribution": {
+                  "type": "linear"
+                },
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                },
+                "hideFrom": {
+                  "legend": false,
+                  "tooltip": false,
+                  "viz": false
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "min": 0
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "showLegend": true,
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc",
+              "hideZeros": false
+            }
+          },
+          "gridPos": {
+            "x": 12,
+            "y": 137,
+            "w": 12,
+            "h": 9
+          },
+          "id": 56
+        },
+        {
+          "type": "timeseries",
+          "title": "Redis command latency (p95) and errors",
+          "description": "95th percentile Redis command time per operation, and Redis errors per second.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "histogram_quantile(0.95, sum by (\"db.operation.name\", le) (rate({\"canfar.metrics.redis.duration_seconds_bucket\",\"k8s.namespace.name\"=~\"$system_namespace\"}[$__rate_interval])))",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "__CANFAR_DS_UID__"
+              },
+              "editorMode": "code",
+              "range": true,
+              "legendFormat": "p95 {{db.operation.name}}"
+            },
+            {
+              "refId": "B",
+              "expr": "sum by (\"db.operation.name\") (rate({\"canfar.metrics.redis.duration_seconds_count\",\"k8s.namespace.name\"=~\"$system_namespace\",\"result.status\"=\"error\"}[$__rate_interval]))",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "__CANFAR_DS_UID__"
+              },
+              "editorMode": "code",
+              "range": true,
+              "legendFormat": "errors/s {{db.operation.name}}"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "text",
+                    "value": null
+                  }
+                ]
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineInterpolation": "smooth",
+                "lineWidth": 2,
+                "fillOpacity": 0,
+                "gradientMode": "opacity",
+                "showPoints": "never",
+                "pointSize": 5,
+                "spanNulls": false,
+                "insertNulls": false,
+                "axisLabel": "",
+                "axisPlacement": "auto",
+                "axisColorMode": "text",
+                "axisBorderShow": false,
+                "axisCenteredZero": false,
+                "barAlignment": 0,
+                "barWidthFactor": 0.6,
+                "scaleDistribution": {
+                  "type": "linear"
+                },
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                },
+                "hideFrom": {
+                  "legend": false,
+                  "tooltip": false,
+                  "viz": false
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "min": 0
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "showLegend": true,
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc",
+              "hideZeros": false
+            }
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 146,
+            "w": 12,
+            "h": 9
+          },
+          "id": 57
+        },
+        {
+          "type": "timeseries",
+          "title": "Readiness and Redis per namespace",
+          "description": "One per replica when healthy.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by (\"k8s.namespace.name\") ({\"canfar.metrics.readiness\",\"k8s.namespace.name\"=~\"$system_namespace\"})",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "__CANFAR_DS_UID__"
+              },
+              "editorMode": "code",
+              "range": true,
+              "legendFormat": "ready {{k8s.namespace.name}}"
+            },
+            {
+              "refId": "B",
+              "expr": "sum by (\"k8s.namespace.name\") ({\"canfar.metrics.redis.health\",\"k8s.namespace.name\"=~\"$system_namespace\"})",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "__CANFAR_DS_UID__"
+              },
+              "editorMode": "code",
+              "range": true,
+              "legendFormat": "redis {{k8s.namespace.name}}"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "text",
+                    "value": null
+                  }
+                ]
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineInterpolation": "smooth",
+                "lineWidth": 2,
+                "fillOpacity": 0,
+                "gradientMode": "opacity",
+                "showPoints": "never",
+                "pointSize": 5,
+                "spanNulls": false,
+                "insertNulls": false,
+                "axisLabel": "",
+                "axisPlacement": "auto",
+                "axisColorMode": "text",
+                "axisBorderShow": false,
+                "axisCenteredZero": false,
+                "barAlignment": 0,
+                "barWidthFactor": 0.6,
+                "scaleDistribution": {
+                  "type": "linear"
+                },
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                },
+                "hideFrom": {
+                  "legend": false,
+                  "tooltip": false,
+                  "viz": false
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "min": 0
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "showLegend": true,
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc",
+              "hideZeros": false
+            }
+          },
+          "gridPos": {
+            "x": 12,
+            "y": 146,
+            "w": 12,
+            "h": 9
+          },
+          "id": 58
+        }
+      ]
+    },
+    {
+      "type": "row",
+      "title": "Autoscaling",
+      "collapsed": true,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 137,
+        "w": 24,
+        "h": 1
+      },
+      "id": 59,
+      "panels": [
+        {
+          "type": "timeseries",
+          "title": "HorizontalPodAutoscaler replicas",
+          "description": "If current sits pinned at max, the API tier is the bottleneck.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by (horizontalpodautoscaler) (kube_horizontalpodautoscaler_status_current_replicas{namespace=~\"$system_namespace\"})",
+              "legendFormat": "current \u00b7 {{horizontalpodautoscaler}}",
+              "editorMode": "code",
+              "range": true,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "__CANFAR_DS_UID__"
+              }
+            },
+            {
+              "refId": "B",
+              "expr": "sum by (horizontalpodautoscaler) (kube_horizontalpodautoscaler_status_desired_replicas{namespace=~\"$system_namespace\"})",
+              "legendFormat": "desired \u00b7 {{horizontalpodautoscaler}}",
+              "editorMode": "code",
+              "range": true,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "__CANFAR_DS_UID__"
+              }
+            },
+            {
+              "refId": "C",
+              "expr": "sum by (horizontalpodautoscaler) (kube_horizontalpodautoscaler_spec_max_replicas{namespace=~\"$system_namespace\"})",
+              "legendFormat": "max \u00b7 {{horizontalpodautoscaler}}",
+              "editorMode": "code",
+              "range": true,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "__CANFAR_DS_UID__"
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "text",
+                    "value": null
+                  }
+                ]
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineInterpolation": "smooth",
+                "lineWidth": 2,
+                "fillOpacity": 0,
+                "gradientMode": "opacity",
+                "showPoints": "never",
+                "pointSize": 5,
+                "spanNulls": false,
+                "insertNulls": false,
+                "axisLabel": "",
+                "axisPlacement": "auto",
+                "axisColorMode": "text",
+                "axisBorderShow": false,
+                "axisCenteredZero": false,
+                "barAlignment": 0,
+                "barWidthFactor": 0.6,
+                "scaleDistribution": {
+                  "type": "linear"
+                },
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                },
+                "hideFrom": {
+                  "legend": false,
+                  "tooltip": false,
+                  "viz": false
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "min": 0
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "showLegend": true,
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull",
+                "max"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc",
+              "hideZeros": false
+            }
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 138,
+            "w": 24,
+            "h": 9
+          },
+          "id": 60
+        }
+      ]
+    }
+  ]
+}

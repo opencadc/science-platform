@@ -22,13 +22,142 @@
   "templating": {
     "list": [
       {
+        "name": "installation",
+        "type": "query",
+        "label": "Installation",
+        "description": "CANFAR installation(s) to show: the Skaha release names in canfar_installation_info, recorded in Mimir from grafanaDashboards.installations. An empty list means that rule group is not loaded.",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "__CANFAR_DS_UID__"
+        },
+        "definition": "label_values(canfar_installation_info, installation)",
+        "query": {
+          "qryType": 1,
+          "query": "label_values(canfar_installation_info, installation)",
+          "refId": "installation-variable-query"
+        },
+        "refresh": 2,
+        "regex": "",
+        "sort": 1,
+        "multi": true,
+        "includeAll": true,
+        "allValue": null,
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": [],
+        "hide": 0,
+        "skipUrlSync": false,
+        "allowCustomValue": false
+      },
+      {
+        "name": "namespace",
+        "type": "query",
+        "label": "Workload namespace",
+        "description": "Session namespaces of the selected installations. Derived from $installation, never picked.",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "__CANFAR_DS_UID__"
+        },
+        "definition": "label_values(canfar_installation_info{installation=~\"$installation\", role=\"workloads\"}, namespace)",
+        "query": {
+          "qryType": 1,
+          "query": "label_values(canfar_installation_info{installation=~\"$installation\", role=\"workloads\"}, namespace)",
+          "refId": "namespace-variable-query"
+        },
+        "refresh": 2,
+        "regex": "",
+        "sort": 1,
+        "multi": true,
+        "includeAll": true,
+        "allValue": null,
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": [],
+        "hide": 2,
+        "skipUrlSync": true,
+        "allowCustomValue": false
+      },
+      {
+        "name": "system_namespace",
+        "type": "query",
+        "label": "System namespace",
+        "description": "Skaha and Metrics namespaces of the selected installations. Derived from $installation, never picked.",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "__CANFAR_DS_UID__"
+        },
+        "definition": "label_values(canfar_installation_info{installation=~\"$installation\", role=\"system\"}, namespace)",
+        "query": {
+          "qryType": 1,
+          "query": "label_values(canfar_installation_info{installation=~\"$installation\", role=\"system\"}, namespace)",
+          "refId": "system_namespace-variable-query"
+        },
+        "refresh": 2,
+        "regex": "",
+        "sort": 1,
+        "multi": true,
+        "includeAll": true,
+        "allValue": null,
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": [],
+        "hide": 2,
+        "skipUrlSync": true,
+        "allowCustomValue": false
+      },
+      {
+        "name": "skaha_url",
+        "type": "query",
+        "label": "Skaha API",
+        "description": "The installation's public Skaha API, from installations.<id>.skaha. Session ID links open that session's logs there.",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "__CANFAR_DS_UID__"
+        },
+        "definition": "label_values(canfar_installation_info{installation=~\"$installation\", role=\"workloads\"}, skaha_url)",
+        "query": {
+          "qryType": 1,
+          "query": "label_values(canfar_installation_info{installation=~\"$installation\", role=\"workloads\"}, skaha_url)",
+          "refId": "skaha_url-variable-query"
+        },
+        "refresh": 2,
+        "regex": "",
+        "sort": 1,
+        "multi": false,
+        "includeAll": false,
+        "allValue": null,
+        "current": {},
+        "options": [],
+        "hide": 2,
+        "skipUrlSync": true,
+        "allowCustomValue": false
+      },
+      {
         "name": "user",
         "type": "query",
         "label": "User",
         "description": "Which user's sessions to inspect. Nothing is queried until you choose one: the default All resolves to a sentinel that matches no username, because loading every session at once is neither useful here nor cheap.",
         "datasource": {
           "type": "prometheus",
-          "uid": "${datasource}"
+          "uid": "__CANFAR_DS_UID__"
         },
         "definition": "label_values(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\"}, label_canfar_net_username)",
         "query": {
@@ -62,7 +191,7 @@
         "description": "Which of the selected users' sessions to inspect. Nothing below the inventory is queried until at least one is chosen.",
         "datasource": {
           "type": "prometheus",
-          "uid": "${datasource}"
+          "uid": "__CANFAR_DS_UID__"
         },
         "definition": "label_values(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_username=~\"$user\"}, pod)",
         "query": {
@@ -96,7 +225,7 @@
         "description": "CANFAR `canfar-net-sessionType` pod label.",
         "datasource": {
           "type": "prometheus",
-          "uid": "${datasource}"
+          "uid": "__CANFAR_DS_UID__"
         },
         "definition": "label_values(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_kind!=\"\"}, label_canfar_net_kind)",
         "query": {
@@ -130,7 +259,7 @@
         "description": "`fixed` when the memory request equals the limit, otherwise `flexible`.",
         "datasource": {
           "type": "prometheus",
-          "uid": "${datasource}"
+          "uid": "__CANFAR_DS_UID__"
         },
         "definition": "label_values(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_flavor!=\"\"}, label_canfar_net_flavor)",
         "query": {
@@ -158,85 +287,13 @@
         "allowCustomValue": false
       },
       {
-        "name": "datasource",
-        "type": "datasource",
-        "label": "Data source",
-        "query": "prometheus",
-        "pluginId": "prometheus",
-        "refresh": 1,
-        "current": {
-          "text": "__CANFAR_DS_NAME__",
-          "value": "__CANFAR_DS_UID__"
-        },
-        "hide": 2,
-        "includeAll": false,
-        "multi": false,
-        "options": [],
-        "regex": "",
-        "skipUrlSync": false,
-        "description": "Metrics backend the panels query. Seeded at install time from grafanaDashboards.datasourceName; any other Prometheus-type datasource stays selectable here. Hidden from the variable bar to keep the selection simple; still applied, and still settable from a URL."
-      },
-      {
-        "name": "loki",
-        "type": "datasource",
-        "label": "Logs source",
-        "query": "loki",
-        "pluginId": "loki",
-        "refresh": 1,
-        "current": {
-          "text": "__CANFAR_LOKI_NAME__",
-          "value": "__CANFAR_LOKI_UID__"
-        },
-        "hide": 2,
-        "includeAll": false,
-        "multi": false,
-        "options": [],
-        "regex": "",
-        "skipUrlSync": false,
-        "description": "Log backend for the session logs panel. Seeded at install time. Hidden from the variable bar to keep the selection simple; still applied, and still settable from a URL."
-      },
-      {
-        "name": "namespace",
-        "type": "query",
-        "label": "Namespace",
-        "description": "Namespace holding CANFAR session workloads. Set at install time from the chart's resolved workload namespace. Hidden from the variable bar to keep the selection simple; still applied, and still settable from a URL.",
-        "datasource": {
-          "type": "prometheus",
-          "uid": "${datasource}"
-        },
-        "definition": "label_values(kube_pod_info, namespace)",
-        "query": {
-          "qryType": 1,
-          "query": "label_values(kube_pod_info, namespace)",
-          "refId": "namespace-variable-query"
-        },
-        "refresh": 2,
-        "regex": "/^__CANFAR_WORKLOAD_NS__$/",
-        "sort": 1,
-        "multi": true,
-        "includeAll": true,
-        "allValue": "__CANFAR_WORKLOAD_NS__",
-        "current": {
-          "text": [
-            "All"
-          ],
-          "value": [
-            "$__all"
-          ]
-        },
-        "options": [],
-        "hide": 2,
-        "skipUrlSync": false,
-        "allowCustomValue": false
-      },
-      {
         "name": "community",
         "type": "query",
         "label": "Community",
         "description": "CANFAR `canfar.net/community` pod label. Kueue ClusterQueue / fair-share grouping dimension. Defaults to `default` when a session supplies none. Hidden from the variable bar to keep the selection simple; still applied, and still settable from a URL.",
         "datasource": {
           "type": "prometheus",
-          "uid": "${datasource}"
+          "uid": "__CANFAR_DS_UID__"
         },
         "definition": "label_values(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_community!=\"\"}, label_canfar_net_community)",
         "query": {
@@ -270,7 +327,7 @@
         "description": "CANFAR `canfar.net/project` pod label. Kueue LocalQueue dimension. Defaults to `default` when a session supplies none. Hidden from the variable bar to keep the selection simple; still applied, and still settable from a URL.",
         "datasource": {
           "type": "prometheus",
-          "uid": "${datasource}"
+          "uid": "__CANFAR_DS_UID__"
         },
         "definition": "label_values(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_project!=\"\"}, label_canfar_net_project)",
         "query": {
@@ -304,7 +361,7 @@
         "description": "`gpu` when the session requested GPUs, otherwise `none`. Exact GPU count comes from the nvidia.com/gpu resource request, not from this label. Hidden from the variable bar to keep the selection simple; still applied, and still settable from a URL.",
         "datasource": {
           "type": "prometheus",
-          "uid": "${datasource}"
+          "uid": "__CANFAR_DS_UID__"
         },
         "definition": "label_values(kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_accelerator!=\"\"}, label_canfar_net_accelerator)",
         "query": {
@@ -330,6 +387,26 @@
         "hide": 2,
         "skipUrlSync": false,
         "allowCustomValue": false
+      },
+      {
+        "name": "log_level",
+        "label": "Log level",
+        "type": "custom",
+        "query": "error,warning,info,debug",
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".*",
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": [],
+        "hide": 0,
+        "description": "Levels shown in the session logs and the log volume chart."
       }
     ]
   },
@@ -350,6 +427,18 @@
     ]
   },
   "links": [
+    {
+      "title": "Home",
+      "type": "link",
+      "url": "/d/canfar-home",
+      "icon": "dashboard",
+      "tooltip": "CANFAR Home: one row per installation",
+      "includeVars": true,
+      "keepTime": true,
+      "asDropdown": false,
+      "targetBlank": false,
+      "tags": []
+    },
     {
       "type": "dashboards",
       "title": "CANFAR",
@@ -395,7 +484,7 @@
       "panels": [],
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "gridPos": {
         "x": 0,
@@ -408,10 +497,10 @@
     {
       "type": "table",
       "title": "Session inventory",
-      "description": "Every session belonging to the selected user. This table ignores the Session picker on purpose \u2014 it is how you choose. Click a **User** to scope to them and clear the session choice; click a **Pod** or **Session name** to drill into that session. The pickers above do the same thing.",
+      "description": "Every session belonging to the selected user. This table ignores the Session picker on purpose \u2014 it is how you choose. Click a **User** to scope to them and clear the session choice; click a **Pod** or **Session name** to drill into that session. The pickers above do the same thing. Click a Session ID to open that session's logs from Skaha (signed in to CANFAR in this browser).",
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
@@ -422,7 +511,7 @@
           "range": false,
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
           "format": "table"
@@ -464,7 +553,7 @@
                 "value": [
                   {
                     "title": "Show only this user's sessions",
-                    "url": "?var-user=${__value.raw}&var-pod=$__all&${__url_time_range}"
+                    "url": "?var-user=${__value.raw}&var-pod=$__all&${installation:queryparam}&${__url_time_range}"
                   }
                 ]
               }
@@ -481,7 +570,7 @@
                 "value": [
                   {
                     "title": "Drill into this session",
-                    "url": "?var-pod=${__value.raw}&${__url_time_range}"
+                    "url": "?var-pod=${__value.raw}&${installation:queryparam}&${__url_time_range}"
                   }
                 ]
               }
@@ -498,7 +587,25 @@
                 "value": [
                   {
                     "title": "Drill into this session",
-                    "url": "?var-pod=${__data.fields.Pod}&${__url_time_range}"
+                    "url": "?var-pod=${__data.fields.Pod}&${installation:queryparam}&${__url_time_range}"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Session ID"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Session logs (Skaha, needs your CANFAR login)",
+                    "url": "${skaha_url}/session/${__value.raw}?view=logs",
+                    "targetBlank": true
                   }
                 ]
               }
@@ -509,7 +616,7 @@
       "options": {
         "showHeader": true,
         "cellHeight": "sm",
-        "enablePagination": true,
+        "enablePagination": false,
         "sortBy": [],
         "footer": {
           "show": false,
@@ -599,7 +706,7 @@
       },
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "description": "Cores actually burned. The dashed line is the sum of CPU limits across the selected sessions, so the gap between stack and line is unused entitlement.",
       "targets": [
@@ -609,7 +716,7 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         },
         {
@@ -618,7 +725,7 @@
           "refId": "B",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         }
       ],
@@ -715,7 +822,7 @@
       },
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "description": "Working set held. The dashed line is the sum of memory limits; a session that touches it is the one that will be OOM-killed.",
       "targets": [
@@ -725,7 +832,7 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         },
         {
@@ -734,7 +841,7 @@
           "refId": "B",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         }
       ],
@@ -845,7 +952,7 @@
       },
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "description": "Outbound above the axis, inbound below. Network counters carry no container label \u2014 they are recorded on the pod sandbox \u2014 so these are per pod rather than per container.",
       "targets": [
@@ -855,7 +962,7 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         },
         {
@@ -864,7 +971,7 @@
           "refId": "B",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         }
       ],
@@ -917,7 +1024,7 @@
       },
       "datasource": {
         "type": "prometheus",
-        "uid": "${datasource}"
+        "uid": "__CANFAR_DS_UID__"
       },
       "description": "Writes above the axis, reads below.",
       "targets": [
@@ -927,7 +1034,7 @@
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         },
         {
@@ -936,7 +1043,7 @@
           "refId": "B",
           "datasource": {
             "type": "prometheus",
-            "uid": "${datasource}"
+            "uid": "__CANFAR_DS_UID__"
           }
         }
       ],
@@ -980,7 +1087,7 @@
     {
       "id": 21,
       "type": "row",
-      "title": "Session logs",
+      "title": "Logs",
       "collapsed": false,
       "gridPos": {
         "x": 0,
@@ -988,8 +1095,124 @@
         "w": 24,
         "h": 1
       },
-      "panels": [],
-      "description": "Logs for the selected sessions, from Loki."
+      "panels": []
+    },
+    {
+      "id": 23,
+      "type": "timeseries",
+      "title": "Log volume by level",
+      "gridPos": {
+        "x": 0,
+        "y": 50,
+        "w": 24,
+        "h": 6
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "__CANFAR_LOKI_UID__"
+      },
+      "description": "Log lines per interval for the selected session, by level. Drag across a spike to zoom the logs below to it.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "__CANFAR_LOKI_UID__"
+          },
+          "queryType": "range",
+          "legendFormat": "{{detected_level}}",
+          "expr": "sum by (detected_level) (count_over_time({namespace=~\"$namespace\", pod=~\"$pod\"} | label_format detected_level=`{{ if count \"^\\\\[[EC] |(?i)\\\\b(error|critical|fatal|traceback|exception)\\\\b\" __line__ }}error{{ else if count \"^\\\\[W |(?i)\\\\bwarn(ing)?\\\\b\" __line__ }}warning{{ else if count \"^\\\\[D |(?i)\\\\bdebug\\\\b\" __line__ }}debug{{ else }}info{{ end }}` | detected_level=~\"$log_level\" [$__auto]))"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 80,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            },
+            "lineWidth": 1
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "error"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "warning"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "yellow"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "info"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "debug"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "maxDataPoints": 120
     },
     {
       "id": 22,
@@ -997,35 +1220,40 @@
       "title": "Session logs",
       "gridPos": {
         "x": 0,
-        "y": 50,
+        "y": 56,
         "w": 24,
-        "h": 14
+        "h": 16
       },
       "datasource": {
         "type": "loki",
-        "uid": "${loki}"
+        "uid": "__CANFAR_LOKI_UID__"
       },
-      "description": "Container logs for the selected sessions, newest first. Replaces the termination and throttling panels that used to sit here: those said something went wrong, this says what. Empty until a session is picked, and bounded by the log backend's retention rather than the metrics one.",
+      "description": "Container logs for the selected session, newest first, from Loki. Empty until you pick a session. Level comes from the Jupyter [I]/[W]/[E] prefix or words like error and warning; anything else is info. Pick levels with Log level above; search, sort and toggle levels with the controls on the right. Bounded by Loki's retention, not Mimir's.",
       "targets": [
         {
-          "expr": "{namespace=~\"$namespace\", pod=~\"$pod\"}",
           "refId": "A",
           "datasource": {
             "type": "loki",
-            "uid": "${loki}"
+            "uid": "__CANFAR_LOKI_UID__"
           },
-          "queryType": "range"
+          "queryType": "range",
+          "expr": "{namespace=~\"$namespace\", pod=~\"$pod\"} | label_format detected_level=`{{ if count \"^\\\\[[EC] |(?i)\\\\b(error|critical|fatal|traceback|exception)\\\\b\" __line__ }}error{{ else if count \"^\\\\[W |(?i)\\\\bwarn(ing)?\\\\b\" __line__ }}warning{{ else if count \"^\\\\[D |(?i)\\\\bdebug\\\\b\" __line__ }}debug{{ else }}info{{ end }}` | detected_level=~\"$log_level\" | line_format `{{ regexReplaceAll \"^\\\\[[DIWEC] \\\\S+ \\\\S+ ([^\\\\]]+)\\\\] \" __line__ \"${1}: \" }}`"
         }
       ],
       "options": {
         "showTime": true,
         "showLabels": false,
         "showCommonLabels": false,
+        "showControls": true,
+        "syntaxHighlighting": true,
         "wrapLogMessage": true,
         "prettifyLogMessage": false,
         "enableLogDetails": true,
+        "enableInfiniteScrolling": true,
         "dedupStrategy": "none",
-        "sortOrder": "Descending"
+        "sortOrder": "Descending",
+        "fontSize": "default",
+        "detailsMode": "sidebar"
       }
     }
   ]

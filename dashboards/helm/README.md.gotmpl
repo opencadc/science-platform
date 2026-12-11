@@ -1,0 +1,23 @@
+{{ template "chart.header" . }}
+
+{{ template "chart.description" . }}
+
+{{ template "chart.versionBadge" . }}{{ template "chart.typeBadge" . }}
+
+The dashboards are in [`../grafana`](../grafana), the recording rules in
+[`../mimir`](../mimir), and the docs in [`../docs`](../docs/README.md). This chart reads
+the first two through the `grafana` and `mimir` links in this directory.
+
+Install it on its own, or through the Skaha chart, which imports it under the
+`grafanaDashboards` key. A dev set beside the live one on keel-prod, from the repository
+root:
+
+```bash
+helm upgrade --install canfar-dashboards-dev dashboards/helm -n canfar-dashboards-dev \
+  --create-namespace -f dashboards/helm/keel-prod-values.yaml --set dev=true
+```
+
+`helm uninstall canfar-dashboards-dev -n canfar-dashboards-dev` removes it, including its
+Mimir rules.
+
+{{ template "chart.valuesSection" . }}

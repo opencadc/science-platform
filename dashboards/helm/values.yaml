@@ -1,0 +1,89 @@
+# A dev install sits beside the live set in the same Grafana and Mimir without touching it.
+# It defaults `folder` to `CANFAR Science Platform Dev`, `uidSuffix` to `-dev` and
+# `rules.namespace` to `canfar-dev`, and `helm uninstall` also deletes its Mimir rules.
+# Any of the three set explicitly wins over the dev default.
+# -- Deploy the dev set beside the live one.
+dev: false
+
+# -- Grafana folder, via the `grafana_folder` annotation. Empty: `CANFAR Science Platform`, or `CANFAR Science Platform Dev` when `dev`.
+folder: ""
+
+# A dashboard uid is global to a Grafana organisation, so a second set needs its own uids.
+# The suffix goes on every dashboard uid, every /d/<uid> link between them, and their
+# `canfar` tag, so the second set links only to itself. Lowercase, starting with `-`.
+# -- Suffix for every dashboard uid, cross-link and `canfar` tag. Empty: none, or `-dev` when `dev`.
+uidSuffix: ""
+
+# If the Grafana sidecar is namespace-scoped and does not watch this namespace, nothing
+# collects the dashboards and nothing reports an error.
+# -- Namespace for the dashboard ConfigMaps. Empty: the release namespace.
+namespace: ""
+# -- Create `namespace` when it differs from the release namespace.
+namespaceCreate: false
+
+# -- Label the Grafana sidecar selects on.
+sidecarLabel: grafana_dashboard
+# -- Value for `sidecarLabel`.
+sidecarLabelValue: "1"
+
+# Every panel reads this one data source; there is no picker. It must be Mimir (or another
+# Prometheus API that holds the recording rules): a uid that does not resolve leaves every
+# panel silently empty.
+# -- Uid of the Mimir data source every panel queries.
+datasourceUid: mimir
+# Only the Session Drilldown logs panel reads Loki; a uid that does not resolve empties that
+# one panel.
+# -- Uid of the Loki data source behind the Session Drilldown logs panel.
+lokiDatasourceUid: loki
+
+# The Usage panels that still read raw gauges integrate them as sum_over_time x this value,
+# so a wrong setting scales them by the wrong factor. Panels on the 1m rollups are unaffected.
+# -- Scrape interval of container metrics, in seconds, used to integrate gauges into hours.
+scrapeIntervalSeconds: 15
+
+# -- Extra annotations on every dashboard ConfigMap.
+annotations: {}
+
+# Every installation sharing this Grafana, keyed by installation id. The id is the Skaha
+# release name (Skaha stamps it into OTLP as service.namespace, so job becomes
+# <id>/skaha-controller and <id>/skaha-metrics); system is that release's namespace and
+# workloads its session namespace. The dashboards' $installation picker reads
+# canfar_installation_info, which `rules` records from this map. A namespace may belong to
+# only one installation and one role, or the render fails.
+# Example:
+#   canfar-skaha-prod: {system: canfar-system-production, workloads: canfar-workloads}
+# -- Installation id (Skaha release name) to its `{system, workloads}` namespaces, and optionally
+# `skaha`, its public Skaha API (e.g. https://ws-uv.canfar.net/skaha/v1): Drilldown links a
+# session id to that session's logs there.
+installations: {}
+
+rules:
+  # A post-install/post-upgrade Job runs `mimirtool rules sync` into the Mimir rule
+  # namespace, deleting any group there that it does not render. A recorded series does not
+  # carry its rule namespace, so two rule namespaces recording the same series interleave
+  # into one: run one at a time.
+  # -- Record `canfar_installation_info` from `installations`, plus `mimir/rules.yaml`, in the Mimir ruler.
+  enabled: false
+  # -- Mimir rule namespace the Job syncs. Empty: `canfar`, or `canfar-dev` when `dev`.
+  namespace: ""
+  # -- Mimir base URL for the ruler API (mimirtool adds the path). Required when enabled.
+  mimirAddress: ""
+  # -- mimirtool image the rules Jobs run.
+  image: grafana/mimirtool:3.2.5
+  # -- Resources for the rules Jobs.
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      memory: 128Mi
+
+# The rules Jobs only talk to Mimir over HTTP, so this ServiceAccount is bound to no Role
+# and its token is not mounted.
+serviceAccount:
+  # -- Create a ServiceAccount for the rules Jobs.
+  create: true
+  # -- Name of the ServiceAccount. Empty: the chart fullname.
+  name: ""
+  # -- Annotations on the ServiceAccount.
+  annotations: {}
