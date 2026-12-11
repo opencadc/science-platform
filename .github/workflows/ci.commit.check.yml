@@ -26,7 +26,7 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 0  # required to compare origin/main..HEAD
       - name: Run Commit Check
-        uses: commit-check/commit-check-action@f3e6e36243a52a4aff049d37212705bcde938cf4 # v2.26.0
+        uses: commit-check/commit-check-action@e2c84788bce53cc2a2cc758ef23f023c8b4a3ba4 # v2.27.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} # use GITHUB_TOKEN because of use pr-comments
           # Default subject max is 80; allow longer conventional-commit subjects in PR history.
