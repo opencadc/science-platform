@@ -29,6 +29,7 @@ Mimir rules.
 | dev | bool | `false` | Deploy the dev set beside the live one. |
 | folder | string | `""` | Grafana folder, via the `grafana_folder` annotation. Empty: `CANFAR Science Platform`, or `CANFAR Science Platform Dev` when `dev`. |
 | installations | object | `{}` | Installation id (Skaha release name) to its `{system, workloads}` namespaces, and optionally `skaha`, its public Skaha API (e.g. https://ws-uv.canfar.net/skaha/v1): Drilldown links a session id to that session's logs there. |
+| lokiDatasourceUid | string | `"loki"` | Uid of the Loki data source behind the Session Drilldown logs panel. |
 | namespace | string | `""` | Namespace for the dashboard ConfigMaps. Empty: the release namespace. |
 | namespaceCreate | bool | `false` | Create `namespace` when it differs from the release namespace. |
 | rules.enabled | bool | `false` | Record `canfar_installation_info` from `installations`, plus `mimir/rules.yaml`, in the Mimir ruler. |

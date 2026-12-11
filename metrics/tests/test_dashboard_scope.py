@@ -120,6 +120,8 @@ def queries(dashboard: dict[str, Any]) -> Iterator[tuple[int | None, str, str]]:
     """Yield (panel id or None, where, PromQL) for every Prometheus target and variable."""
     for panel in _panels(dashboard.get("panels", [])):
         for target in panel.get("targets", []):
+            if (target.get("datasource") or {}).get("type") == "loki":
+                continue
             if target.get("expr"):
                 where = f"panel {panel.get('id')} {target.get('refId')}"
                 yield panel.get("id"), where, target["expr"]
@@ -213,7 +215,7 @@ def test_selectors_are_scoped(path: Path) -> None:
 
 @pytest.mark.parametrize("path", PATHS, ids=[p.name for p in PATHS])
 def test_every_panel_reads_mimir(path: Path) -> None:
-    # One data source: the Mimir uid the chart substitutes, or Grafana's own annotations.
+    # One data source (plus Loki for Drilldown's logs): the Mimir uid the chart substitutes, or Grafana's own annotations.
     found: set[str] = set()
 
     def walk(node: Any) -> None:
@@ -227,6 +229,8 @@ def test_every_panel_reads_mimir(path: Path) -> None:
                 walk(value)
 
     walk(_load(path))
+    if path.name == "drilldown.json":  # the session logs panel
+        found.discard(json.dumps({"type": "loki", "uid": "__CANFAR_LOKI_UID__"}, sort_keys=True))
     assert found <= {
         json.dumps({"type": "prometheus", "uid": "__CANFAR_DS_UID__"}, sort_keys=True),
         json.dumps({"type": "grafana", "uid": "-- Grafana --"}, sort_keys=True),

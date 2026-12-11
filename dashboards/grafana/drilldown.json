@@ -387,6 +387,26 @@
         "hide": 2,
         "skipUrlSync": false,
         "allowCustomValue": false
+      },
+      {
+        "name": "log_level",
+        "label": "Log level",
+        "type": "custom",
+        "query": "error,warning,info,debug",
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".*",
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": [],
+        "hide": 0,
+        "description": "Levels shown in the session logs and the log volume chart."
       }
     ]
   },
@@ -1062,6 +1082,178 @@
           "mode": "multi",
           "sort": "desc"
         }
+      }
+    },
+    {
+      "id": 21,
+      "type": "row",
+      "title": "Logs",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 49,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 23,
+      "type": "timeseries",
+      "title": "Log volume by level",
+      "gridPos": {
+        "x": 0,
+        "y": 50,
+        "w": 24,
+        "h": 6
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "__CANFAR_LOKI_UID__"
+      },
+      "description": "Log lines per interval for the selected session, by level. Drag across a spike to zoom the logs below to it.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "__CANFAR_LOKI_UID__"
+          },
+          "queryType": "range",
+          "legendFormat": "{{detected_level}}",
+          "expr": "sum by (detected_level) (count_over_time({namespace=~\"$namespace\", pod=~\"$pod\"} | label_format detected_level=`{{ if count \"^\\\\[[EC] |(?i)\\\\b(error|critical|fatal|traceback|exception)\\\\b\" __line__ }}error{{ else if count \"^\\\\[W |(?i)\\\\bwarn(ing)?\\\\b\" __line__ }}warning{{ else if count \"^\\\\[D |(?i)\\\\bdebug\\\\b\" __line__ }}debug{{ else }}info{{ end }}` | detected_level=~\"$log_level\" [$__auto]))"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 80,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            },
+            "lineWidth": 1
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "error"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "warning"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "yellow"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "info"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "debug"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "maxDataPoints": 120
+    },
+    {
+      "id": 22,
+      "type": "logs",
+      "title": "Session logs",
+      "gridPos": {
+        "x": 0,
+        "y": 56,
+        "w": 24,
+        "h": 16
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "__CANFAR_LOKI_UID__"
+      },
+      "description": "Container logs for the selected session, newest first, from Loki. Empty until you pick a session. Level comes from the Jupyter [I]/[W]/[E] prefix or words like error and warning; anything else is info. Pick levels with Log level above; search, sort and toggle levels with the controls on the right. Bounded by Loki's retention, not Mimir's.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "__CANFAR_LOKI_UID__"
+          },
+          "queryType": "range",
+          "expr": "{namespace=~\"$namespace\", pod=~\"$pod\"} | label_format detected_level=`{{ if count \"^\\\\[[EC] |(?i)\\\\b(error|critical|fatal|traceback|exception)\\\\b\" __line__ }}error{{ else if count \"^\\\\[W |(?i)\\\\bwarn(ing)?\\\\b\" __line__ }}warning{{ else if count \"^\\\\[D |(?i)\\\\bdebug\\\\b\" __line__ }}debug{{ else }}info{{ end }}` | detected_level=~\"$log_level\" | line_format `{{ regexReplaceAll \"^\\\\[[DIWEC] \\\\S+ \\\\S+ ([^\\\\]]+)\\\\] \" __line__ \"${1}: \" }}`"
+        }
+      ],
+      "options": {
+        "showTime": true,
+        "showLabels": false,
+        "showCommonLabels": false,
+        "showControls": true,
+        "syntaxHighlighting": true,
+        "wrapLogMessage": true,
+        "prettifyLogMessage": false,
+        "enableLogDetails": true,
+        "enableInfiniteScrolling": true,
+        "dedupStrategy": "none",
+        "sortOrder": "Descending",
+        "fontSize": "default",
+        "detailsMode": "sidebar"
       }
     }
   ]

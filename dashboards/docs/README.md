@@ -1,7 +1,7 @@
 # CANFAR Science Platform dashboards
 
 Eight Grafana dashboards cover every CANFAR installation that shares one Grafana. Every
-panel reads one data source, Mimir.
+panel reads Mimir, except the Session Drilldown logs panel, which reads Loki.
 
 `dashboards/` sits beside `skaha/` and `metrics/` in this repository, and it has its own
 Helm chart:

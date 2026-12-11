@@ -31,6 +31,10 @@ sidecarLabelValue: "1"
 # panel silently empty.
 # -- Uid of the Mimir data source every panel queries.
 datasourceUid: mimir
+# Only the Session Drilldown logs panel reads Loki; a uid that does not resolve empties that
+# one panel.
+# -- Uid of the Loki data source behind the Session Drilldown logs panel.
+lokiDatasourceUid: loki
 
 # The Usage panels that still read raw gauges integrate them as sum_over_time x this value,
 # so a wrong setting scales them by the wrong factor. Panels on the 1m rollups are unaffected.
