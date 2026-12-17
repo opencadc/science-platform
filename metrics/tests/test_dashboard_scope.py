@@ -339,3 +339,20 @@ def test_installation_picker_accepts_all(path: Path) -> None:
         assert picker[0].get("includeAll") and picker[0].get("multi"), (
             f"{path.name}: the installation picker must allow All and several values"
         )
+
+
+@pytest.mark.parametrize("path", PATHS, ids=[p.name for p in PATHS])
+def test_links_pass_every_picked_installation(path: Path) -> None:
+    """Grafana writes several values as ``{a,b}`` unless a link uses ``:queryparam``."""
+    links = [url for url in _strings(_load(path), "url") if "/explore?" not in url]
+    bad = [url for url in links if re.search(r"\$installation\b|\$\{installation\}", url)]
+    assert not bad, f"{path.name}: use ${{installation:queryparam}} in {bad}"
+
+
+def _strings(node: object, key: str) -> list[str]:
+    if isinstance(node, dict):
+        own = [v for k, v in node.items() if k == key and isinstance(v, str)]
+        return own + [u for v in node.values() for u in _strings(v, key)]
+    if isinstance(node, list):
+        return [u for v in node for u in _strings(v, key)]
+    return []

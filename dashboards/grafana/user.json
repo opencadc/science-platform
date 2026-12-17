@@ -2053,7 +2053,7 @@
         },
         {
           "refId": "J",
-          "expr": "topk by (session) (1, max by (session, pod) (max_over_time(timestamp(canfar:session:phase{installation=~\"$installation\", user=\"$username\", session!=\"\"})[$__range:5m])))",
+          "expr": "topk by (session) (1, max by (session, pod, installation) (max_over_time(timestamp(canfar:session:phase{installation=~\"$installation\", user=\"$username\", session!=\"\"})[$__range:5m])))",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": false,
@@ -2179,7 +2179,8 @@
               "Value #M": "Disk written",
               "pod": "Pod",
               "Value #N": "GPU use (avg)",
-              "Value #O": "GPU memory used (peak)"
+              "Value #O": "GPU memory used (peak)",
+              "installation": "Installation"
             },
             "indexByName": {
               "session": 0,
@@ -2199,7 +2200,8 @@
               "Value #M": 16,
               "pod": 17,
               "Value #N": 12,
-              "Value #O": 13
+              "Value #O": 13,
+              "installation": 18
             }
           }
         },
@@ -2339,7 +2341,7 @@
                 "value": [
                   {
                     "title": "Open this session in Drilldown",
-                    "url": "/d/canfar-drilldown?var-installation=${installation}&var-user=${username}&var-pod=${__data.fields.Pod}&${__url_time_range}"
+                    "url": "/d/canfar-drilldown?var-installation=${__data.fields.Installation}&var-user=${username}&var-pod=${__data.fields.Pod}&${__url_time_range}"
                   }
                 ]
               }
@@ -2356,7 +2358,7 @@
                 "value": [
                   {
                     "title": "Open this session in Drilldown",
-                    "url": "/d/canfar-drilldown?var-installation=${installation}&var-user=${username}&var-pod=${__data.fields.Pod}&${__url_time_range}"
+                    "url": "/d/canfar-drilldown?var-installation=${__data.fields.Installation}&var-user=${username}&var-pod=${__data.fields.Pod}&${__url_time_range}"
                   }
                 ]
               }

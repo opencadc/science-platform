@@ -124,33 +124,6 @@
         "allowCustomValue": false
       },
       {
-        "name": "skaha_url",
-        "type": "query",
-        "label": "Skaha API",
-        "description": "The installation's public Skaha API, from installations.<id>.skaha. Session ID links open that session's logs there.",
-        "datasource": {
-          "type": "prometheus",
-          "uid": "__CANFAR_DS_UID__"
-        },
-        "definition": "label_values(canfar_installation_info{installation=~\"$installation\", role=\"workloads\"}, skaha_url)",
-        "query": {
-          "qryType": 1,
-          "query": "label_values(canfar_installation_info{installation=~\"$installation\", role=\"workloads\"}, skaha_url)",
-          "refId": "skaha_url-variable-query"
-        },
-        "refresh": 2,
-        "regex": "",
-        "sort": 1,
-        "multi": false,
-        "includeAll": false,
-        "allValue": null,
-        "current": {},
-        "options": [],
-        "hide": 2,
-        "skipUrlSync": true,
-        "allowCustomValue": false
-      },
-      {
         "name": "user",
         "type": "query",
         "label": "User",
@@ -505,7 +478,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (\n  label_canfar_net_username,\n  label_canfar_net_kind,\n  label_canfar_net_flavor,\n  label_kueue_x_k8s_io_cluster_queue_name,\n  label_kueue_x_k8s_io_local_queue_name,\n  label_canfar_net_id,\n  label_canfar_net_name,\n  pod,\n  node,\n  pod_ip\n) (\n  kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n  * on (namespace, pod) group_left (node, pod_ip) kube_pod_info{namespace=~\"$namespace\"}\n)",
+          "expr": "sum by (\n  label_canfar_net_username,\n  label_canfar_net_kind,\n  label_canfar_net_flavor,\n  label_kueue_x_k8s_io_cluster_queue_name,\n  label_kueue_x_k8s_io_local_queue_name,\n  label_canfar_net_id,\n  label_canfar_net_name,\n  pod,\n  node,\n  pod_ip,\n  skaha_url\n) (\n  kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n  * on (namespace, pod) group_left (node, pod_ip) kube_pod_info{namespace=~\"$namespace\"}\n  * on (namespace) group_left (skaha_url) canfar_installation_info{installation=~\"$installation\", role=\"workloads\"}\n)",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": false,
@@ -604,10 +577,22 @@
                 "value": [
                   {
                     "title": "Session logs (Skaha, needs your CANFAR login)",
-                    "url": "${skaha_url}/session/${__value.raw}?view=logs",
+                    "url": "${__data.fields.skaha_url}/session/${__value.raw}?view=logs",
                     "targetBlank": true
                   }
                 ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "skaha_url"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
               }
             ]
           }
@@ -655,7 +640,8 @@
               "label_canfar_net_name": 6,
               "pod": 7,
               "pod_ip": 8,
-              "node": 9
+              "node": 9,
+              "skaha_url": 10
             }
           }
         },
