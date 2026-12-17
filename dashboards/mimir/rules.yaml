@@ -237,8 +237,8 @@ groups:
       - record: canfar:cluster_queue:gpu_measured
         expr: sum by (installation, cluster_queue) (canfar:session:gpu_measured)
 
-  # Low-cardinality series, cheap to keep for years and cheap to draw. Home, Sessions and
-  # Usage read these. The interval is fixed at 1m: Usage integrates with it.
+  # Low-cardinality series, cheap to keep for years and cheap to draw. Home, Usage and User
+  # read these. The interval is fixed at 1m: Usage integrates with it.
   - name: canfar-rollups
     interval: 1m
     rules:
@@ -298,8 +298,8 @@ groups:
             ) * on (namespace) group_left (installation) canfar_installation_info{role="workloads"}
           )
 
-  # The same sums by community and by Kueue ClusterQueue, so Usage and the Science Portal
-  # read them instead of joining container series to Pod labels over a whole window.
+  # The same sums by community and by Kueue ClusterQueue, so Usage reads them instead of
+  # joining container series to Pod labels over a whole window.
   # Their own group: canfar-rollups is near the ruler's 20-rule limit.
   - name: canfar-rollups-queue
     interval: 1m

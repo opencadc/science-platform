@@ -356,3 +356,18 @@ def _strings(node: object, key: str) -> list[str]:
     if isinstance(node, list):
         return [u for v in node for u in _strings(v, key)]
     return []
+
+
+def test_docs_list_every_rollup() -> None:
+    """``docs/metrics.md`` names exactly the ``canfar:*`` series that the rules record."""
+    root = DASHBOARDS.parent
+    rules = yaml.safe_load((root / "mimir" / "rules.yaml").read_text(encoding="utf-8"))
+    recorded = {rule["record"] for group in rules["groups"] for rule in group["rules"]}
+    doc = (root / "docs" / "metrics.md").read_text(encoding="utf-8")
+    dims = ("kind", "user", "community", "cluster_queue")
+    listed = {
+        name.replace("<dim>", dim)
+        for name in re.findall(r"canfar:[a-z_]+:[a-z_0-9:]+|canfar:<dim>:[a-z_0-9:]+", doc)
+        for dim in (dims if "<dim>" in name else ("",))
+    }
+    assert listed == recorded

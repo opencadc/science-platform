@@ -4,8 +4,9 @@ This page lists every series the CANFAR dashboards read: where it comes from, wh
 it carries, and which dashboard reads it. For why the pipeline has this shape, see
 [How the metrics reach a panel](how-it-works.md).
 
-All series are read from one Grafana data source, Mimir (`datasourceUid`, default
-`mimir`). The dashboards read no other source.
+Every series comes from one Grafana data source, Mimir. `datasourceUid` sets its uid, and
+the default is `mimir`. Session logs are not a series. The two log panels on Session
+Drilldown read them from Loki, and `lokiDatasourceUid` sets that uid.
 
 ## Sources
 
@@ -17,10 +18,12 @@ All series are read from one Grafana data source, Mimir (`datasourceUid`, defaul
 | node-exporter | `node_*` | Prometheus scrape | every node |
 | Kueue controller | `kueue_*` | Prometheus scrape | ClusterQueues and LocalQueues |
 | Traefik | `traefik_service_*` | Prometheus scrape | every routed backend |
+| NVIDIA DCGM exporter | `DCGM_FI_*` | Prometheus scrape | every GPU |
 | Skaha (OpenTelemetry Java agent) | `http.*`, `jvm.*`, `target_info` | OTLP push to Prometheus | one per Skaha replica |
 | Metrics API (OpenTelemetry Python SDK) | `canfar.metrics.*`, `target_info` | OTLP push to Prometheus | one per Metrics replica |
 | perfpulse | `perfpulse_probe_*` and `<function>_<key>` | OTLP push to Prometheus | one sample per probe run |
-| Mimir ruler | `canfar_installation_info`, `canfar:*` | recording rules in this chart; see [Rollups you can query](#rollups-you-can-query) | per installation |
+| Prometheus, running the rules of the monitoring stack | `cluster:*`, `instance:*`, `namespace_cpu:*`, `namespace_memory:*` | recording rules that this chart does not own, listed in [Recording rules of the monitoring stack](#recording-rules-of-the-monitoring-stack) | the cluster, a node or a namespace |
+| Mimir ruler | `canfar_installation_info`, `canfar:*` | recording rules in this chart, listed in [Rollups you can query](#rollups-you-can-query) | per installation |
 
 Prometheus on keel-prod remote-writes everything to Mimir, which stamps
 `cluster="keel-prod"`. No dashboard selects on `cluster`.
@@ -35,8 +38,8 @@ its values.
 | `canfar_installation_info` | `installation` (Skaha release name), `role` (`system` or `workloads`), `namespace`, `skaha_url` (optional) | `1` |
 
 `role="system"` is the namespace where Skaha and the Metrics API run. `role="workloads"`
-is the namespace where sessions run. Every recording rule joins on this series, so every
-`canfar:*` output carries `installation`.
+is the namespace where sessions run. Every recording rule reads this series, directly or
+through another rollup, so every `canfar:*` series carries `installation`.
 
 ## Session labels
 
@@ -83,28 +86,32 @@ did not set them. The dashboards do not read `canfar.net/cluster` or `canfar.net
 
 ## Scraped series
 
-The table lists each scraped series a dashboard reads. Home, Usage and User read only
-recorded series and probe series. Sessions reads only recorded series and `kube_job_*`.
+The table lists each scraped series that a dashboard or a recording rule reads. "Rules"
+means [`../mimir/rules.yaml`](../mimir/rules.yaml). Usage and User read no scraped series.
 
 | Series | What it measures | Read by |
 |---|---|---|
 | `kube_pod_labels` | session identity, joined to usage | Drilldown, Health, Cluster, rules |
 | `kube_pod_info` | Pod to node and to Skaha host | Drilldown, Services |
-| `kube_pod_status_phase` | Pod phase; usage counts Running Pods only | Health, Services, Cluster, rules |
+| `kube_pod_status_phase` | Pod phase. Usage counts Running Pods only. | Health, Services, Cluster, rules |
 | `kube_pod_status_reason` | eviction | Health |
 | `kube_pod_status_ready` | readiness of system Pods | Services |
-| `kube_pod_container_resource_requests`, `kube_pod_container_resource_limits` | CPU, memory, GPU and ephemeral storage asked for | Health, Services, Cluster, rules |
+| `kube_pod_owner` | the Job that created a Pod | rules |
+| `kube_pod_container_resource_requests` | CPU, memory, GPUs and ephemeral storage asked for | Health, Services, Cluster, rules |
+| `kube_pod_container_resource_limits` | CPU and memory ceilings | Services, rules |
 | `kube_pod_container_status_terminated_reason` | why a container stopped now | Health, rules |
 | `kube_pod_container_status_last_terminated_reason`, `kube_pod_container_status_last_terminated_timestamp` | why and when a restarted container stopped | rules |
 | `kube_pod_container_status_restarts_total` | restarts | Health, Services |
 | `kube_pod_container_status_waiting_reason` | `CrashLoopBackOff`, `ImagePullBackOff` | Services |
 | `kube_pod_container_info` | image per container | Services |
-| `kube_job_created`, `kube_job_status_start_time` | queue wait, queued sessions | Sessions, rules |
-| `kube_job_status_active`, `_succeeded`, `_failed` | state of the Jobs that exist now | Sessions, rules |
+| `kube_job_created`, `kube_job_status_start_time` | queue wait, queued sessions | rules |
+| `kube_job_status_active`, `kube_job_status_succeeded` | state of the Jobs that exist now | Sessions |
+| `kube_job_status_failed` | failed Jobs, with the reason | Sessions, rules |
 | `kube_job_status_completion_time` | when a Job completed | rules |
 | `kube_job_labels` | session identity of a Job | Sessions, rules |
 | `kube_cronjob_labels`, `kube_cronjob_status_last_schedule_time`, `kube_cronjob_status_last_successful_time` | probe freshness | Home |
 | `kube_deployment_*`, `kube_statefulset_*`, `kube_horizontalpodautoscaler_*` | replicas of system workloads | Services |
+| `kube_node_info` | node names for the node picker | Cluster |
 | `kube_node_status_allocatable`, `kube_node_status_condition`, `kube_node_spec_unschedulable` | node room and health | Cluster |
 | `kube_persistentvolumeclaim_resource_requests_storage_bytes` | claim size, the fallback capacity | Health |
 | `container_cpu_usage_seconds_total` | CPU used | Services, rules |
@@ -134,7 +141,7 @@ administrator turns them off, the panels that read them go blank.
 |---|---|
 | `cluster:node_cpu:sum_rate5m` | cores in use on all nodes |
 | `:node_memory_MemAvailable_bytes:sum` | memory still available on all nodes |
-| `instance:node_cpu_utilisation:rate5m`, `instance:node_memory_utilisation:ratio` | share of one node's CPU or memory in use; `instance` is the node-exporter address |
+| `instance:node_cpu_utilisation:rate5m`, `instance:node_memory_utilisation:ratio` | share of one node's CPU or memory in use. `instance` is the node-exporter address. |
 | `instance:node_num_cpu:sum` | CPUs of one node |
 | `namespace_cpu:kube_pod_container_resource_requests:sum`, `namespace_cpu:kube_pod_container_resource_limits:sum`, and the same for `namespace_memory` | requests and limits of Pending and Running Pods, by namespace |
 | `cluster:namespace:pod_cpu:active:kube_pod_container_resource_requests`, `cluster:namespace:pod_memory:active:kube_pod_container_resource_requests` | requests of Pending and Running Pods, by container, with `node` |
@@ -150,8 +157,8 @@ dots in metric and label names, so a query quotes them: `{"jvm.memory.used_bytes
 
 | Service | `job` | Series | Read by |
 |---|---|---|---|
-| Skaha | `<installation>/skaha-controller` | `http.server.request.duration_seconds_*` (label `http.route`, `http.response.status_code`), `http.client.request.duration_seconds_bucket`, `jvm.memory.*`, `jvm.gc.duration_seconds_*`, `jvm.thread.count`, `jvm.cpu.time_seconds_total`, `target_info` | Services |
-| Metrics API | `<installation>/skaha-metrics` | `canfar.metrics.compute.duration_seconds_*` (labels `metrics.scope`, `result.status`), `canfar.metrics.cache.lookups_total` (`cache.result`), `canfar.metrics.cache.leases_total` (`lease.outcome`), `canfar.metrics.cache.fill.duration_seconds_count`, `canfar.metrics.cache.age_seconds_bucket`, `canfar.metrics.provider.duration_seconds_bucket`, `canfar.metrics.provider.errors_total` (`provider.name`), `canfar.metrics.redis.duration_seconds_*` (`db.operation.name`), `canfar.metrics.redis.health`, `canfar.metrics.readiness`, `target_info` | Services |
+| Skaha | `<installation>/skaha-controller` | `http.server.request.duration_seconds_*` (labels `http.route`, `http.response.status_code`), `http.client.request.duration_seconds_bucket`, `jvm.memory.*`, `jvm.gc.duration_seconds_*`, `jvm.thread.count`, `jvm.cpu.time_seconds_total`, `target_info` | Services. Home reads the request count, and Health reads `target_info`. |
+| Metrics API | `<installation>/skaha-metrics` | `canfar.metrics.compute.duration_seconds_*` (labels `metrics.scope`, `result.status`), `canfar.metrics.cache.lookups_total` (`cache.result`), `canfar.metrics.cache.leases_total` (`lease.outcome`), `canfar.metrics.cache.fill.duration_seconds_count`, `canfar.metrics.cache.age_seconds_bucket`, `canfar.metrics.provider.duration_seconds_bucket`, `canfar.metrics.provider.errors_total` (`provider.name`), `canfar.metrics.redis.duration_seconds_*` (`db.operation.name`), `canfar.metrics.redis.health`, `canfar.metrics.readiness`, `target_info` | Services. Cluster reads readiness, and Health reads `target_info`. |
 
 The Skaha chart sets `service.namespace` to the installation id, so `job` is
 `<installation>/<service>`. Installations deployed before that chart export a bare `job`.
@@ -198,41 +205,54 @@ that runs in a session, so `arc_usage` run as a session probe would also push
 release in `canfar-perfpulse`.
 
 Home reads every probe series through a range function such as
-`last_over_time(...[1h])`, because no sample exists between two runs. All probe panels,
-`cpu_benchmark_*` and `disk_benchmark_*` included, are in Home's Probes row.
+`last_over_time(...[1h])`, because no sample exists between two runs. Home draws every
+probe series. Health reads `perfpulse_probe_success` too, for its Coverage table.
 
 ## Rollups you can query
 
-The Mimir ruler records every series in this section from
-[`../mimir/rules.yaml`](../mimir/rules.yaml). Query any of them by name in Grafana, in
-Explore or in your own dashboard, with the Mimir data source. Each one carries
-`installation`, so always filter on it:
+A rollup is a series that the Mimir ruler calculates from other series and stores under a
+new name. The rules are in [`../mimir/rules.yaml`](../mimir/rules.yaml). Every rollup in
+this section starts with `canfar:` and carries the `installation` label. Query one by name
+in Grafana, in Explore or in your own dashboard, with the Mimir data source. Always filter
+on `installation`:
 
 ```promql
 sum by (kind) (canfar:kind:cpu_used_cores{installation="canfar-skaha-prod"})
 ```
 
-For why the dashboards read these instead of raw series, see [Why panels read rollups, not
-raw series](how-it-works.md#why-panels-read-rollups-not-raw-series).
+[Why panels read rollups, not raw series](how-it-works.md#why-panels-read-rollups-not-raw-series)
+gives the reasons for this design.
 
-Each table gives:
+There are four kinds of rollup:
 
-- **Query this**: the metric name to use in Grafana.
-- **Source**: the series that the rule reads.
-- **Rollup**: what the rule does to the source.
-- **Every**: how often the ruler evaluates the rule. Each evaluation writes one sample.
+| Kind | Rule groups | One series per | Every | Use it for |
+|---|---|---|---|---|
+| Session series | `canfar-sessions`, `canfar-io`, `canfar-gpu` | running session Pod | 1 minute | one session, or a label that no total keeps |
+| Session events | `canfar-events` | Job or Pod, for 5 minutes after the event | 1 minute | how many sessions were created, completed, failed or OOM-killed |
+| Totals | `canfar-rollups`, `canfar-rollups-queue`, `canfar-io`, `canfar-gpu` | kind, user, community, ClusterQueue or installation | 1 minute | use over a period |
+| Daily summaries | `canfar-daily`, `canfar-daily-memory` | kind, or kind and quantile | 1 hour | the typical session of each kind |
 
-A rollup has no samples before its rule was first synced. A query over a window that
-starts earlier returns only the part after that.
+The tables below have these columns:
 
-The chart renders the `canfar-installations` group from `installations` in front of these
-groups. A Job syncs all groups to the Mimir ruler with `mimirtool rules sync`. The rule
-namespace is `canfar`, or `canfar-dev` for a dev install. Rules in one group run in order,
-so a later rule reads an earlier one in the same evaluation. The Mimir ruler on keel-prod
-allows 20 rules in a group. The chart fails the render for more than 10 installations,
-because each one records two rules.
+- **Query this** is the metric name to use in Grafana.
+- **Source** is the series that the rule reads.
+- **Calculation** is what the rule does to the source.
+- **Every** is how often the ruler runs the rule. Each run writes one sample.
 
-To count the rules:
+A rollup has no samples from before its rule was first synced. If your window starts
+earlier, the query covers only the part after that.
+
+The rules Job sends all groups to the ruler with `mimirtool rules sync`. The rule namespace
+is `canfar`, or `canfar-dev` for a dev install. The chart adds one more group,
+`canfar-installations`, which records `canfar_installation_info` from the chart values.
+Rules in one group run in order, so a rule can read the output of an earlier one in the same
+run.
+
+The ruler on keel-prod allows 20 rules in a group. That limit is why CPU and memory have
+separate daily groups. It is also why the chart refuses more than 10 installations, because
+each installation needs two rules.
+
+To count the rules, run this command from the repository root:
 
 ```bash
 grep -c 'record:' dashboards/mimir/rules.yaml
@@ -240,82 +260,96 @@ grep -c 'record:' dashboards/mimir/rules.yaml
 
 ### Session series: group `canfar-sessions`
 
-One series per running session Pod, with its identity on it as labels. These labels are
-the session labels:
+Each rule except the last two writes one series per running session Pod. The series carries
+these 12 labels, called the session labels in the tables:
 
 `installation`, `namespace`, `pod`, `session`, `user`, `kind`, `flavor`, `community`,
 `project`, `accelerator`, `cluster_queue`, `local_queue`
 
-| Query this | Source | Rollup | Every | Value |
+`canfar:session:info` holds the labels and has the value 1. Most of the other rules sum a
+raw series over the Pod's containers and then multiply the sum by `canfar:session:info`. The
+multiplication leaves the number unchanged, adds the session labels, and drops every Pod that
+is not a running session. The tables call this step "add the session labels".
+
+| Query this | Source | Calculation | Every | Value |
 |---|---|---|---|---|
 | `canfar:session:info` | `kube_pod_labels`, `kube_pod_status_phase{phase="Running"}`, `canfar_installation_info` | rename `label_canfar_net_*` and `label_kueue_*` to the session labels, keep Running Pods | 1m | `1` |
-| `canfar:session:cpu_requested_cores` | `kube_pod_container_resource_requests{resource="cpu"}` | sum per Pod, join `canfar:session:info` | 1m | cores |
-| `canfar:session:cpu_limit_cores` | `kube_pod_container_resource_limits{resource="cpu"}` | sum per Pod, join | 1m | cores |
-| `canfar:session:cpu_used_cores` | `container_cpu_usage_seconds_total` | `rate[5m]`, sum per Pod, join | 1m | cores |
-| `canfar:session:memory_requested_bytes` | `kube_pod_container_resource_requests{resource="memory"}` | sum per Pod, join | 1m | bytes |
-| `canfar:session:memory_limit_bytes` | `kube_pod_container_resource_limits{resource="memory"}` | sum per Pod, join | 1m | bytes |
-| `canfar:session:memory_used_bytes` | `container_memory_working_set_bytes` | sum per Pod, join | 1m | bytes, working set |
-| `canfar:session:gpu_requested` | `kube_pod_container_resource_requests{resource="nvidia_com_gpu"}` | sum per Pod, join | 1m | GPUs |
-| `canfar:session:queue_wait_seconds` | `kube_job_status_start_time`, `kube_job_created`, `kube_pod_owner` | Job start minus Job creation, carried to the Pod, join | 1m | seconds |
-| `canfar:session:phase` | `kube_pod_labels`, `kube_pod_status_phase` | every session Pod in any phase; labels `installation`, `namespace`, `pod`, `session`, `user`, `kind`, `flavor`, `phase` | 1m | `1` |
-| `canfar:session:terminated` | `kube_pod_container_status_terminated_reason`, `canfar:session:phase` | why the container stopped; labels `installation`, `namespace`, `pod`, `session`, `user`, `kind`, `reason` | 1m | `1` |
+| `canfar:session:cpu_requested_cores` | `kube_pod_container_resource_requests{resource="cpu"}` | sum per Pod, add the session labels | 1m | cores |
+| `canfar:session:cpu_limit_cores` | `kube_pod_container_resource_limits{resource="cpu"}` | sum per Pod, add the session labels | 1m | cores |
+| `canfar:session:cpu_used_cores` | `container_cpu_usage_seconds_total` | `rate[5m]`, sum per Pod, add the session labels | 1m | cores |
+| `canfar:session:memory_requested_bytes` | `kube_pod_container_resource_requests{resource="memory"}` | sum per Pod, add the session labels | 1m | bytes |
+| `canfar:session:memory_limit_bytes` | `kube_pod_container_resource_limits{resource="memory"}` | sum per Pod, add the session labels | 1m | bytes |
+| `canfar:session:memory_used_bytes` | `container_memory_working_set_bytes` | sum per Pod, add the session labels | 1m | bytes, working set |
+| `canfar:session:gpu_requested` | `kube_pod_container_resource_requests{resource="nvidia_com_gpu"}` | sum per Pod, add the session labels | 1m | GPUs |
+| `canfar:session:queue_wait_seconds` | `kube_job_status_start_time`, `kube_job_created`, `kube_pod_owner` | Job start minus Job creation, matched to the Job's Pod, add the session labels | 1m | seconds |
+| `canfar:session:phase` | `kube_pod_labels`, `kube_pod_status_phase` | one series per session Pod in any phase. Labels: `installation`, `namespace`, `pod`, `session`, `user`, `kind`, `flavor`, `phase` | 1m | `1` |
+| `canfar:session:terminated` | `kube_pod_container_status_terminated_reason`, `canfar:session:phase` | one series per session Pod and stop reason. Labels: `installation`, `namespace`, `pod`, `session`, `user`, `kind`, `reason` | 1m | `1` |
 
-`reason` is `Completed` for exit 0, `Error` for a non-zero exit, or `OOMKilled`.
+`reason` is `Completed` for exit code 0, `Error` for any other exit code, or `OOMKilled`.
+Kubernetes can report other reasons, and the rule keeps them as they are.
+
+The last two rules also cover Pods that are not running, so a finished or failed session
+stays visible until Kubernetes deletes its Pod.
 
 ### Session events: group `canfar-events`
 
-Each event is recorded for 5 minutes when it happens, as one series per Job or Pod. The
-Job series carry `installation`, `namespace`, `job_name`, `session`, `user`, `kind`,
-`flavor`, `community`, `project` and `accelerator`.
+Kubernetes deletes a finished Job after an hour or a day. A panel that counts the Jobs that
+exist now misses the rest. These rules record each event when it happens, as one series per
+Job or Pod that lasts 5 minutes. The Job series carry `installation`, `namespace`,
+`job_name`, `session`, `user`, `kind`, `flavor`, `community`, `project` and `accelerator`.
 
-| Query this | Source | Rollup | Every | Value |
+| Query this | Source | Calculation | Every | Value |
 |---|---|---|---|---|
 | `canfar:job:info` | `kube_job_labels`, `canfar_installation_info` | every session Job seen in the last 2 minutes | 1m | `1` |
 | `canfar:job:created` | `kube_job_created`, `canfar:job:info` | Jobs created in the last 5 minutes | 1m | `1` |
 | `canfar:job:completed_seconds` | `kube_job_status_completion_time`, `kube_job_created`, `canfar:job:info` | Jobs completed in the last 5 minutes | 1m | seconds from creation to completion, queue wait included |
 | `canfar:job:failed` | `kube_job_status_failed`, `canfar:job:info` | Jobs that failed for good in the last 5 minutes, with `reason` | 1m | `1` |
-| `canfar:session:oom_killed` | `kube_pod_container_status_terminated_reason`, `kube_pod_container_status_last_terminated_reason`, `kube_pod_container_status_last_terminated_timestamp`, `canfar:session:phase` | session Pods OOM-killed in the last 5 minutes, also when the container restarted; labels `installation`, `namespace`, `pod`, `session`, `user`, `kind`, `flavor` | 1m | `1` |
+| `canfar:session:oom_killed` | `kube_pod_container_status_terminated_reason`, `kube_pod_container_status_last_terminated_reason`, `kube_pod_container_status_last_terminated_timestamp`, `canfar:session:phase` | session Pods OOM-killed in the last 5 minutes, also when the container restarted. Labels: `installation`, `namespace`, `pod`, `session`, `user`, `kind`, `flavor` | 1m | `1` |
 
 `reason` on `canfar:job:failed` is `BackoffLimitExceeded` when the session failed, or
 `DeadlineExceeded` when it reached its time limit.
 
-To count events in a window, count the series:
+To count events in a window, count the series, not the samples:
 
 ```promql
 count by (kind) (max_over_time(canfar:job:created{installation="canfar-skaha-prod"}[7d]))
 ```
 
-An event up to 5 minutes before the window is counted too.
+The count includes events from up to 5 minutes before the window starts.
 
 ### Session traffic: group `canfar-io`
 
-| Query this | Source | Rollup | Every | Value |
+| Query this | Source | Calculation | Every | Value |
 |---|---|---|---|---|
-| `canfar:session:network_receive_bytes:rate5m`, `canfar:session:network_transmit_bytes:rate5m` | `container_network_*_bytes_total{interface="eth0"}` | `rate[5m]`, sum per Pod, join; session labels | 1m | bytes per second |
-| `canfar:session:disk_read_bytes:rate5m`, `canfar:session:disk_write_bytes:rate5m` | `container_fs_*_bytes_total` | `rate[5m]`, sum per Pod, join; session labels | 1m | bytes per second, node local disk |
+| `canfar:session:network_receive_bytes:rate5m`, `canfar:session:network_transmit_bytes:rate5m` | `container_network_*_bytes_total{interface="eth0"}` | `rate[5m]`, sum per Pod, add the session labels | 1m | bytes per second |
+| `canfar:session:disk_read_bytes:rate5m`, `canfar:session:disk_write_bytes:rate5m` | `container_fs_*_bytes_total` | `rate[5m]`, sum per Pod, add the session labels | 1m | bytes per second, on the node's local disk |
 | `canfar:user:network_receive_bytes:rate5m`, `canfar:user:network_transmit_bytes:rate5m`, `canfar:user:disk_read_bytes:rate5m`, `canfar:user:disk_write_bytes:rate5m` | the session series above | sum by `installation`, `user` | 1m | bytes per second |
 
 `/arc` is CephFS mounted by the node, so `/arc` traffic is in none of these series.
 
 ### GPU use: group `canfar-gpu`
 
-NVIDIA's DCGM exporter reports each GPU and names the Pod that holds it. One GPU here is
-one GPU that Kubernetes hands out. On keel-prod that is half of an H100.
+NVIDIA's DCGM exporter reports on each GPU and names the Pod that holds it. In these series,
+one GPU is one `nvidia.com/gpu` that Kubernetes hands out. On keel-prod that is half of an
+H100.
 
-| Query this | Source | Rollup | Every | Value |
+| Query this | Source | Calculation | Every | Value |
 |---|---|---|---|---|
-| `canfar:session:gpu_used` | `DCGM_FI_PROF_GR_ENGINE_ACTIVE` | `avg_over_time[5m]`, sum per Pod, join; session labels | 1m | GPUs kept busy: `1.5` is one fully busy and one half busy |
-| `canfar:session:gpu_measured` | the same | count per Pod, join | 1m | GPUs the exporter reported on |
-| `canfar:session:gpu_memory_used_bytes` | `DCGM_FI_DEV_FB_USED` | sum per Pod, join | 1m | bytes |
-| `canfar:session:gpu_memory_total_bytes` | `DCGM_FI_DEV_FB_USED`, `DCGM_FI_DEV_FB_FREE` | sum per Pod, join | 1m | bytes |
+| `canfar:session:gpu_used` | `DCGM_FI_PROF_GR_ENGINE_ACTIVE` | `avg_over_time[5m]`, sum per Pod, add the session labels | 1m | GPUs kept busy. `1.5` is one fully busy GPU and one half-busy GPU. |
+| `canfar:session:gpu_measured` | `DCGM_FI_PROF_GR_ENGINE_ACTIVE` | count per Pod, add the session labels | 1m | GPUs the exporter reported on |
+| `canfar:session:gpu_memory_used_bytes` | `DCGM_FI_DEV_FB_USED` | sum per Pod, add the session labels | 1m | bytes |
+| `canfar:session:gpu_memory_total_bytes` | `DCGM_FI_DEV_FB_USED`, `DCGM_FI_DEV_FB_FREE` | sum per Pod, add the session labels | 1m | bytes |
 | `canfar:<dim>:gpu_used`, `canfar:<dim>:gpu_measured` | the matching `canfar:session:*` | sum by `installation`, `<dim>`, where `<dim>` is `kind`, `user`, `community` or `cluster_queue` | 1m | GPUs |
 
-GPU efficiency is `gpu_used / gpu_measured`. Do not divide by `gpu_requested`: it has older
-history and no gaps, so time without exporter data would count as idle.
+`gpu_requested` is in other groups: `canfar-sessions` for each session, `canfar-rollups` and
+`canfar-rollups-queue` for the totals.
 
 ### By kind, user and installation: group `canfar-rollups`
 
-| Query this | Source | Rollup | Every | Value |
+The totals by kind and by user add up `canfar:session:*` series. The two installation totals
+read Jobs instead, because a queued session has no Pod yet.
+
+| Query this | Source | Calculation | Every | Value |
 |---|---|---|---|---|
 | `canfar:kind:sessions` | `canfar:session:info` | count by `installation`, `kind` | 1m | running session Pods |
 | `canfar:kind:users` | `canfar:session:info` | distinct `user` by `installation`, `kind` | 1m | users |
@@ -328,13 +362,14 @@ history and no gaps, so time without exporter data would count as idle.
 | `canfar:user:memory_requested_bytes`, `canfar:user:memory_used_bytes` | the matching `canfar:session:*` | sum by `installation`, `user` | 1m | bytes |
 | `canfar:user:gpu_requested` | `canfar:session:gpu_requested` | sum by `installation`, `user` | 1m | GPUs |
 | `canfar:installation:queued_sessions` | `kube_job_created`, `kube_job_status_start_time`, `kube_job_labels` | session Jobs created but not started, counted by `installation` | 1m | Jobs |
-| `canfar:installation:oldest_queued_seconds` | the same | age of the oldest such Job | 1m | seconds |
+| `canfar:installation:oldest_queued_seconds` | `kube_job_created`, `kube_job_status_start_time`, `kube_job_labels` | age of the oldest such Job | 1m | seconds |
 
 ### By community and ClusterQueue: group `canfar-rollups-queue`
 
-`<dim>` is `community` or `cluster_queue`. The labels are `installation` and `<dim>`.
+In this table, `<dim>` is `community` or `cluster_queue`. The labels are `installation` and
+`<dim>`.
 
-| Query this | Source | Rollup | Every | Value |
+| Query this | Source | Calculation | Every | Value |
 |---|---|---|---|---|
 | `canfar:<dim>:sessions` | `canfar:session:info` | count by `installation`, `<dim>` | 1m | running session Pods |
 | `canfar:<dim>:cpu_requested_cores`, `canfar:<dim>:cpu_used_cores` | the matching `canfar:session:*` | sum by `installation`, `<dim>` | 1m | cores |
@@ -343,27 +378,51 @@ history and no gaps, so time without exporter data would count as idle.
 
 ### Daily summaries: groups `canfar-daily` and `canfar-daily-memory`
 
-Each rule first takes each Pod's own maximum over the trailing day.
+Each rule first finds every Pod's own maximum over the last 24 hours. It then counts the Pods
+or takes quantiles across them.
 
-| Query this | Source | Rollup | Every | Value |
+| Query this | Source | Calculation | Every | Value |
 |---|---|---|---|---|
 | `canfar:kind:pods:1d`, `canfar:kind:users:1d` | `canfar:session:info` | distinct Pods or users in the last day, by `installation`, `kind` | 1h | count |
 | `canfar:kind:low_cpu_efficiency_pods:1d` | `canfar:session:cpu_used_cores`, `canfar:session:cpu_requested_cores` | Pods whose peak use was under 10% of their peak request | 1h | Pods |
-| `canfar:kind:cpu_requested_cores:pod_max_1d`, `canfar:kind:cpu_used_cores:pod_max_1d`, `canfar:kind:memory_requested_bytes:pod_max_1d`, `canfar:kind:memory_used_bytes:pod_max_1d` | the matching `canfar:session:*` | quantile across Pods of each Pod's peak, by `installation`, `kind`, `quantile` (`0.1`, `0.25`, `0.5`, `0.75`, `0.9`, `1`) | 1h | cores or bytes; `1` is the largest Pod |
+| `canfar:kind:cpu_requested_cores:pod_max_1d`, `canfar:kind:cpu_used_cores:pod_max_1d`, `canfar:kind:memory_requested_bytes:pod_max_1d`, `canfar:kind:memory_used_bytes:pod_max_1d` | the matching `canfar:session:*` | quantile across Pods of each Pod's peak, by `installation`, `kind`, `quantile` (`0.1`, `0.25`, `0.5`, `0.75`, `0.9`, `1`) | 1h | cores or bytes. `quantile="1"` is the largest Pod. |
 
-### Turn a rollup into a total
+### Turn a rollup into hours
 
-The 1-minute rollups hold one sample a minute, so a sum over a window is in unit-minutes.
-Divide by 60 for unit-hours:
+A 1-minute rollup has one sample a minute. Add the samples over a window and divide by 60 to
+get core-hours, GPU-hours or session-hours:
 
 ```promql
 # core-hours used by each community in the last 7 days
 sum by (community) (sum_over_time(canfar:community:cpu_used_cores{installation="canfar-skaha-prod"}[7d])) / 60
 ```
 
-Read the daily summaries with `last_over_time(...[2h])`, since they change once an hour.
-Sum them only by the labels you keep, or the `__name__` of each series stays and Grafana
-cannot merge them into one table row:
+### Calculate efficiency
+
+Efficiency is what sessions used, divided by what they held. Add up each side over the window
+first, then divide. An average of ratios would give a 1-core session the same weight as a
+16-core session.
+
+| Efficiency | Divide | By |
+|---|---|---|
+| CPU | `cpu_used_cores` | `cpu_requested_cores` |
+| Memory | `memory_used_bytes` | `memory_requested_bytes` |
+| GPU | `gpu_used` | `gpu_measured` |
+
+```promql
+# GPU efficiency of each kind in the last 7 days
+sum by (kind) (sum_over_time(canfar:kind:gpu_used{installation="canfar-skaha-prod"}[7d]))
+  / sum by (kind) (sum_over_time(canfar:kind:gpu_measured{installation="canfar-skaha-prod"}[7d]))
+```
+
+Do not divide `gpu_used` by `gpu_requested`. `gpu_requested` has older history, and it keeps
+recording when the exporter reports nothing. That time would count as idle.
+
+### Read a daily summary
+
+A daily summary has one sample an hour, so read it with `last_over_time(...[2h])`. Aggregate
+it by the labels that you want to keep. Without the aggregation each series keeps its own
+metric name, and Grafana cannot merge them into one table row:
 
 ```promql
 max by (installation, kind, quantile) (last_over_time(canfar:kind:cpu_used_cores:pod_max_1d{installation="canfar-skaha-prod"}[2h]))
@@ -371,18 +430,21 @@ max by (installation, kind, quantile) (last_over_time(canfar:kind:cpu_used_cores
 
 ## Which dashboard reads what
 
+Every dashboard also reads `canfar_installation_info`.
+
 | Dashboard | uid | Recorded series | Scraped and pushed series |
 |---|---|---|---|
-| Home | `canfar-home` | `canfar:kind:*`, `canfar:installation:*` | `perfpulse_probe_success`, `session_launch_start_seconds`, `vospace_listing_*`, `session_launch_*`, `arc_scratch_copy_*`, `arc_usage_*`, `cpu_benchmark_*`, `disk_benchmark_*`, `kube_cronjob_*` |
+| Home | `canfar-home` | `canfar:kind:*`, `canfar:installation:*` | `http.server.request.duration_seconds_count`, `perfpulse_probe_*`, `session_launch_*`, `vospace_listing_*`, `arc_scratch_copy_*`, `arc_usage_*`, `cpu_benchmark_*`, `disk_benchmark_*`, `kube_cronjob_*` |
 | Sessions | `canfar-sessions` | `canfar:session:*`, `canfar:job:*` | `kube_job_*` |
 | Usage | `canfar-usage` | `canfar:kind:*`, `canfar:user:*`, `canfar:community:*`, `canfar:cluster_queue:*`, `canfar:session:info`, `canfar:job:created` | none |
 | User | `canfar-user` | `canfar:session:*`, `canfar:user:*` | none |
-| Session Drilldown | `canfar-drilldown` | `canfar:session:*` | `kube_pod_*` |
-| Health | `canfar-health` | `canfar:installation:queued_sessions`, `canfar:session:queue_wait_seconds`, `canfar:session:cpu_requested_cores`, `canfar:session:oom_killed` | `kube_pod_*`, `kubelet_volume_stats_*`, `kube_persistentvolumeclaim_*`, `kueue_local_queue_*`, `target_info` |
+| Session Drilldown | `canfar-drilldown` | `canfar:session:*` | `kube_pod_labels`, `kube_pod_info`, and session logs from Loki |
+| Health | `canfar-health` | `canfar:installation:queued_sessions`, `canfar:session:queue_wait_seconds`, `canfar:session:cpu_requested_cores`, `canfar:session:oom_killed` | `kube_pod_*`, `kubelet_volume_stats_*`, `kube_persistentvolumeclaim_*`, `kueue_local_queue_*`, `target_info`, `perfpulse_probe_success` |
 | Platform Services | `canfar-services` | none | `kube_deployment_*`, `kube_statefulset_*`, `kube_horizontalpodautoscaler_*`, `kube_pod_*`, `container_*`, `traefik_service_*`, Skaha and Metrics API OTLP series |
-| Cluster | `canfar-cluster` | the [rules of the monitoring stack](#recording-rules-of-the-monitoring-stack) | `kube_node_*`, `kube_pod_*`, `kubelet_running_pods`, `kueue_*`, `node_*`, `DCGM_FI_*` |
+| Cluster | `canfar-cluster` | the [rules of the monitoring stack](#recording-rules-of-the-monitoring-stack) | `kube_node_*`, `kube_pod_*`, `kubelet_running_pods`, `kueue_*`, `node_*`, `DCGM_FI_*`, `canfar.metrics.readiness` |
 
-To list the series each dashboard reads:
+To list most of the series that each dashboard reads, run this command. It misses OTLP names,
+which are quoted, and names that have no `{` or `[` after them.
 
 ```bash
 cd dashboards
@@ -400,6 +462,7 @@ done
 | Placeholder | Replaced with |
 |---|---|
 | `__CANFAR_DS_UID__` | `datasourceUid` |
+| `__CANFAR_LOKI_UID__` | `lokiDatasourceUid` |
 | `__CANFAR_SCRAPE_S__` | `scrapeIntervalSeconds` |
 
 The render fails when a `__CANFAR_*__` string is left over.

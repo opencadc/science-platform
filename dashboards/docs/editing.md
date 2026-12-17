@@ -7,8 +7,9 @@ are in [`../mimir/rules.yaml`](../mimir/rules.yaml).
 
 1. Install a dev set as described in [Deploy the dashboards](deploying.md#run-a-dev-set-beside-the-live-one).
 2. Edit the JSON under `grafana/`, or edit the dev copy in the Grafana UI and export it over
-   the file. If you export, put back the placeholders `__CANFAR_DS_UID__` and
-   `__CANFAR_SCRAPE_S__`, and remove the `-dev` suffix from uids and links.
+   the file. If you export, put back the placeholders listed in [Render-time
+   placeholders](metrics.md#render-time-placeholders), and remove the `-dev` suffix from uids
+   and links.
 3. Run the checks:
 
 	```bash
@@ -31,10 +32,10 @@ Otherwise the panels load and show nothing.
    carries `installation`.
 2. Keep each group at 20 rules or fewer. The Mimir ruler on keel-prod rejects a larger
    group.
-3. Name it `canfar:<level>:<what>`, where the level is `session`, `user`, `kind` or
-   `installation`.
+3. Name it `canfar:<level>:<what>`. The level is `session`, `job`, `user`, `kind`,
+   `community`, `cluster_queue` or `installation`.
 4. List it in [Rollups you can query](metrics.md#rollups-you-can-query) with its source,
-   rollup and interval, so that people can find it and query it in Grafana.
+   calculation and interval. CI fails when a rollup is missing from that page.
 
 A rule has no history before it is first synced. A panel that reads a new rule is empty for
 any time before that.
@@ -50,7 +51,15 @@ any time before that.
 - a query uses a variable that its dashboard does not define;
 - a query in Home's repeated installation row uses a variable other than `$installation`;
 - a dashboard reads a `canfar:*` series that `mimir/rules.yaml` does not record;
-- Home, Sessions, Usage or User reads `kube_pod_labels` or a `container_*` series.
+- a rollup in `mimir/rules.yaml` is missing from `docs/metrics.md`, or the page lists one that
+  no rule records;
+- a rule group has more than 20 rules;
+- Home, Sessions, Usage or User reads `kube_pod_labels`, a `container_*` series, or a Job's
+  creation or completion time;
+- a panel divides `gpu_used` by `gpu_requested`;
+- a panel reads a data source other than Mimir, except the logs on Session Drilldown;
+- an installation picker does not allow All and several values, or a link between dashboards
+  passes several installations as one value.
 
 `metrics/tests/test_dashboard_contract.py` fails when a dashboard reads a Metrics API
 series or label that the service does not export.
@@ -70,8 +79,8 @@ installations.
   username is the label that every deployment allowlists first. An earlier version gated
   on the session id and emptied every session panel. Drilldown groups by `pod` for the same
   reason.
-- **Read only the Mimir data source.** There is no data source picker. The recorded series
-  exist only in Mimir.
+- **Read only the Mimir data source.** There is no data source picker. The rollups exist only
+  in Mimir. The log panels on Session Drilldown read Loki.
 - **Count running Pods for usage and efficiency.** Pending and finished Pods hold no working
   set and pull every ratio toward zero. Requests on Cluster are also limited to Pending and
   Running Pods.
@@ -94,9 +103,8 @@ installations.
   service on the cluster.
 - **Set `"instant": true` on a stat whose window is `$__range`.** Otherwise Grafana runs a
   range query to show one number.
-- **Prefer a recording rule to a `max_over_time(...[$__range:5m])` subquery.** The
-  Sessions no longer uses one. The User dashboard does, over one user's series, which keeps
-  it small.
+- **Prefer a recording rule to a `max_over_time(...[$__range:5m])` subquery.** Only User has
+  these subqueries, and each one reads the series of a single user.
 - **Quote OTLP names that keep their dots:** `{"jvm.memory.used_bytes"}`,
   `sum by ("http.route") (...)`. An unquoted name matches nothing and raises no error.
 

@@ -11,11 +11,11 @@ staging. All four share one Prometheus, one Mimir and one Grafana. So the dashbo
 not installed once per installation. One install of the `canfar-dashboards` chart serves
 all four, and the `$installation` picker selects among them.
 
-The measurements come from three kinds of writer:
+The measurements come from three kinds of source:
 
 ```mermaid
 flowchart LR
-  E[Exporters: kube-state-metrics, cAdvisor, kubelet, node-exporter, Kueue, Traefik] -->|scrape| P[Prometheus]
+  E[Exporters: kube-state-metrics, cAdvisor, kubelet, node-exporter, DCGM, Kueue, Traefik] -->|scrape| P[Prometheus]
   O[Skaha and the Metrics API] -->|OTLP push| P
   F[perfpulse probes] -->|OTLP push| P
   P -->|remote write| M[Mimir]
@@ -23,17 +23,17 @@ flowchart LR
   M --> G[Grafana]
 ```
 
-- **Exporters** describe what Kubernetes holds: Pods, Jobs, containers, nodes and queues.
-  Prometheus scrapes them every 15 seconds.
-- **Services** describe their own requests. Skaha and the Metrics API push OpenTelemetry
+- **Exporters** report on Pods, Jobs, containers, nodes, GPUs and queues. On keel-prod,
+  Prometheus scrapes the container and GPU series every 15 seconds and the others in this
+  list every 30 seconds.
+- **Services** report on their own requests. Skaha and the Metrics API push OpenTelemetry
   metrics to Prometheus's OTLP receiver.
-- **Probes** describe what a user gets. perfpulse launches a session, copies files to
+- **Probes** measure what a user gets. perfpulse launches a session, copies files to
   `/arc` and times the storage API, then pushes one sample per run.
 
-The Mimir ruler then joins and sums the raw series into `canfar:*` series every minute or
-every hour. Grafana reads only Mimir. It reads Mimir rather than Prometheus because the
-recording rules exist only in Mimir, and a panel that reads Prometheus for a recorded
-series shows nothing.
+The Mimir ruler then calculates the `canfar:*` series from the raw series, every minute or
+every hour. Panels read Mimir and not Prometheus, because the `canfar:*` series exist only in
+Mimir. The two log panels on Session Drilldown are the exception. They read Loki.
 
 ## Every query is scoped by installation
 
@@ -42,7 +42,7 @@ namespace, and only the `installations` map in the chart values knows that
 `canfar-workloads` belongs to `canfar-skaha-prod`. The chart turns that map into
 `canfar_installation_info`, one series per installation and role. Each dashboard derives
 hidden `$namespace` and `$system_namespace` variables from it, and each recording rule
-joins on it to stamp `installation` on its output.
+uses it to add the `installation` label to its output.
 
 The OTLP services carry the identity themselves. The Skaha chart sets the
 `service.namespace` resource attribute to the installation id, and Prometheus stores it in
@@ -56,14 +56,15 @@ The OTLP services carry the identity themselves. The Skaha chart sets the
 | OTLP from Skaha | `job=~"(.+/)?skaha-controller"`, joined through `target_info`'s `host.name` to `kube_pod_info{namespace=~"$system_namespace"}` |
 | Traefik | `service=~"(${system_namespace:regex})-.+"`, because Traefik names each backend `<namespace>-<service>-<port>@kubernetes` |
 | Recorded | `installation=~"$installation"` |
+| Session logs in Loki | `namespace=~"$namespace"` and `pod=~"$pod"` |
 | perfpulse | `job=~"${installation:regex}/perfpulse"` |
 
 Cluster is the one dashboard that is not scoped. Nodes and ClusterQueues belong to no
 single installation, because staging and prod share them.
 
 `metrics/tests/test_dashboard_scope.py` fails CI when a selector on a scoped dashboard
-has no scope. An unscoped selector is the easiest mistake to make, and the hardest to see.
-The panel looks right and silently counts all four installations.
+has no scope. Without the test this mistake is hard to notice, because the panel looks right
+while it counts all four installations.
 
 ## Why panels read rollups, not raw series
 
@@ -72,51 +73,66 @@ cAdvisor's `container_*` series. The user, kind, community and project come from
 `kube_pod_labels`. A panel that shows "CPU by community" has to join the two on
 `namespace` and `pod`. Run in a panel, that join reads every container series in the
 workloads namespace and every Pod-label series, on every load, for every viewer, at every
-step of a time series. Over a 30-day window it reads 30 days of both. On keel-prod that
-is the most expensive thing Grafana can ask Mimir to do.
+step of a time series. Over a 30-day window it reads 30 days of both.
 
-So the join runs once, in the Mimir ruler, and panels read its output. The rules work in
-three tiers. Each tier reads only the tier above it:
+So the join runs once a minute in the Mimir ruler, and panels read its output. The outputs
+are called rollups:
 
 ```mermaid
 flowchart LR
-  R[Raw series: container_*, kube_pod_*] -->|join on Pod, every minute| S[canfar:session:*<br>one series per running session Pod]
-  S -->|sum by a dimension, every minute| A[canfar:kind:*, canfar:user:*,<br>canfar:community:*, canfar:cluster_queue:*]
-  S -->|each Pod's peak over a day, every hour| D[canfar:kind:*:pod_max_1d]
+  P["Container, GPU and Pod series"] -->|add the session labels, every minute| S["Session series<br>canfar:session:*"]
+  J["Job series"] -->|record what just happened, every minute| E["Session events<br>canfar:job:*, canfar:session:oom_killed"]
+  P -->|record new OOM kills, every minute| E
+  S -->|add up by one label, every minute| T["Totals<br>canfar:kind:*, canfar:user:* and others"]
+  J -->|count what is queued, every minute| T
+  S -->|summarize the last day, every hour| D["Daily summaries<br>canfar:kind:*:1d, canfar:kind:*:pod_max_1d"]
 ```
 
-1. **Session series** (`canfar:session:*`) do the join. Each one is a running session Pod
-   with its identity already on it as labels: `installation`, `user`, `kind`, `flavor`,
-   `community`, `project`, `accelerator`, `cluster_queue`, `local_queue` and `session`.
-   There are as many as there are running sessions, a few hundred, not one per container.
-   A panel that needs one session or one user filters these by label and joins nothing.
-2. **Aggregates** (`canfar:kind:*`, `canfar:user:*`, `canfar:community:*`,
-   `canfar:cluster_queue:*`, `canfar:installation:*`) sum the session series by one
-   dimension. There are a handful of series per installation. A total over a month reads
-   one series per kind or per community, not one per Pod.
-3. **Daily summaries** (`canfar:kind:*:pod_max_1d`, `canfar:kind:pods:1d`) run hourly over
-   the trailing day. They hold the per-kind percentiles that would otherwise be a
-   subquery over every Pod.
+1. **Session series** do the join. Each running session Pod gets one series for each
+   measurement, and its user, kind, community and other session labels are already on it.
+   keel-prod has a few hundred running sessions, so each measurement has a few hundred
+   series. A panel that needs one session or one user filters by label and joins nothing.
+2. **Session events** record that a session was created, completed, failed or OOM-killed.
+   Kubernetes deletes a finished Job after an hour or a day. A panel that counts the Jobs
+   that exist now misses most of a week. The events stay in Mimir after the Job is gone.
+3. **Totals** add up the session series by one label, such as kind or user. Core-hours by
+   kind over a month reads one series per kind instead of one per Pod. The totals of queued
+   sessions count Jobs, because a queued session has no Pod yet.
+4. **Daily summaries** run every hour over the last 24 hours. They hold the percentiles of
+   each kind. Without them, a panel would reread a day of every Pod's samples.
 
-Home, Sessions, Usage and User read only these series. CI fails if any of them reads
-`kube_pod_labels` or a `container_*` series. Drilldown reads the session series for its
-charts. Health and Services still read raw series, because they look at one Pod or one
-system workload. Cluster reads the node rules that the monitoring stack already records.
+A few choices in the rules affect the numbers that you see:
 
-The rollups are plain Mimir series, so a custom dashboard can read them too. Anyone can
-query a `canfar:*` series in Grafana Explore by name.
+- CPU use is a rate over 5 minutes, and GPU use is an average over 5 minutes. A burst of a
+  few seconds shows up smaller than it was.
+- Memory use is the working set at that minute, not an average.
+- Only running Pods count. [A session as the dashboards see
+  it](#a-session-as-the-dashboards-see-it) explains why.
+- GPU efficiency divides by the GPUs that the exporter measured, not by the GPUs that
+  sessions requested. A minute without exporter data is then left out instead of counted as
+  idle.
 
-The Metrics API, which feeds the Science Portal, does not read these rollups, on purpose.
-Not every deployment runs Mimir or this chart. The Metrics API talks to each metrics
-backend through its own adapter and returns one fixed shape, so it cannot depend on rules
-that only this chart installs. It caches its own answers in Redis instead. [Metrics the dashboards
-read](metrics.md#rollups-you-can-query) lists each one with its source and how often it
-is recorded.
+Usage and User read nothing but rollups. Home and Sessions read rollups for everything about
+session use. Home also reads the probes, their CronJobs and Skaha's request count. Sessions
+also reads the state of the Jobs that exist now. CI fails if any of these four reads
+`kube_pod_labels` or a `container_*` series.
 
-Rollups have two costs. A rollup has no history before its rule is first synced, so a new
-rollup shows an empty window until that much time has passed. And a rollup records only
-the dimensions it sums by. To slice by a new dimension, add a label to
-`canfar:session:info` or a new aggregate. Do not join raw series in a panel.
+Drilldown reads the session series for its charts and `kube_pod_labels` for its pickers and
+its inventory. Health reads rollups and raw series, because some of its panels look at one
+Pod. Services reads raw series, because system workloads have no
+session labels. Cluster reads the node rules that the monitoring stack already records.
+
+You can read the rollups too. [Rollups you can query](metrics.md#rollups-you-can-query) lists
+each one with its source, its calculation and how often it runs.
+
+The Metrics API, which feeds the Science Portal, does not read the rollups. Some deployments
+run neither Mimir nor this chart, and the Metrics API has to work there. It reads each
+metrics backend through its own adapter and caches the answers in Redis.
+
+Rollups have two limits. A rollup has no history from before its rule was first synced, so a
+panel that reads a new one starts empty. A rollup also keeps only the labels that its rule
+names. To split a number by a new label, add the label to `canfar:session:info` or add a new
+total. Do not join raw series in a panel.
 
 ## A session as the dashboards see it
 
@@ -161,12 +177,12 @@ Each stage shows up in different recorded series:
 
 `canfar:session:info` holds Running Pods only. A Pending Pod holds no working set, and a
 finished Pod uses nothing, so counting either would pull every efficiency number toward
-zero. User and Drilldown read `canfar:session:phase` and `canfar:session:terminated`
-instead, so finished and failed sessions stay visible there.
+zero. User reads `canfar:session:phase` and `canfar:session:terminated` instead, so finished
+and failed sessions stay visible there.
 
 The Job TTL is `ttlSecondsAfterFinished` in `helm/skaha-config/launch-*.yaml`. By default
-it is one hour for headless sessions and one day for the other kinds. Until the TTL passes, a finished Pod stays in Kubernetes, and the
-rules keep recording its phase.
+it is one hour for headless sessions and one day for the other kinds. Until the TTL passes, a
+finished Pod stays in Kubernetes, and the rules keep recording its phase.
 
 The model checks five rules. Four hold:
 
@@ -175,12 +191,12 @@ The model checks five rules. Four hold:
 - `canfar:session:terminated` appears only after the container stops.
 - `canfar:session:queue_wait_seconds` appears only after the Pod runs.
 
-The fifth rule breaks: **a session Pod that is deleted before the next rule evaluation
-leaves no recorded trace.** The ruler evaluates once a minute. If a user deletes a session
-seconds after Kueue admits it, `canfar:session:phase` never sees the Pod. The raw
-`kube_pod_*` series may still catch it, because Prometheus scrapes every 15 seconds. Usage
-loses nothing that matters here: a Pod that lived under a minute used under a minute of
-anything.
+The fifth rule breaks: **a session Pod that is deleted before the next rule evaluation has
+no `canfar:session:*` series.** The ruler evaluates once a minute. If a user deletes a
+session seconds after Kueue admits it, `canfar:session:phase` never sees the Pod. The use of
+that Pod is missing from the totals, but it ran for less than a minute. The session itself is
+still counted, because `canfar:job:created` looks back two minutes for Jobs that Prometheus
+scraped.
 
 ## A probe run
 
@@ -254,7 +270,7 @@ longer than the probe's schedule, or the panel shows nothing between runs.
 ## Why storage usage and claim sizes disagree
 
 Health's **Volume inventory** shows each volume's capacity, the bytes used, and the fill.
-On keel-prod the claim sizes are wrong, and the table deliberately does not trust them.
+On keel-prod the claim sizes are wrong, and the table does not use them when the kubelet reports a size.
 
 The CANFAR volumes are static CephFS volumes. Each PersistentVolume points at a fixed
 directory in Ceph, and each claim's size, typically `1000Gi` or `1Ti`, is a number the
@@ -280,17 +296,17 @@ over a period?" That needs different queries, so Usage hides the time picker and
 
 - Each panel is an instant query. A range query would evaluate the whole window at every
   step to draw one number.
-- CPU, memory and session-hours read the one-minute rollups:
+- CPU, memory, GPU and session-hours read the one-minute rollups:
   `sum_over_time(canfar:kind:cpu_used_cores[$window]) / 60`. Each sample is one minute
-  of that value. The rollups start when the rules were first synced, so they have no
-  history before that.
-- "All time" means as far back as Mimir keeps the series.
-- GPU-hours held measure allocation. GPU-hours used measure how much of that time the GPU
-  worked, from the NVIDIA exporter. GPU efficiency is the second over the GPU time the
-  exporter measured, so it starts when the `canfar-gpu` rules were first synced.
+  of that value.
+- "All time" looks back 365 days. It finds less when Mimir keeps less, or when the rule is
+  newer than that.
+- GPU-hours held count the GPUs that sessions requested. GPU-hours used count how much of
+  that time the GPUs were busy, as NVIDIA's exporter reports it. GPU efficiency divides the
+  GPU-hours used by the GPU-hours that the exporter measured.
 
-The **Session usage summary statistics** table always describes the last day, whatever
-`$window` says. It reads the hourly `canfar-daily` rules.
+The **Session usage summary statistics** table always covers the last day, even when
+`$window` is longer. It reads the hourly `canfar-daily` rules.
 
 ## Why Sessions, Health and Cluster are separate
 
@@ -301,12 +317,13 @@ flavor. Cluster carries nothing that an installation could filter.
 
 OOM kills appear in three places, and each answers a different question. Cluster shows
 which node kills, and how often, from the kernel counter `node_vmstat_oom_kill`. Health
-shows which sessions were killed. Drilldown shows whether this one session was killed.
+shows which users, kinds and flavors lost sessions. User shows which of one user's sessions
+were killed.
 
 Cluster draws node OOM kills as a grid with one cell per node per hour, coloured on a fixed
-scale from 0 to 10. A scale that followed the data would let one bad hour wash every other
-hour out to green. The grid is read for shape. One node with a single red hour blew up
-once. Another with three yellow hours is looping, and that is the node to drain.
+scale from 0 to 10. If the scale followed the data, one hour with very many kills would turn
+every other hour green. Look for repeats. A node with one red hour had one incident. A node
+with three yellow hours in a row keeps killing processes, so drain that one.
 
 `container_oom_events_total` looks easier, because it carries `node` and `pod`. On
 keel-prod it stayed at zero through a day in which `node_vmstat_oom_kill` counted more than
@@ -339,9 +356,9 @@ when a dashboard queries a series or label that the service does not export.
 ## What the dashboards cannot show
 
 - **Local disk use per session.** Requests and limits are in kube-state-metrics, but bytes
-  written to `/scratch` exist only in the kubelet Summary API, which is JSON. Only the
-  consequence is visible: `kubelet_evictions{signal="ephemeralstorage.available"}` and the
-  `DiskPressure` node condition.
+  stored in `/scratch` exist only in the kubelet Summary API, which Prometheus does not
+  scrape. The dashboards show only what happens when a disk fills up: evicted session Pods on
+  Health, and nodes with the `DiskPressure` condition on Cluster.
 - **`/arc` traffic per session.** CephFS traffic runs over the node's network, not the
   Pod's `eth0`.
 - **How well a busy GPU is used.** A GPU counts as busy whenever its compute engine is
@@ -349,8 +366,8 @@ when a dashboard queries a series or label that the service does not export.
 - **Anything older than the rollup.** How far back a rollup reaches is the Mimir tenant's
   retention, and never before its rule was first synced.
 - **Login latency, token issuance, group lookups and authentication uptime.** Nothing emits
-  them yet. A panel that can never fill is indistinguishable from a broken one, so none is
-  drawn.
+  them yet. An empty panel looks the same as a broken one, so the dashboards have no panel
+  for these.
 
 ## Regenerate the charts
 
