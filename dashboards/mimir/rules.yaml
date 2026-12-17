@@ -70,12 +70,13 @@ groups:
       # they leave canfar:session:info. Value 1; `phase` is the Pod phase.
       - record: canfar:session:phase
         expr: |
-          max by (installation, namespace, pod, session, user, kind, phase) (
-            label_replace(label_replace(label_replace(
+          max by (installation, namespace, pod, session, user, kind, flavor, phase) (
+            label_replace(label_replace(label_replace(label_replace(
               kube_pod_labels{label_canfar_net_username!=""},
               "session", "$1", "label_canfar_net_id", "(.*)"),
               "user", "$1", "label_canfar_net_username", "(.*)"),
-              "kind", "$1", "label_canfar_net_kind", "(.*)")
+              "kind", "$1", "label_canfar_net_kind", "(.*)"),
+              "flavor", "$1", "label_canfar_net_flavor", "(.*)")
             * on (namespace, pod) group_left (phase) (kube_pod_status_phase == 1)
             * on (namespace) group_left (installation) canfar_installation_info{role="workloads"}
           )
@@ -89,6 +90,64 @@ groups:
               * on (namespace, pod) group_left (installation, session, user, kind)
               max by (installation, namespace, pod, session, user, kind) (canfar:session:phase)
           )
+
+  # What happened to each session, recorded for 5 minutes when it happens. Kubernetes deletes
+  # a finished Job after an hour or a day, so a panel that counts kube_job_* misses most of
+  # them. Count events in a window with count(max_over_time(<series>[<window>])): each Job or
+  # Pod is one series, so a missed evaluation loses nothing unless 5 minutes go missing.
+  - name: canfar-events
+    interval: 1m
+    rules:
+      # Every session Job seen in the last 2 minutes, with its identity as labels. Value 1.
+      # The window catches a Job that came and went between two evaluations.
+      - record: canfar:job:info
+        expr: |
+          max by (installation, namespace, job_name, session, user, kind, flavor, community, project, accelerator) (
+            label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(
+              max_over_time(kube_job_labels{label_canfar_net_username!=""}[2m]),
+              "session", "$1", "label_canfar_net_id", "(.*)"),
+              "user", "$1", "label_canfar_net_username", "(.*)"),
+              "kind", "$1", "label_canfar_net_kind", "(.*)"),
+              "flavor", "$1", "label_canfar_net_flavor", "(.*)"),
+              "community", "$1", "label_canfar_net_community", "(.*)"),
+              "project", "$1", "label_canfar_net_project", "(.*)"),
+              "accelerator", "$1", "label_canfar_net_accelerator", "(.*)")
+            * on (namespace) group_left (installation) canfar_installation_info{role="workloads"}
+          )
+      - record: canfar:job:created
+        expr: canfar:job:info and on (namespace, job_name) (time() - max_over_time(kube_job_created[2m]) < 300)
+      # Value: seconds from Job creation to completion, queue wait included.
+      - record: canfar:job:completed_seconds
+        expr: |
+          canfar:job:info * on (namespace, job_name) group_left () (
+            max by (namespace, job_name) (max_over_time(kube_job_status_completion_time[2m]))
+              - max by (namespace, job_name) (max_over_time(kube_job_created[2m]))
+              and on (namespace, job_name) (time() - max_over_time(kube_job_status_completion_time[2m]) < 300)
+          )
+      # Jobs that Kubernetes gave up on. `reason` is BackoffLimitExceeded when the session
+      # failed, or DeadlineExceeded when it reached its time limit. There is no failure time
+      # to read, so a Job counts as new when it had no reason 5 minutes ago.
+      - record: canfar:job:failed
+        expr: |
+          canfar:job:info * on (namespace, job_name) group_right (installation, session, user, kind, flavor, community, project, accelerator) max by (namespace, job_name, reason) (
+            (kube_job_status_failed{reason!=""} == 1)
+              unless on (namespace, job_name) (kube_job_status_failed{reason!=""} offset 5m == 1)
+          )
+      # Session Pods that lost a container to the OOM killer. A container that restarted
+      # carries the kill as its last termination for as long as the Pod lives, so its
+      # timestamp decides whether the kill is new.
+      - record: canfar:session:oom_killed
+        expr: |
+          max by (namespace, pod) (
+            (
+              (kube_pod_container_status_terminated_reason{reason="OOMKilled"} == 1)
+                unless on (namespace, pod, container) (kube_pod_container_status_terminated_reason{reason="OOMKilled"} offset 5m == 1)
+            ) or (
+              (kube_pod_container_status_last_terminated_reason{reason="OOMKilled"} == 1)
+                and on (namespace, pod, container) (time() - kube_pod_container_status_last_terminated_timestamp < 300)
+            )
+          ) * on (namespace, pod) group_left (installation, session, user, kind, flavor)
+            max by (installation, namespace, pod, session, user, kind, flavor) (canfar:session:phase)
 
   # Network and local-disk traffic per session Pod and per user, in bytes per second. Network
   # is the Pod's eth0 (cAdvisor reports it on the pause container). Disk is the node's local

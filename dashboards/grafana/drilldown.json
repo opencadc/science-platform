@@ -711,7 +711,7 @@
       "description": "Cores actually burned. The dashed line is the sum of CPU limits across the selected sessions, so the gap between stack and line is unused entitlement.",
       "targets": [
         {
-          "expr": "sum by (pod) (\n  sum by (namespace, pod) (rate(container_cpu_usage_seconds_total{namespace=~\"$namespace\", container!=\"\", container!=\"POD\"}[$__rate_interval]))\n  and on (namespace, pod) kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\", pod=~\"$pod\"}\n)",
+          "expr": "sum by (pod) (canfar:session:cpu_used_cores{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\", pod=~\"$pod\"})",
           "legendFormat": "{{pod}}",
           "refId": "A",
           "datasource": {
@@ -720,7 +720,7 @@
           }
         },
         {
-          "expr": "sum(\n  sum by (namespace, pod) (kube_pod_container_resource_limits{namespace=~\"$namespace\", resource=\"cpu\"})\n  and on (namespace, pod) kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\", pod=~\"$pod\"}\n)",
+          "expr": "sum(canfar:session:cpu_limit_cores{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\", pod=~\"$pod\"})",
           "legendFormat": "Limit (sum of selected)",
           "refId": "B",
           "datasource": {
@@ -827,7 +827,7 @@
       "description": "Working set held. The dashed line is the sum of memory limits; a session that touches it is the one that will be OOM-killed.",
       "targets": [
         {
-          "expr": "sum by (pod) (\n  sum by (namespace, pod) (container_memory_working_set_bytes{namespace=~\"$namespace\", container!=\"\", container!=\"POD\"})\n  and on (namespace, pod) kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\", pod=~\"$pod\"}\n)",
+          "expr": "sum by (pod) (canfar:session:memory_used_bytes{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\", pod=~\"$pod\"})",
           "legendFormat": "{{pod}}",
           "refId": "A",
           "datasource": {
@@ -836,7 +836,7 @@
           }
         },
         {
-          "expr": "sum(\n  sum by (namespace, pod) (kube_pod_container_resource_limits{namespace=~\"$namespace\", resource=\"memory\"})\n  and on (namespace, pod) kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\", pod=~\"$pod\"}\n)",
+          "expr": "sum(canfar:session:memory_limit_bytes{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\", pod=~\"$pod\"})",
           "legendFormat": "Limit (sum of selected)",
           "refId": "B",
           "datasource": {
@@ -957,7 +957,7 @@
       "description": "Outbound above the axis, inbound below. Network counters carry no container label \u2014 they are recorded on the pod sandbox \u2014 so these are per pod rather than per container.",
       "targets": [
         {
-          "expr": "sum by (pod) (\n  sum by (namespace, pod) (rate(container_network_transmit_bytes_total{namespace=~\"$namespace\"}[$__rate_interval]))\n  and on (namespace, pod) kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\", pod=~\"$pod\"}\n)",
+          "expr": "sum by (pod) (canfar:session:network_transmit_bytes:rate5m{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\", pod=~\"$pod\"})",
           "legendFormat": "{{pod}} out",
           "refId": "A",
           "datasource": {
@@ -966,7 +966,7 @@
           }
         },
         {
-          "expr": "-1 * sum by (pod) (\n  sum by (namespace, pod) (rate(container_network_receive_bytes_total{namespace=~\"$namespace\"}[$__rate_interval]))\n  and on (namespace, pod) kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\", pod=~\"$pod\"}\n)",
+          "expr": "-1 * sum by (pod) (canfar:session:network_receive_bytes:rate5m{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\", pod=~\"$pod\"})",
           "legendFormat": "{{pod}} in",
           "refId": "B",
           "datasource": {
@@ -1029,7 +1029,7 @@
       "description": "Writes above the axis, reads below.",
       "targets": [
         {
-          "expr": "sum by (pod) (\n  sum by (namespace, pod) (rate(container_fs_writes_bytes_total{namespace=~\"$namespace\", container!=\"\", container!=\"POD\"}[$__rate_interval]))\n  and on (namespace, pod) kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\", pod=~\"$pod\"}\n)",
+          "expr": "sum by (pod) (canfar:session:disk_write_bytes:rate5m{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\", pod=~\"$pod\"})",
           "legendFormat": "{{pod}} write",
           "refId": "A",
           "datasource": {
@@ -1038,7 +1038,7 @@
           }
         },
         {
-          "expr": "-1 * sum by (pod) (\n  sum by (namespace, pod) (rate(container_fs_reads_bytes_total{namespace=~\"$namespace\", container!=\"\", container!=\"POD\"}[$__rate_interval]))\n  and on (namespace, pod) kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\", pod=~\"$pod\"}\n)",
+          "expr": "-1 * sum by (pod) (canfar:session:disk_read_bytes:rate5m{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\", pod=~\"$pod\"})",
           "legendFormat": "{{pod}} read",
           "refId": "B",
           "datasource": {

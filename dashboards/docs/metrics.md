@@ -89,34 +89,57 @@ recorded series and probe series. Sessions reads only recorded series and `kube_
 | Series | What it measures | Read by |
 |---|---|---|
 | `kube_pod_labels` | session identity, joined to usage | Drilldown, Health, Cluster, rules |
-| `kube_pod_info` | Pod to node and to Skaha host | Drilldown, Services, Cluster |
+| `kube_pod_info` | Pod to node and to Skaha host | Drilldown, Services |
 | `kube_pod_status_phase` | Pod phase; usage counts Running Pods only | Health, Services, Cluster, rules |
 | `kube_pod_status_reason` | eviction | Health |
 | `kube_pod_status_ready` | readiness of system Pods | Services |
-| `kube_pod_container_resource_requests`, `kube_pod_container_resource_limits` | CPU, memory, GPU and ephemeral storage asked for | Drilldown, Health, Services, Cluster, rules |
+| `kube_pod_container_resource_requests`, `kube_pod_container_resource_limits` | CPU, memory, GPU and ephemeral storage asked for | Health, Services, Cluster, rules |
 | `kube_pod_container_status_terminated_reason` | why a container stopped now | Health, rules |
-| `kube_pod_container_status_last_terminated_reason` | why a restarted container stopped | Health |
+| `kube_pod_container_status_last_terminated_reason`, `kube_pod_container_status_last_terminated_timestamp` | why and when a restarted container stopped | rules |
 | `kube_pod_container_status_restarts_total` | restarts | Health, Services |
 | `kube_pod_container_status_waiting_reason` | `CrashLoopBackOff`, `ImagePullBackOff` | Services |
 | `kube_pod_container_info` | image per container | Services |
 | `kube_job_created`, `kube_job_status_start_time` | queue wait, queued sessions | Sessions, rules |
-| `kube_job_status_active`, `_succeeded`, `_failed`, `_completion_time` | session outcome and duration | Sessions |
+| `kube_job_status_active`, `_succeeded`, `_failed` | state of the Jobs that exist now | Sessions, rules |
+| `kube_job_status_completion_time` | when a Job completed | rules |
 | `kube_job_labels` | session identity of a Job | Sessions, rules |
 | `kube_cronjob_labels`, `kube_cronjob_status_last_schedule_time`, `kube_cronjob_status_last_successful_time` | probe freshness | Home |
 | `kube_deployment_*`, `kube_statefulset_*`, `kube_horizontalpodautoscaler_*` | replicas of system workloads | Services |
 | `kube_node_status_allocatable`, `kube_node_status_condition`, `kube_node_spec_unschedulable` | node room and health | Cluster |
 | `kube_persistentvolumeclaim_resource_requests_storage_bytes` | claim size, the fallback capacity | Health |
-| `container_cpu_usage_seconds_total` | CPU used | Drilldown, Services, Cluster, rules |
-| `container_memory_working_set_bytes` | memory used | Drilldown, Services, Cluster, rules |
-| `container_network_receive_bytes_total`, `container_network_transmit_bytes_total` | Pod `eth0` traffic | Drilldown, rules |
-| `container_fs_reads_bytes_total`, `container_fs_writes_bytes_total` | local-disk traffic: `/scratch` and the container layer | Drilldown, rules |
+| `container_cpu_usage_seconds_total` | CPU used | Services, rules |
+| `container_memory_working_set_bytes` | memory used | Services, rules |
+| `container_network_receive_bytes_total`, `container_network_transmit_bytes_total` | Pod `eth0` traffic | rules |
+| `container_fs_reads_bytes_total`, `container_fs_writes_bytes_total` | local-disk traffic: `/scratch` and the container layer | rules |
 | `kubelet_volume_stats_capacity_bytes`, `kubelet_volume_stats_used_bytes` | statfs of a mounted volume | Health |
+| `kubelet_running_pods` | Pods running on a node | Cluster |
+| `node_memory_MemTotal_bytes`, `node_memory_MemAvailable_bytes` | node memory, the operating system included | Cluster |
+| `node_uname_info` | node-exporter address to node name | Cluster |
 | `node_vmstat_oom_kill` | kernel OOM kills per node | Cluster |
-| `node_disk_*` | node disk throughput and latency | Cluster |
+| `node_disk_*` | throughput and latency of physical disks | Cluster |
 | `kueue_pending_workloads`, `kueue_admitted_active_workloads`, `kueue_admission_*`, `kueue_evicted_workloads_total` | ClusterQueue backlog and admission | Cluster |
 | `kueue_cluster_queue_nominal_quota`, `kueue_cluster_queue_resource_usage` | ClusterQueue quota and use | Cluster |
 | `kueue_local_queue_pending_workloads`, `kueue_local_queue_admitted_active_workloads`, `kueue_local_queue_reserving_active_workloads` | LocalQueue backlog | Health |
 | `traefik_service_requests_total`, `traefik_service_request_duration_seconds_bucket` | traffic to each system backend | Services |
+
+## Recording rules of the monitoring stack
+
+Cluster reads these rules instead of adding up every Pod. They come with the
+kube-prometheus-stack release in the `monitoring` namespace, not with this chart. If an
+administrator turns them off, the panels that read them go blank.
+
+| Series | Value |
+|---|---|
+| `cluster:node_cpu:sum_rate5m` | cores in use on all nodes |
+| `:node_memory_MemAvailable_bytes:sum` | memory still available on all nodes |
+| `instance:node_cpu_utilisation:rate5m`, `instance:node_memory_utilisation:ratio` | share of one node's CPU or memory in use; `instance` is the node-exporter address |
+| `instance:node_num_cpu:sum` | CPUs of one node |
+| `namespace_cpu:kube_pod_container_resource_requests:sum`, `namespace_cpu:kube_pod_container_resource_limits:sum`, and the same for `namespace_memory` | requests and limits of Pending and Running Pods, by namespace |
+| `cluster:namespace:pod_cpu:active:kube_pod_container_resource_requests`, `cluster:namespace:pod_memory:active:kube_pod_container_resource_requests` | requests of Pending and Running Pods, by container, with `node` |
+
+Use measured on a node includes the operating system and the system daemons, so CPU reads
+slightly higher than the sum of its Pods. Memory can read lower than that sum, because a
+Pod's working set includes file cache that the kernel can take back.
 
 ## OpenTelemetry series
 
@@ -232,10 +255,35 @@ the session labels:
 | `canfar:session:memory_used_bytes` | `container_memory_working_set_bytes` | sum per Pod, join | 1m | bytes, working set |
 | `canfar:session:gpu_requested` | `kube_pod_container_resource_requests{resource="nvidia_com_gpu"}` | sum per Pod, join | 1m | GPUs |
 | `canfar:session:queue_wait_seconds` | `kube_job_status_start_time`, `kube_job_created`, `kube_pod_owner` | Job start minus Job creation, carried to the Pod, join | 1m | seconds |
-| `canfar:session:phase` | `kube_pod_labels`, `kube_pod_status_phase` | every session Pod in any phase; labels `installation`, `namespace`, `pod`, `session`, `user`, `kind`, `phase` | 1m | `1` |
-| `canfar:session:terminated` | `kube_pod_container_status_terminated_reason`, `canfar:session:phase` | why the container stopped; labels as `canfar:session:phase` with `reason` in place of `phase` | 1m | `1` |
+| `canfar:session:phase` | `kube_pod_labels`, `kube_pod_status_phase` | every session Pod in any phase; labels `installation`, `namespace`, `pod`, `session`, `user`, `kind`, `flavor`, `phase` | 1m | `1` |
+| `canfar:session:terminated` | `kube_pod_container_status_terminated_reason`, `canfar:session:phase` | why the container stopped; labels `installation`, `namespace`, `pod`, `session`, `user`, `kind`, `reason` | 1m | `1` |
 
 `reason` is `Completed` for exit 0, `Error` for a non-zero exit, or `OOMKilled`.
+
+### Session events: group `canfar-events`
+
+Each event is recorded for 5 minutes when it happens, as one series per Job or Pod. The
+Job series carry `installation`, `namespace`, `job_name`, `session`, `user`, `kind`,
+`flavor`, `community`, `project` and `accelerator`.
+
+| Query this | Source | Rollup | Every | Value |
+|---|---|---|---|---|
+| `canfar:job:info` | `kube_job_labels`, `canfar_installation_info` | every session Job seen in the last 2 minutes | 1m | `1` |
+| `canfar:job:created` | `kube_job_created`, `canfar:job:info` | Jobs created in the last 5 minutes | 1m | `1` |
+| `canfar:job:completed_seconds` | `kube_job_status_completion_time`, `kube_job_created`, `canfar:job:info` | Jobs completed in the last 5 minutes | 1m | seconds from creation to completion, queue wait included |
+| `canfar:job:failed` | `kube_job_status_failed`, `canfar:job:info` | Jobs that failed for good in the last 5 minutes, with `reason` | 1m | `1` |
+| `canfar:session:oom_killed` | `kube_pod_container_status_terminated_reason`, `kube_pod_container_status_last_terminated_reason`, `kube_pod_container_status_last_terminated_timestamp`, `canfar:session:phase` | session Pods OOM-killed in the last 5 minutes, also when the container restarted; labels `installation`, `namespace`, `pod`, `session`, `user`, `kind`, `flavor` | 1m | `1` |
+
+`reason` on `canfar:job:failed` is `BackoffLimitExceeded` when the session failed, or
+`DeadlineExceeded` when it reached its time limit.
+
+To count events in a window, count the series:
+
+```promql
+count by (kind) (max_over_time(canfar:job:created{installation="canfar-skaha-prod"}[7d]))
+```
+
+An event up to 5 minutes before the window is counted too.
 
 ### Session traffic: group `canfar-io`
 
@@ -308,13 +356,13 @@ max by (installation, kind, quantile) (last_over_time(canfar:kind:cpu_used_cores
 | Dashboard | uid | Recorded series | Scraped and pushed series |
 |---|---|---|---|
 | Home | `canfar-home` | `canfar:kind:*`, `canfar:installation:*` | `perfpulse_probe_success`, `session_launch_start_seconds`, `vospace_listing_*`, `session_launch_*`, `arc_scratch_copy_*`, `arc_usage_*`, `cpu_benchmark_*`, `disk_benchmark_*`, `kube_cronjob_*` |
-| Sessions | `canfar-sessions` | `canfar:session:*` | `kube_job_*` |
-| Usage | `canfar-usage` | `canfar:kind:*`, `canfar:user:*`, `canfar:community:*`, `canfar:cluster_queue:*`, `canfar:session:info` | none |
+| Sessions | `canfar-sessions` | `canfar:session:*`, `canfar:job:*` | `kube_job_*` |
+| Usage | `canfar-usage` | `canfar:kind:*`, `canfar:user:*`, `canfar:community:*`, `canfar:cluster_queue:*`, `canfar:session:info`, `canfar:job:created` | none |
 | User | `canfar-user` | `canfar:session:*`, `canfar:user:*` | none |
-| Session Drilldown | `canfar-drilldown` | none | `kube_pod_*`, `container_*` |
-| Health | `canfar-health` | `canfar:installation:queued_sessions`, `canfar:session:queue_wait_seconds`, `canfar:session:cpu_requested_cores` | `kube_pod_*`, `kubelet_volume_stats_*`, `kube_persistentvolumeclaim_*`, `kueue_local_queue_*`, `target_info` |
+| Session Drilldown | `canfar-drilldown` | `canfar:session:*` | `kube_pod_*` |
+| Health | `canfar-health` | `canfar:installation:queued_sessions`, `canfar:session:queue_wait_seconds`, `canfar:session:cpu_requested_cores`, `canfar:session:oom_killed` | `kube_pod_*`, `kubelet_volume_stats_*`, `kube_persistentvolumeclaim_*`, `kueue_local_queue_*`, `target_info` |
 | Platform Services | `canfar-services` | none | `kube_deployment_*`, `kube_statefulset_*`, `kube_horizontalpodautoscaler_*`, `kube_pod_*`, `container_*`, `traefik_service_*`, Skaha and Metrics API OTLP series |
-| Cluster | `canfar-cluster` | none | `kube_node_*`, `kube_pod_*`, `container_*`, `kueue_*`, `node_disk_*`, `node_vmstat_oom_kill` |
+| Cluster | `canfar-cluster` | the [rules of the monitoring stack](#recording-rules-of-the-monitoring-stack) | `kube_node_*`, `kube_pod_*`, `kubelet_running_pods`, `kueue_*`, `node_*` |
 
 To list the series each dashboard reads:
 

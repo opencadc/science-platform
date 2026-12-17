@@ -459,10 +459,10 @@
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
       },
-      "description": "Distinct sessions seen in the window, counted by session id, so a session that restarted is still one session.",
+      "description": "Distinct sessions that ran or were created in the window, counted by session id, so a session that restarted is still one session.",
       "targets": [
         {
-          "expr": "count(count by (installation, session) (max_over_time(canfar:session:info{installation=~\"$installation\"}[$window])))",
+          "expr": "count(count by (installation, session) (max_over_time(canfar:session:info{installation=~\"$installation\"}[$window]) or max_over_time(canfar:job:created{installation=~\"$installation\"}[$window])))",
           "refId": "A",
           "datasource": {
             "type": "prometheus",

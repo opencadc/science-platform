@@ -299,10 +299,12 @@ def test_rule_groups_fit_the_ruler_limit() -> None:
 
 
 # Dashboards that aggregate sessions read only recorded series: the per-Pod join to Pod
-# labels runs once a minute in the ruler, not on every panel load. Drilldown, Health,
-# Services and Cluster read raw series for one Pod, node or system workload.
+# labels runs once a minute in the ruler, not on every panel load. Job times are banned too:
+# a finished Job is deleted within a day, so counting them misses most sessions.
 ROLLUP_ONLY = {"home.json", "sessions.json", "usage.json", "user.json"}
-RAW_SESSION_SERIES = re.compile(r"^(kube_pod_labels|container_\w+)$")
+RAW_SESSION_SERIES = re.compile(
+    r"^(kube_pod_labels|container_\w+|kube_job_created|kube_job_status_completion_time)$"
+)
 
 
 @pytest.mark.parametrize("name", sorted(ROLLUP_ONLY))

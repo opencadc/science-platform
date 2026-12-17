@@ -99,9 +99,9 @@ flowchart LR
    subquery over every Pod.
 
 Home, Sessions, Usage and User read only these series. CI fails if any of them reads
-`kube_pod_labels` or a `container_*` series. Drilldown, Health, Services and Cluster still
-read raw series, because they look at one Pod, one node or one system workload. A selector
-on that one thing keeps the read small.
+`kube_pod_labels` or a `container_*` series. Drilldown reads the session series for its
+charts. Health and Services still read raw series, because they look at one Pod or one
+system workload. Cluster reads the node rules that the monitoring stack already records.
 
 The rollups are plain Mimir series, so a custom dashboard can read them too. Anyone can
 query a `canfar:*` series in Grafana Explore by name.
@@ -156,6 +156,7 @@ Each stage shows up in different recorded series:
 | Running | `canfar:session:info` and every per-session usage series, `canfar:session:queue_wait_seconds`, and `canfar:session:phase{phase="Running"}` |
 | Finished | `canfar:session:phase{phase="Succeeded"}` and `canfar:session:terminated{reason="Completed"}` |
 | Failed | `canfar:session:phase{phase="Failed"}` and `canfar:session:terminated{reason="Error"}` or `{reason="OOMKilled"}` |
+| Any stage, when it happens | `canfar:job:created`, `canfar:job:completed_seconds`, `canfar:job:failed` and `canfar:session:oom_killed`, each for 5 minutes |
 | Deleted | nothing new. The series stop, and Mimir keeps their history. |
 
 `canfar:session:info` holds Running Pods only. A Pending Pod holds no working set, and a
@@ -283,16 +284,8 @@ over a period?" That needs different queries, so Usage hides the time picker and
   `sum_over_time(canfar:kind:cpu_used_cores[$window]) / 60`. Each sample is one minute
   of that value. The rollups start when the rules were first synced, so they have no
   history before that.
-- GPU-hours, sessions launched and the community and ClusterQueue breakdowns have no
-  rollup yet. They read raw series as `sum_over_time(...) * $scrape / 3600`. `$scrape` is a
-  visible variable on purpose: if it is wrong, every one of those figures is off by the
-  same factor.
-- The label join uses `max_over_time(kube_pod_labels[$window])`. An instant join would
-  drop every session that has ended. On one deployment that was 17 Pods instead of about
-  2000.
 - "All time" means as far back as Mimir keeps the series.
-- GPU-hours measure allocation, not use. Use needs a DCGM exporter, which keel-prod does not
-  run.
+- GPU-hours measure allocation, not use.
 
 The **Session usage summary statistics** table always describes the last day, whatever
 `$window` says. It reads the hourly `canfar-daily` rules.
@@ -349,13 +342,10 @@ when a dashboard queries a series or label that the service does not export.
   `DiskPressure` node condition.
 - **`/arc` traffic per session.** CephFS traffic runs over the node's network, not the
   Pod's `eth0`.
-- **GPU use.** Only GPU requests are measured.
-- **Rollups above the user.** Project, community and GPU rollups are not written, so those
-  Usage panels read raw series. How far back a rollup reaches is the Mimir tenant's
-  retention.
-- **Sessions older than the Job TTL in raw series.** Session counts on Sessions come from
-  `kube_job_*`, so they reach back only as far as the Job TTL. Recorded series keep the
-  history.
+- **GPU use.** The dashboards show GPU requests only. The DCGM exporter on keel-prod reports
+  use per Pod as `DCGM_FI_PROF_GR_ENGINE_ACTIVE`, but no panel reads it yet.
+- **Anything older than the rollup.** How far back a rollup reaches is the Mimir tenant's
+  retention, and never before its rule was first synced.
 - **Login latency, token issuance, group lookups and authentication uptime.** Nothing emits
   them yet. A panel that can never fill is indistinguishable from a broken one, so none is
   drawn.

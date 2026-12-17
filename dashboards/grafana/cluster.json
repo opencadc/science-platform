@@ -94,7 +94,7 @@
         "name": "device",
         "type": "query",
         "label": "Block device",
-        "description": "",
+        "description": "Physical disks only. Logical volumes and RAID sets sit on these disks, so adding them would count the same bytes twice.",
         "datasource": {
           "type": "prometheus",
           "uid": "__CANFAR_DS_UID__"
@@ -106,11 +106,11 @@
           "refId": "device-variable-query"
         },
         "refresh": 2,
-        "regex": "/^(sd|vd|nvme|dm-).*/",
+        "regex": "/^(sd|vd|nvme).*/",
         "sort": 1,
         "multi": true,
         "includeAll": true,
-        "allValue": ".*",
+        "allValue": "(sd|vd|nvme).*",
         "current": {
           "text": [
             "All"
@@ -460,14 +460,15 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum((kube_pod_container_resource_requests{resource=\"cpu\"} and on (namespace, pod) (kube_pod_status_phase{phase=~\"Pending|Running\"} == 1))\n  * on (namespace, pod) group_left (node) kube_pod_info{node=~\"$node\"})\n/ sum(kube_node_status_allocatable{resource=\"cpu\", node=~\"$node\"})",
+          "expr": "sum(cluster:namespace:pod_cpu:active:kube_pod_container_resource_requests{node=~\"$node\"})\n/ sum(kube_node_status_allocatable{resource=\"cpu\", node=~\"$node\"})",
           "legendFormat": "__auto",
           "editorMode": "code",
-          "range": true,
+          "range": false,
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
-          }
+          },
+          "instant": true
         }
       ],
       "fieldConfig": {
@@ -533,14 +534,15 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum((kube_pod_container_resource_requests{resource=\"memory\"} and on (namespace, pod) (kube_pod_status_phase{phase=~\"Pending|Running\"} == 1))\n  * on (namespace, pod) group_left (node) kube_pod_info{node=~\"$node\"})\n/ sum(kube_node_status_allocatable{resource=\"memory\", node=~\"$node\"})",
+          "expr": "sum(cluster:namespace:pod_memory:active:kube_pod_container_resource_requests{node=~\"$node\"})\n/ sum(kube_node_status_allocatable{resource=\"memory\", node=~\"$node\"})",
           "legendFormat": "__auto",
           "editorMode": "code",
-          "range": true,
+          "range": false,
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
-          }
+          },
+          "instant": true
         }
       ],
       "fieldConfig": {
@@ -615,7 +617,7 @@
     {
       "type": "timeseries",
       "title": "Cluster CPU: allocatable vs requested vs used",
-      "description": "Allocatable is the ceiling. Requested is what the scheduler has already promised away. Used is real consumption. A wide Requested-to-Used gap is capacity you paid for and nobody burned.",
+      "description": "Allocatable is the ceiling. Requested is what the scheduler has already promised away. Used is what the nodes report, the operating system included. A wide Requested-to-Used gap is capacity you paid for and nobody burned.",
       "datasource": {
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
@@ -634,7 +636,7 @@
         },
         {
           "refId": "B",
-          "expr": "sum((kube_pod_container_resource_requests{resource=\"cpu\"} and on (namespace, pod) (kube_pod_status_phase{phase=~\"Pending|Running\"} == 1)))",
+          "expr": "sum(namespace_cpu:kube_pod_container_resource_requests:sum)",
           "legendFormat": "Requested",
           "editorMode": "code",
           "range": true,
@@ -645,7 +647,7 @@
         },
         {
           "refId": "C",
-          "expr": "sum((kube_pod_container_resource_limits{resource=\"cpu\"} and on (namespace, pod) (kube_pod_status_phase{phase=~\"Pending|Running\"} == 1)))",
+          "expr": "sum(namespace_cpu:kube_pod_container_resource_limits:sum)",
           "legendFormat": "Limits",
           "editorMode": "code",
           "range": true,
@@ -656,7 +658,7 @@
         },
         {
           "refId": "D",
-          "expr": "sum(rate(container_cpu_usage_seconds_total{container!=\"\"}[$__rate_interval]))",
+          "expr": "sum(cluster:node_cpu:sum_rate5m)",
           "legendFormat": "Used",
           "editorMode": "code",
           "range": true,
@@ -823,7 +825,7 @@
     {
       "type": "timeseries",
       "title": "Cluster memory: allocatable vs requested vs used",
-      "description": "Allocatable is the ceiling. Requested is what the scheduler has already promised away. Used is real consumption. A wide Requested-to-Used gap is capacity you paid for and nobody burned.",
+      "description": "Allocatable is the ceiling. Requested is what the scheduler has already promised away. Used is what the nodes report, the operating system included. A wide Requested-to-Used gap is capacity you paid for and nobody burned.",
       "datasource": {
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
@@ -842,7 +844,7 @@
         },
         {
           "refId": "B",
-          "expr": "sum((kube_pod_container_resource_requests{resource=\"memory\"} and on (namespace, pod) (kube_pod_status_phase{phase=~\"Pending|Running\"} == 1)))",
+          "expr": "sum(namespace_memory:kube_pod_container_resource_requests:sum)",
           "legendFormat": "Requested",
           "editorMode": "code",
           "range": true,
@@ -853,7 +855,7 @@
         },
         {
           "refId": "C",
-          "expr": "sum((kube_pod_container_resource_limits{resource=\"memory\"} and on (namespace, pod) (kube_pod_status_phase{phase=~\"Pending|Running\"} == 1)))",
+          "expr": "sum(namespace_memory:kube_pod_container_resource_limits:sum)",
           "legendFormat": "Limits",
           "editorMode": "code",
           "range": true,
@@ -864,7 +866,7 @@
         },
         {
           "refId": "D",
-          "expr": "sum(container_memory_working_set_bytes{container!=\"\"})",
+          "expr": "sum(node_memory_MemTotal_bytes) - sum(:node_memory_MemAvailable_bytes:sum)",
           "legendFormat": "Used",
           "editorMode": "code",
           "range": true,
@@ -1048,7 +1050,7 @@
     {
       "type": "table",
       "title": "Node inventory",
-      "description": "Share of each node's capacity that pods request or use. Hover a cell for used / capacity.",
+      "description": "Share of each node's capacity that pods request, and the share in use as the node reports it, the operating system included. Hover a cell for used / capacity.",
       "datasource": {
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
@@ -1059,7 +1061,7 @@
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
           },
-          "expr": "max by (node, pods_tip) (label_replace(label_join(\n  (count by (node) (kube_pod_info{node=~\"$node\"})) / (sum by (node) (kube_node_status_allocatable{resource=\"pods\", node=~\"$node\"}))\n  * on (node) group_left (u) count_values by (node) (\"u\", round(count by (node) (kube_pod_info{node=~\"$node\"}), 1))\n  * on (node) group_left (c) count_values by (node) (\"c\", round(sum by (node) (kube_node_status_allocatable{resource=\"pods\", node=~\"$node\"}), 1)),\n\"pods_tip\", \"/\", \"u\", \"c\"), \"pods_tip\", \"$1 pods\", \"pods_tip\", \"(.*)\"))",
+          "expr": "max by (node, pods_tip) (label_replace(label_join(\n  (sum by (node) (kubelet_running_pods{node=~\"$node\"})) / (sum by (node) (kube_node_status_allocatable{resource=\"pods\", node=~\"$node\"}))\n  * on (node) group_left (u) count_values by (node) (\"u\", round(sum by (node) (kubelet_running_pods{node=~\"$node\"}), 1))\n  * on (node) group_left (c) count_values by (node) (\"c\", round(sum by (node) (kube_node_status_allocatable{resource=\"pods\", node=~\"$node\"}), 1)),\n\"pods_tip\", \"/\", \"u\", \"c\"), \"pods_tip\", \"$1 pods\", \"pods_tip\", \"(.*)\"))",
           "refId": "A",
           "instant": true,
           "range": false,
@@ -1070,7 +1072,7 @@
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
           },
-          "expr": "max by (node, cpu_req_tip) (label_replace(label_join(\n  (sum by (node) (kube_pod_container_resource_requests{resource=\"cpu\", node=~\"$node\"}\n  and on (namespace, pod) (kube_pod_status_phase{phase=~\"Pending|Running\"} == 1))) / (sum by (node) (kube_node_status_allocatable{resource=\"cpu\", node=~\"$node\"}))\n  * on (node) group_left (u) count_values by (node) (\"u\", round(sum by (node) (kube_pod_container_resource_requests{resource=\"cpu\", node=~\"$node\"}\n  and on (namespace, pod) (kube_pod_status_phase{phase=~\"Pending|Running\"} == 1)), 0.1))\n  * on (node) group_left (c) count_values by (node) (\"c\", round(sum by (node) (kube_node_status_allocatable{resource=\"cpu\", node=~\"$node\"}), 0.1)),\n\"cpu_req_tip\", \"/\", \"u\", \"c\"), \"cpu_req_tip\", \"$1 cores\", \"cpu_req_tip\", \"(.*)\"))",
+          "expr": "max by (node, cpu_req_tip) (label_replace(label_join(\n  (sum by (node) (cluster:namespace:pod_cpu:active:kube_pod_container_resource_requests{node=~\"$node\"})) / (sum by (node) (kube_node_status_allocatable{resource=\"cpu\", node=~\"$node\"}))\n  * on (node) group_left (u) count_values by (node) (\"u\", round(sum by (node) (cluster:namespace:pod_cpu:active:kube_pod_container_resource_requests{node=~\"$node\"}), 0.1))\n  * on (node) group_left (c) count_values by (node) (\"c\", round(sum by (node) (kube_node_status_allocatable{resource=\"cpu\", node=~\"$node\"}), 0.1)),\n\"cpu_req_tip\", \"/\", \"u\", \"c\"), \"cpu_req_tip\", \"$1 cores\", \"cpu_req_tip\", \"(.*)\"))",
           "refId": "B",
           "instant": true,
           "range": false,
@@ -1081,7 +1083,7 @@
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
           },
-          "expr": "max by (node, cpu_used_tip) (label_replace(label_join(\n  (sum by (node) (rate(container_cpu_usage_seconds_total{container!=\"\"}[$__rate_interval])\n  * on (namespace, pod) group_left (node) kube_pod_info{node=~\"$node\"})) / (sum by (node) (kube_node_status_allocatable{resource=\"cpu\", node=~\"$node\"}))\n  * on (node) group_left (u) count_values by (node) (\"u\", round(sum by (node) (rate(container_cpu_usage_seconds_total{container!=\"\"}[$__rate_interval])\n  * on (namespace, pod) group_left (node) kube_pod_info{node=~\"$node\"}), 0.1))\n  * on (node) group_left (c) count_values by (node) (\"c\", round(sum by (node) (kube_node_status_allocatable{resource=\"cpu\", node=~\"$node\"}), 0.1)),\n\"cpu_used_tip\", \"/\", \"u\", \"c\"), \"cpu_used_tip\", \"$1 cores\", \"cpu_used_tip\", \"(.*)\"))",
+          "expr": "max by (node, cpu_used_tip) (label_replace(label_join(\n  (sum by (node) (instance:node_cpu_utilisation:rate5m * on (instance) instance:node_num_cpu:sum\n  * on (instance) group_left (node) max by (instance, node) (label_replace(node_uname_info{nodename=~\"$node\"}, \"node\", \"$1\", \"nodename\", \"(.*)\")))) / (sum by (node) (instance:node_num_cpu:sum\n  * on (instance) group_left (node) max by (instance, node) (label_replace(node_uname_info{nodename=~\"$node\"}, \"node\", \"$1\", \"nodename\", \"(.*)\"))))\n  * on (node) group_left (u) count_values by (node) (\"u\", round(sum by (node) (instance:node_cpu_utilisation:rate5m * on (instance) instance:node_num_cpu:sum\n  * on (instance) group_left (node) max by (instance, node) (label_replace(node_uname_info{nodename=~\"$node\"}, \"node\", \"$1\", \"nodename\", \"(.*)\"))), 0.1))\n  * on (node) group_left (c) count_values by (node) (\"c\", round(sum by (node) (instance:node_num_cpu:sum\n  * on (instance) group_left (node) max by (instance, node) (label_replace(node_uname_info{nodename=~\"$node\"}, \"node\", \"$1\", \"nodename\", \"(.*)\"))), 0.1)),\n\"cpu_used_tip\", \"/\", \"u\", \"c\"), \"cpu_used_tip\", \"$1 cores\", \"cpu_used_tip\", \"(.*)\"))",
           "refId": "C",
           "instant": true,
           "range": false,
@@ -1092,7 +1094,7 @@
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
           },
-          "expr": "max by (node, mem_req_tip) (label_replace(label_join(\n  (sum by (node) (kube_pod_container_resource_requests{resource=\"memory\", node=~\"$node\"}\n  and on (namespace, pod) (kube_pod_status_phase{phase=~\"Pending|Running\"} == 1)) / 2^30) / (sum by (node) (kube_node_status_allocatable{resource=\"memory\", node=~\"$node\"}) / 2^30)\n  * on (node) group_left (u) count_values by (node) (\"u\", round(sum by (node) (kube_pod_container_resource_requests{resource=\"memory\", node=~\"$node\"}\n  and on (namespace, pod) (kube_pod_status_phase{phase=~\"Pending|Running\"} == 1)) / 2^30, 1))\n  * on (node) group_left (c) count_values by (node) (\"c\", round(sum by (node) (kube_node_status_allocatable{resource=\"memory\", node=~\"$node\"}) / 2^30, 1)),\n\"mem_req_tip\", \"/\", \"u\", \"c\"), \"mem_req_tip\", \"$1 GiB\", \"mem_req_tip\", \"(.*)\"))",
+          "expr": "max by (node, mem_req_tip) (label_replace(label_join(\n  (sum by (node) (cluster:namespace:pod_memory:active:kube_pod_container_resource_requests{node=~\"$node\"}) / 2^30) / (sum by (node) (kube_node_status_allocatable{resource=\"memory\", node=~\"$node\"}) / 2^30)\n  * on (node) group_left (u) count_values by (node) (\"u\", round(sum by (node) (cluster:namespace:pod_memory:active:kube_pod_container_resource_requests{node=~\"$node\"}) / 2^30, 1))\n  * on (node) group_left (c) count_values by (node) (\"c\", round(sum by (node) (kube_node_status_allocatable{resource=\"memory\", node=~\"$node\"}) / 2^30, 1)),\n\"mem_req_tip\", \"/\", \"u\", \"c\"), \"mem_req_tip\", \"$1 GiB\", \"mem_req_tip\", \"(.*)\"))",
           "refId": "D",
           "instant": true,
           "range": false,
@@ -1103,7 +1105,7 @@
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
           },
-          "expr": "max by (node, mem_used_tip) (label_replace(label_join(\n  (sum by (node) (container_memory_working_set_bytes{container!=\"\"}\n  * on (namespace, pod) group_left (node) kube_pod_info{node=~\"$node\"}) / 2^30) / (sum by (node) (kube_node_status_allocatable{resource=\"memory\", node=~\"$node\"}) / 2^30)\n  * on (node) group_left (u) count_values by (node) (\"u\", round(sum by (node) (container_memory_working_set_bytes{container!=\"\"}\n  * on (namespace, pod) group_left (node) kube_pod_info{node=~\"$node\"}) / 2^30, 1))\n  * on (node) group_left (c) count_values by (node) (\"c\", round(sum by (node) (kube_node_status_allocatable{resource=\"memory\", node=~\"$node\"}) / 2^30, 1)),\n\"mem_used_tip\", \"/\", \"u\", \"c\"), \"mem_used_tip\", \"$1 GiB\", \"mem_used_tip\", \"(.*)\"))",
+          "expr": "max by (node, mem_used_tip) (label_replace(label_join(\n  (sum by (node) ((node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes)\n  * on (instance) group_left (node) max by (instance, node) (label_replace(node_uname_info{nodename=~\"$node\"}, \"node\", \"$1\", \"nodename\", \"(.*)\"))) / 2^30) / (sum by (node) (node_memory_MemTotal_bytes\n  * on (instance) group_left (node) max by (instance, node) (label_replace(node_uname_info{nodename=~\"$node\"}, \"node\", \"$1\", \"nodename\", \"(.*)\"))) / 2^30)\n  * on (node) group_left (u) count_values by (node) (\"u\", round(sum by (node) ((node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes)\n  * on (instance) group_left (node) max by (instance, node) (label_replace(node_uname_info{nodename=~\"$node\"}, \"node\", \"$1\", \"nodename\", \"(.*)\"))) / 2^30, 1))\n  * on (node) group_left (c) count_values by (node) (\"c\", round(sum by (node) (node_memory_MemTotal_bytes\n  * on (instance) group_left (node) max by (instance, node) (label_replace(node_uname_info{nodename=~\"$node\"}, \"node\", \"$1\", \"nodename\", \"(.*)\"))) / 2^30, 1)),\n\"mem_used_tip\", \"/\", \"u\", \"c\"), \"mem_used_tip\", \"$1 GiB\", \"mem_used_tip\", \"(.*)\"))",
           "refId": "E",
           "instant": true,
           "range": false,
@@ -1328,7 +1330,7 @@
     {
       "type": "timeseries",
       "title": "CPU utilization by node",
-      "description": "Real CPU burn over allocatable, per node.",
+      "description": "Share of each node's CPU in use, the operating system included.",
       "datasource": {
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
@@ -1336,7 +1338,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (node) (rate(container_cpu_usage_seconds_total{container!=\"\"}[$__rate_interval])\n  * on (namespace, pod) group_left (node) kube_pod_info{node=~\"$node\"})\n/\nsum by (node) (kube_node_status_allocatable{resource=\"cpu\", node=~\"$node\"})",
+          "expr": "sum by (node) (instance:node_cpu_utilisation:rate5m\n  * on (instance) group_left (node) max by (instance, node) (label_replace(node_uname_info{nodename=~\"$node\"}, \"node\", \"$1\", \"nodename\", \"(.*)\")))",
           "legendFormat": "{{node}}",
           "editorMode": "code",
           "range": true,
@@ -1427,7 +1429,7 @@
     {
       "type": "timeseries",
       "title": "Memory utilization by node",
-      "description": "Working-set memory over allocatable, per node.",
+      "description": "Share of each node's memory in use, the operating system included.",
       "datasource": {
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
@@ -1435,7 +1437,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (node) (container_memory_working_set_bytes{container!=\"\"}\n  * on (namespace, pod) group_left (node) kube_pod_info{node=~\"$node\"})\n/\nsum by (node) (kube_node_status_allocatable{resource=\"memory\", node=~\"$node\"})",
+          "expr": "sum by (node) (instance:node_memory_utilisation:ratio\n  * on (instance) group_left (node) max by (instance, node) (label_replace(node_uname_info{nodename=~\"$node\"}, \"node\", \"$1\", \"nodename\", \"(.*)\")))",
           "legendFormat": "{{node}}",
           "editorMode": "code",
           "range": true,
@@ -1827,7 +1829,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(\n  (\n    sum by (node) (kube_node_status_allocatable{resource=\"cpu\", node=~\"$node\"})\n    -\n    sum by (node) ((kube_pod_container_resource_requests{resource=\"cpu\"} and on (namespace, pod) (kube_pod_status_phase{phase=~\"Pending|Running\"} == 1))\n      * on (namespace, pod) group_left (node) kube_pod_info{node=~\"$node\"})\n  )\n  and on (node)\n  (\n    sum by (node) ((kube_pod_container_resource_requests{resource=\"memory\"} and on (namespace, pod) (kube_pod_status_phase{phase=~\"Pending|Running\"} == 1))\n      * on (namespace, pod) group_left (node) kube_pod_info{node=~\"$node\"})\n    /\n    sum by (node) (kube_node_status_allocatable{resource=\"memory\", node=~\"$node\"})\n    > 0.9\n  )\n)\nor vector(0)",
+          "expr": "sum(\n  (\n    sum by (node) (kube_node_status_allocatable{resource=\"cpu\", node=~\"$node\"})\n    - sum by (node) (cluster:namespace:pod_cpu:active:kube_pod_container_resource_requests{node=~\"$node\"})\n  )\n  and on (node)\n  (\n    sum by (node) (cluster:namespace:pod_memory:active:kube_pod_container_resource_requests{node=~\"$node\"})\n    / sum by (node) (kube_node_status_allocatable{resource=\"memory\", node=~\"$node\"})\n    > 0.9\n  )\n)\nor vector(0)",
           "legendFormat": "Stranded cores",
           "editorMode": "code",
           "range": true,
@@ -2004,11 +2006,12 @@
           "expr": "sum(\n  sum by (namespace, pod) ((kube_pod_container_resource_requests{resource=\"nvidia_com_gpu\"} and on (namespace, pod) (kube_pod_status_phase{phase=~\"Pending|Running\"} == 1)))\n  and on (namespace, pod) (kube_pod_status_phase{phase=\"Running\"} == 1)\n)\n/ sum(kube_node_status_allocatable{resource=\"nvidia_com_gpu\"})",
           "legendFormat": "__auto",
           "editorMode": "code",
-          "range": true,
+          "range": false,
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
-          }
+          },
+          "instant": true
         }
       ],
       "options": {

@@ -558,7 +558,7 @@
     {
       "type": "stat",
       "title": "Sessions started",
-      "description": "Session Jobs created inside the dashboard time range.",
+      "description": "Session Jobs created in the time range. Recorded when it happens, so it covers only the time since the recording rules were deployed.",
       "datasource": {
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
@@ -574,7 +574,7 @@
             "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
-          "expr": "count(\n  (\n    time() - kube_job_created{namespace=~\"$namespace\"} < $__range_s\n  )\n  and on (namespace, job_name) kube_job_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n)"
+          "expr": "count(max_over_time(canfar:job:created{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"}[$__range])) or vector(0)"
         }
       ],
       "fieldConfig": {
@@ -623,7 +623,7 @@
     {
       "type": "stat",
       "title": "Sessions completed",
-      "description": "Session Jobs that reached a completion time inside the range.",
+      "description": "Session Jobs that completed in the time range. A session that a user deletes never completes. Recorded when it happens, so it covers only the time since the recording rules were deployed.",
       "datasource": {
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
@@ -639,7 +639,7 @@
             "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
-          "expr": "count(\n  (\n    time() - kube_job_status_completion_time{namespace=~\"$namespace\"} < $__range_s\n  )\n  and on (namespace, job_name) kube_job_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n)"
+          "expr": "count(max_over_time(canfar:job:completed_seconds{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"}[$__range])) or vector(0)"
         }
       ],
       "fieldConfig": {
@@ -688,7 +688,7 @@
     {
       "type": "stat",
       "title": "Sessions failed",
-      "description": "Session Jobs created in the range with at least one failed pod.",
+      "description": "Session Jobs that failed for good in the time range. Sessions that reached their time limit are not counted. Recorded when it happens, so it covers only the time since the recording rules were deployed.",
       "datasource": {
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
@@ -704,7 +704,7 @@
             "uid": "__CANFAR_DS_UID__"
           },
           "instant": true,
-          "expr": "count(\n  (\n    (kube_job_status_failed{namespace=~\"$namespace\"} > 0)\n    and on (namespace, job_name)\n    (time() - kube_job_created{namespace=~\"$namespace\"} < $__range_s)\n  )\n  and on (namespace, job_name) kube_job_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n)"
+          "expr": "count(max_over_time(canfar:job:failed{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\", reason!=\"DeadlineExceeded\"}[$__range])) or vector(0)"
         }
       ],
       "fieldConfig": {
@@ -757,7 +757,7 @@
     {
       "type": "stat",
       "title": "Median session duration",
-      "description": "Median wall-clock time from Job creation to completion, over sessions that have finished.",
+      "description": "Median time from Job creation to completion, queue wait included, over sessions that completed in the time range. Recorded when it happens, so it covers only the time since the recording rules were deployed.",
       "datasource": {
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
@@ -767,12 +767,13 @@
           "refId": "A",
           "legendFormat": "__auto",
           "editorMode": "code",
-          "range": true,
+          "range": false,
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
           },
-          "expr": "quantile(0.5,\n  (\n    kube_job_status_completion_time{namespace=~\"$namespace\"}\n    - on (namespace, job_name)\n    kube_job_created{namespace=~\"$namespace\"}\n  )\n  and on (namespace, job_name) kube_job_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n)"
+          "expr": "quantile(0.5, max_over_time(canfar:job:completed_seconds{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"}[$__range]))",
+          "instant": true
         }
       ],
       "fieldConfig": {
@@ -795,7 +796,7 @@
       },
       "options": {
         "colorMode": "none",
-        "graphMode": "area",
+        "graphMode": "none",
         "justifyMode": "auto",
         "orientation": "auto",
         "textMode": "auto",
@@ -1303,7 +1304,7 @@
     {
       "type": "timeseries",
       "title": "Session duration percentiles",
-      "description": "Distribution of completed-session wall-clock duration.",
+      "description": "Time from Job creation to completion, queue wait included. Each point covers the sessions that completed since the point before it, at least one hour. Recorded when it happens, so it covers only the time since the recording rules were deployed.",
       "datasource": {
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
@@ -1318,7 +1319,7 @@
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
           },
-          "expr": "quantile(0.5,\n  (\n    kube_job_status_completion_time{namespace=~\"$namespace\"}\n    - on (namespace, job_name)\n    kube_job_created{namespace=~\"$namespace\"}\n  )\n  and on (namespace, job_name) kube_job_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n)"
+          "expr": "quantile(0.5, max_over_time(canfar:job:completed_seconds{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"}[$__interval]))"
         },
         {
           "refId": "B",
@@ -1329,7 +1330,7 @@
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
           },
-          "expr": "quantile(0.75,\n  (\n    kube_job_status_completion_time{namespace=~\"$namespace\"}\n    - on (namespace, job_name)\n    kube_job_created{namespace=~\"$namespace\"}\n  )\n  and on (namespace, job_name) kube_job_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n)"
+          "expr": "quantile(0.75, max_over_time(canfar:job:completed_seconds{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"}[$__interval]))"
         },
         {
           "refId": "C",
@@ -1340,7 +1341,7 @@
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
           },
-          "expr": "quantile(0.9,\n  (\n    kube_job_status_completion_time{namespace=~\"$namespace\"}\n    - on (namespace, job_name)\n    kube_job_created{namespace=~\"$namespace\"}\n  )\n  and on (namespace, job_name) kube_job_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n)"
+          "expr": "quantile(0.9, max_over_time(canfar:job:completed_seconds{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"}[$__interval]))"
         },
         {
           "refId": "D",
@@ -1351,7 +1352,7 @@
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
           },
-          "expr": "quantile(0.99,\n  (\n    kube_job_status_completion_time{namespace=~\"$namespace\"}\n    - on (namespace, job_name)\n    kube_job_created{namespace=~\"$namespace\"}\n  )\n  and on (namespace, job_name) kube_job_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_community=~\"$community\", label_canfar_net_project=~\"$project\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\", label_canfar_net_flavor=~\"$flavor\", label_canfar_net_accelerator=~\"$accelerator\"}\n)"
+          "expr": "quantile(0.99, max_over_time(canfar:job:completed_seconds{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"}[$__interval]))"
         }
       ],
       "fieldConfig": {
@@ -1427,7 +1428,8 @@
         "w": 12,
         "h": 9
       },
-      "id": 12
+      "id": 12,
+      "interval": "1h"
     },
     {
       "type": "row",

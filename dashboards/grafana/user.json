@@ -1901,7 +1901,7 @@
     {
       "type": "table",
       "title": "Sessions",
-      "description": "One row per session. Status is the Pod phase last seen; Stopped means it was still Running or Pending when it disappeared (deleted or expired). Exit is why its container ended: Completed is exit code 0, Error a non-zero exit, OOMKilled ran out of memory. First seen is the first sample in the time range. Status prefers Running, then Pending, then Failed when a session has several Pods; Exit prefers OOMKilled, then Error. CPU and memory are the peak of the session's total over its Pods, and CPU also the average. Network and disk are bytes over the range (disk is the node's local disk, not /arc). Click a session or Pod to open it in Drilldown.",
+      "description": "One row per session. Status is the Pod phase last seen; Stopped means it was still Running or Pending when it disappeared (deleted or expired). Exit is why its container ended: Completed is exit code 0, Error a non-zero exit, OOMKilled ran out of memory, also when the session restarted and is still running. First seen is the first sample in the time range. Status prefers Running, then Pending, then Failed when a session has several Pods; Exit prefers OOMKilled, then Error. CPU and memory are peaks, and CPU also the average. A retried session counts its largest Pod, and a desktop adds its largest app. Network and disk are bytes over the range (disk is the node's local disk, not /arc). Click a session or Pod to open it in Drilldown.",
       "targets": [
         {
           "refId": "A",
@@ -1931,7 +1931,7 @@
         },
         {
           "refId": "C",
-          "expr": "max by (session, reason) (max_over_time(canfar:session:terminated{installation=~\"$installation\", user=\"$username\", session!=\"\", reason=\"OOMKilled\"}[$__range])) or on (session) max by (session, reason) (max_over_time(canfar:session:terminated{installation=~\"$installation\", user=\"$username\", session!=\"\", reason=\"Error\"}[$__range])) or on (session) topk by (session) (1, max by (session, reason) (max_over_time(canfar:session:terminated{installation=~\"$installation\", user=\"$username\", session!=\"\"}[$__range])))",
+          "expr": "max by (session, reason) (label_replace(max_over_time(canfar:session:oom_killed{installation=~\"$installation\", user=\"$username\", session!=\"\"}[$__range]), \"reason\", \"OOMKilled\", \"\", \"\")) or on (session) max by (session, reason) (max_over_time(canfar:session:terminated{installation=~\"$installation\", user=\"$username\", session!=\"\", reason=\"OOMKilled\"}[$__range])) or on (session) max by (session, reason) (max_over_time(canfar:session:terminated{installation=~\"$installation\", user=\"$username\", session!=\"\", reason=\"Error\"}[$__range])) or on (session) topk by (session) (1, max by (session, reason) (max_over_time(canfar:session:terminated{installation=~\"$installation\", user=\"$username\", session!=\"\"}[$__range])))",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": false,
@@ -1944,7 +1944,7 @@
         },
         {
           "refId": "D",
-          "expr": "max_over_time(sum by (session) (canfar:session:cpu_requested_cores{installation=~\"$installation\", user=\"$username\", session!=\"\"})[$__range:5m])",
+          "expr": "sum by (session) (max by (session, kind) (max_over_time(canfar:session:cpu_requested_cores{installation=~\"$installation\", user=\"$username\", session!=\"\"}[$__range])))",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": false,
@@ -1970,7 +1970,7 @@
         },
         {
           "refId": "F",
-          "expr": "max_over_time(sum by (session) (canfar:session:cpu_used_cores{installation=~\"$installation\", user=\"$username\", session!=\"\"})[$__range:5m])",
+          "expr": "sum by (session) (max by (session, kind) (max_over_time(canfar:session:cpu_used_cores{installation=~\"$installation\", user=\"$username\", session!=\"\"}[$__range])))",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": false,
@@ -1983,7 +1983,7 @@
         },
         {
           "refId": "G",
-          "expr": "max_over_time(sum by (session) (canfar:session:memory_requested_bytes{installation=~\"$installation\", user=\"$username\", session!=\"\"})[$__range:5m])",
+          "expr": "sum by (session) (max by (session, kind) (max_over_time(canfar:session:memory_requested_bytes{installation=~\"$installation\", user=\"$username\", session!=\"\"}[$__range])))",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": false,
@@ -1996,7 +1996,7 @@
         },
         {
           "refId": "H",
-          "expr": "max_over_time(sum by (session) (canfar:session:memory_used_bytes{installation=~\"$installation\", user=\"$username\", session!=\"\"})[$__range:5m])",
+          "expr": "sum by (session) (max by (session, kind) (max_over_time(canfar:session:memory_used_bytes{installation=~\"$installation\", user=\"$username\", session!=\"\"}[$__range])))",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": false,
@@ -2009,7 +2009,7 @@
         },
         {
           "refId": "I",
-          "expr": "max_over_time(sum by (session) (canfar:session:gpu_requested{installation=~\"$installation\", user=\"$username\", session!=\"\"})[$__range:5m])",
+          "expr": "sum by (session) (max by (session, kind) (max_over_time(canfar:session:gpu_requested{installation=~\"$installation\", user=\"$username\", session!=\"\"}[$__range])))",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": false,
