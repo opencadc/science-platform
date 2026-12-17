@@ -1121,6 +1121,17 @@
           "instant": true,
           "range": false,
           "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "expr": "max by (node, gpu_used_tip) (label_replace(label_join(\n  (sum by (node) (label_replace(max by (Hostname, UUID, GPU_I_ID) (avg_over_time(DCGM_FI_PROF_GR_ENGINE_ACTIVE{Hostname=~\"$node\"}[5m])), \"node\", \"$1\", \"Hostname\", \"(.+)\"))) / (count by (node) (label_replace(max by (Hostname, UUID, GPU_I_ID) (avg_over_time(DCGM_FI_PROF_GR_ENGINE_ACTIVE{Hostname=~\"$node\"}[5m])), \"node\", \"$1\", \"Hostname\", \"(.+)\")))\n  * on (node) group_left (u) count_values by (node) (\"u\", round(sum by (node) (label_replace(max by (Hostname, UUID, GPU_I_ID) (avg_over_time(DCGM_FI_PROF_GR_ENGINE_ACTIVE{Hostname=~\"$node\"}[5m])), \"node\", \"$1\", \"Hostname\", \"(.+)\")), 0.1))\n  * on (node) group_left (c) count_values by (node) (\"c\", count by (node) (label_replace(max by (Hostname, UUID, GPU_I_ID) (avg_over_time(DCGM_FI_PROF_GR_ENGINE_ACTIVE{Hostname=~\"$node\"}[5m])), \"node\", \"$1\", \"Hostname\", \"(.+)\"))),\n\"gpu_used_tip\", \"/\", \"u\", \"c\"), \"gpu_used_tip\", \"$1 GPUs\", \"gpu_used_tip\", \"(.*)\"))",
+          "refId": "G",
+          "instant": true,
+          "range": false,
+          "format": "table"
         }
       ],
       "fieldConfig": {
@@ -1255,6 +1266,50 @@
               {
                 "id": "custom.tooltip.field",
                 "value": "gpu_req_tip"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null",
+                      "result": {
+                        "text": "\u2013",
+                        "color": "transparent",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "GPUs used"
+            },
+            "properties": [
+              {
+                "id": "custom.tooltip.field",
+                "value": "gpu_used_tip"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null",
+                      "result": {
+                        "text": "\u2013",
+                        "color": "transparent",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
               }
             ]
           }
@@ -1296,7 +1351,8 @@
               "Value #C": "CPU used",
               "Value #D": "Memory requested",
               "Value #E": "Memory used",
-              "Value #F": "GPUs requested"
+              "Value #F": "GPUs requested",
+              "Value #G": "GPUs used"
             },
             "excludeByName": {
               "Time": true,
@@ -1305,7 +1361,8 @@
               "Time 3": true,
               "Time 4": true,
               "Time 5": true,
-              "Time 6": true
+              "Time 6": true,
+              "Time 7": true
             },
             "indexByName": {
               "node": 0,
@@ -1314,7 +1371,8 @@
               "Value #C": 3,
               "Value #D": 4,
               "Value #E": 5,
-              "Value #F": 6
+              "Value #F": 6,
+              "Value #G": 7
             }
           }
         }
@@ -2077,7 +2135,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 50,
+        "y": 59,
         "w": 24,
         "h": 1
       },
@@ -2142,7 +2200,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 51,
+        "y": 60,
         "w": 4,
         "h": 5
       },
@@ -2206,7 +2264,7 @@
       },
       "gridPos": {
         "x": 4,
-        "y": 51,
+        "y": 60,
         "w": 4,
         "h": 5
       },
@@ -2278,7 +2336,7 @@
       },
       "gridPos": {
         "x": 8,
-        "y": 51,
+        "y": 60,
         "w": 4,
         "h": 5
       },
@@ -2351,7 +2409,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 51,
+        "y": 60,
         "w": 4,
         "h": 5
       },
@@ -2423,7 +2481,7 @@
       },
       "gridPos": {
         "x": 16,
-        "y": 51,
+        "y": 60,
         "w": 4,
         "h": 5
       },
@@ -2497,7 +2555,7 @@
       },
       "gridPos": {
         "x": 20,
-        "y": 51,
+        "y": 60,
         "w": 4,
         "h": 5
       },
@@ -2514,7 +2572,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 56,
+        "y": 65,
         "w": 24,
         "h": 1
       },
@@ -2614,7 +2672,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 57,
+        "y": 66,
         "w": 12,
         "h": 9
       },
@@ -2714,7 +2772,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 57,
+        "y": 66,
         "w": 12,
         "h": 9
       },
@@ -2834,7 +2892,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 66,
+        "y": 75,
         "w": 12,
         "h": 9
       },
@@ -2936,7 +2994,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 66,
+        "y": 75,
         "w": 12,
         "h": 9
       },
@@ -2953,7 +3011,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 75,
+        "y": 84,
         "w": 24,
         "h": 1
       },
@@ -3034,7 +3092,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 76,
+        "y": 85,
         "w": 24,
         "h": 8
       },
@@ -3346,7 +3404,7 @@
       ],
       "gridPos": {
         "x": 0,
-        "y": 84,
+        "y": 93,
         "w": 24,
         "h": 8
       },
@@ -3363,7 +3421,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 92,
+        "y": 101,
         "w": 24,
         "h": 1
       },
@@ -3437,7 +3495,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 93,
+        "y": 102,
         "w": 6,
         "h": 5
       },
@@ -3502,7 +3560,7 @@
       },
       "gridPos": {
         "x": 6,
-        "y": 93,
+        "y": 102,
         "w": 6,
         "h": 5
       },
@@ -3580,7 +3638,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 93,
+        "y": 102,
         "w": 6,
         "h": 5
       },
@@ -3654,7 +3712,7 @@
       },
       "gridPos": {
         "x": 18,
-        "y": 93,
+        "y": 102,
         "w": 6,
         "h": 5
       },
@@ -3730,7 +3788,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 98,
+        "y": 107,
         "w": 24,
         "h": 14
       },
@@ -4170,7 +4228,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 112,
+        "y": 121,
         "w": 24,
         "h": 1
       },
@@ -4187,7 +4245,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 122,
+        "y": 131,
         "w": 24,
         "h": 1
       },
@@ -4263,7 +4321,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 123,
+        "y": 132,
         "w": 12,
         "h": 6
       },
@@ -4358,7 +4416,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 123,
+        "y": 132,
         "w": 12,
         "h": 6
       },
@@ -4382,6 +4440,442 @@
         }
       ],
       "id": 56
+    },
+    {
+      "type": "gauge",
+      "title": "GPUs busy",
+      "description": "Busy share of every GPU in the cluster, held or not. A GPU counts as busy for the share of time its compute engine was working, from the NVIDIA exporter.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "avg(max by (Hostname, UUID, GPU_I_ID) (avg_over_time(DCGM_FI_PROF_GR_ENGINE_ACTIVE[5m])))",
+          "legendFormat": "__auto",
+          "editorMode": "code",
+          "range": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "instant": true
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true,
+        "minVizHeight": 75,
+        "minVizWidth": 75,
+        "sizing": "auto",
+        "orientation": "auto"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1,
+          "decimals": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 45,
+        "w": 6,
+        "h": 5
+      },
+      "id": 57
+    },
+    {
+      "type": "gauge",
+      "title": "GPU memory used",
+      "description": "Share of GPU memory in use across the cluster.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(max by (Hostname, UUID, GPU_I_ID) (DCGM_FI_DEV_FB_USED)) / (sum(max by (Hostname, UUID, GPU_I_ID) (DCGM_FI_DEV_FB_USED)) + sum(max by (Hostname, UUID, GPU_I_ID) (DCGM_FI_DEV_FB_FREE)))",
+          "legendFormat": "__auto",
+          "editorMode": "code",
+          "range": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "instant": true
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true,
+        "minVizHeight": 75,
+        "minVizWidth": 75,
+        "sizing": "auto",
+        "orientation": "auto"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1,
+          "decimals": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 0.75
+              },
+              {
+                "color": "red",
+                "value": 0.9
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 45,
+        "w": 6,
+        "h": 5
+      },
+      "id": 58
+    },
+    {
+      "type": "timeseries",
+      "title": "Cluster GPUs: allocatable vs requested vs used",
+      "description": "Allocatable is the ceiling. Requested is what running Pods hold. Used is how many GPUs were busy. A wide Requested-to-Used gap is GPUs held idle.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(kube_node_status_allocatable{resource=\"nvidia_com_gpu\"})",
+          "legendFormat": "Allocatable",
+          "editorMode": "code",
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          }
+        },
+        {
+          "refId": "B",
+          "expr": "sum(\n  sum by (namespace, pod) ((kube_pod_container_resource_requests{resource=\"nvidia_com_gpu\"} and on (namespace, pod) (kube_pod_status_phase{phase=~\"Pending|Running\"} == 1)))\n  and on (namespace, pod) (kube_pod_status_phase{phase=\"Running\"} == 1)\n)",
+          "legendFormat": "Requested",
+          "editorMode": "code",
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          }
+        },
+        {
+          "refId": "C",
+          "expr": "sum(max by (Hostname, UUID, GPU_I_ID) (avg_over_time(DCGM_FI_PROF_GR_ENGINE_ACTIVE[5m])))",
+          "legendFormat": "Used",
+          "editorMode": "code",
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 4,
+            "gradientMode": "opacity",
+            "showPoints": "never",
+            "pointSize": 5,
+            "spanNulls": false,
+            "insertNulls": false,
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "axisColorMode": "text",
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Allocatable"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "text"
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    10
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Limits"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "purple"
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Used"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Requested"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc",
+          "hideZeros": false
+        }
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 50,
+        "w": 12,
+        "h": 9
+      },
+      "id": 59
+    },
+    {
+      "type": "timeseries",
+      "title": "GPU utilization by node",
+      "description": "Busy share of each node's GPUs. A GPU counts as busy for the share of time its compute engine was working, from the NVIDIA exporter.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "avg by (node) (label_replace(max by (Hostname, UUID, GPU_I_ID) (avg_over_time(DCGM_FI_PROF_GR_ENGINE_ACTIVE{Hostname=~\"$node\"}[5m])), \"node\", \"$1\", \"Hostname\", \"(.+)\"))",
+          "legendFormat": "{{node}}",
+          "editorMode": "code",
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "gradientMode": "opacity",
+            "showPoints": "never",
+            "pointSize": 5,
+            "spanNulls": false,
+            "insertNulls": false,
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "axisColorMode": "text",
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "max"
+          ],
+          "sortBy": "Mean",
+          "sortDesc": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc",
+          "hideZeros": false
+        }
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 50,
+        "w": 12,
+        "h": 9
+      },
+      "id": 60
     }
   ]
 }

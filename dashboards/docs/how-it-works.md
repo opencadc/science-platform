@@ -285,7 +285,9 @@ over a period?" That needs different queries, so Usage hides the time picker and
   of that value. The rollups start when the rules were first synced, so they have no
   history before that.
 - "All time" means as far back as Mimir keeps the series.
-- GPU-hours measure allocation, not use.
+- GPU-hours held measure allocation. GPU-hours used measure how much of that time the GPU
+  worked, from the NVIDIA exporter. GPU efficiency is the second over the GPU time the
+  exporter measured, so it starts when the `canfar-gpu` rules were first synced.
 
 The **Session usage summary statistics** table always describes the last day, whatever
 `$window` says. It reads the hourly `canfar-daily` rules.
@@ -342,8 +344,8 @@ when a dashboard queries a series or label that the service does not export.
   `DiskPressure` node condition.
 - **`/arc` traffic per session.** CephFS traffic runs over the node's network, not the
   Pod's `eth0`.
-- **GPU use.** The dashboards show GPU requests only. The DCGM exporter on keel-prod reports
-  use per Pod as `DCGM_FI_PROF_GR_ENGINE_ACTIVE`, but no panel reads it yet.
+- **How well a busy GPU is used.** A GPU counts as busy whenever its compute engine is
+  working, even on a job that uses a small part of the chip.
 - **Anything older than the rollup.** How far back a rollup reaches is the Mimir tenant's
   retention, and never before its rule was first synced.
 - **Login latency, token issuance, group lookups and authentication uptime.** Nothing emits

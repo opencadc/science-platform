@@ -271,9 +271,9 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 5,
-        "w": 4,
-        "h": 4
+        "y": 7,
+        "w": 5,
+        "h": 3
       },
       "links": [],
       "id": 2
@@ -353,10 +353,10 @@
         }
       },
       "gridPos": {
-        "x": 4,
-        "y": 5,
-        "w": 4,
-        "h": 4
+        "x": 5,
+        "y": 7,
+        "w": 5,
+        "h": 3
       },
       "links": [],
       "id": 3
@@ -436,10 +436,10 @@
         }
       },
       "gridPos": {
-        "x": 8,
-        "y": 5,
-        "w": 4,
-        "h": 4
+        "x": 10,
+        "y": 7,
+        "w": 5,
+        "h": 3
       },
       "links": [],
       "id": 4
@@ -519,10 +519,10 @@
         }
       },
       "gridPos": {
-        "x": 12,
-        "y": 5,
-        "w": 4,
-        "h": 4
+        "x": 15,
+        "y": 7,
+        "w": 5,
+        "h": 3
       },
       "links": [],
       "id": 5
@@ -602,10 +602,10 @@
         }
       },
       "gridPos": {
-        "x": 16,
-        "y": 5,
+        "x": 20,
+        "y": 7,
         "w": 4,
-        "h": 4
+        "h": 3
       },
       "links": [],
       "id": 6
@@ -685,10 +685,10 @@
         }
       },
       "gridPos": {
-        "x": 20,
-        "y": 5,
-        "w": 4,
-        "h": 4
+        "x": 18,
+        "y": 4,
+        "w": 6,
+        "h": 3
       },
       "links": [],
       "id": 7
@@ -760,8 +760,8 @@
       "gridPos": {
         "x": 0,
         "y": 1,
-        "w": 4,
-        "h": 4
+        "w": 6,
+        "h": 3
       },
       "links": [
         {
@@ -845,10 +845,10 @@
         }
       },
       "gridPos": {
-        "x": 4,
+        "x": 6,
         "y": 1,
-        "w": 4,
-        "h": 4
+        "w": 6,
+        "h": 3
       },
       "links": [
         {
@@ -932,10 +932,10 @@
         }
       },
       "gridPos": {
-        "x": 8,
+        "x": 12,
         "y": 1,
-        "w": 4,
-        "h": 4
+        "w": 6,
+        "h": 3
       },
       "links": [
         {
@@ -1019,10 +1019,10 @@
         }
       },
       "gridPos": {
-        "x": 12,
-        "y": 1,
-        "w": 4,
-        "h": 4
+        "x": 0,
+        "y": 4,
+        "w": 6,
+        "h": 3
       },
       "links": [
         {
@@ -1106,10 +1106,10 @@
         }
       },
       "gridPos": {
-        "x": 16,
-        "y": 1,
-        "w": 4,
-        "h": 4
+        "x": 6,
+        "y": 4,
+        "w": 6,
+        "h": 3
       },
       "links": [
         {
@@ -1195,10 +1195,10 @@
         }
       },
       "gridPos": {
-        "x": 20,
+        "x": 18,
         "y": 1,
-        "w": 4,
-        "h": 4
+        "w": 6,
+        "h": 3
       },
       "links": [
         {
@@ -2087,6 +2087,86 @@
       "transformations": [],
       "id": 27,
       "interval": "1h"
+    },
+    {
+      "type": "stat",
+      "title": "GPU use",
+      "description": "Busy share of the GPUs that running sessions hold. A GPU counts as busy for the share of time its compute engine was working, from the NVIDIA exporter.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(canfar:kind:gpu_used{installation=~\"$installation\"}) / sum(canfar:kind:gpu_measured{installation=~\"$installation\"})",
+          "legendFormat": "__auto",
+          "editorMode": "code",
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "instant": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "links": [
+            {
+              "title": "Show the time series",
+              "url": "/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22__CANFAR_DS_UID__%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22__CANFAR_DS_UID__%22%7D%2C%22expr%22%3A%22sum%28canfar%3Akind%3Agpu_used%7Binstallation%3D~%5C%22$installation%5C%22%7D%29%20%2F%20sum%28canfar%3Akind%3Agpu_measured%7Binstallation%3D~%5C%22$installation%5C%22%7D%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Afalse%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+              "oneClick": true
+            }
+          ],
+          "noValue": "None held"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "textMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 4,
+        "w": 6,
+        "h": 3
+      },
+      "links": [
+        {
+          "title": "Open Sessions",
+          "url": "/d/canfar-sessions?${installation:queryparam}&${__url_time_range}",
+          "targetBlank": false
+        }
+      ],
+      "id": 28
     }
   ]
 }

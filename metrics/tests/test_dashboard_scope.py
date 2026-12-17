@@ -298,6 +298,17 @@ def test_rule_groups_fit_the_ruler_limit() -> None:
     assert {g["name"]: len(g["rules"]) for g in rules["groups"] if len(g["rules"]) > 20} == {}
 
 
+def test_gpu_efficiency_divides_by_measured_gpus() -> None:
+    """gpu_requested has older history than gpu_used, so dividing by it understates use."""
+    wrong = [
+        f"{path.name} {where}"
+        for path in PATHS
+        for _, where, expr in queries(_load(path))
+        if re.search(r"gpu_used\b[^/]*/[^/]*gpu_requested", expr.split(" topk(")[0])
+    ]
+    assert not wrong, f"divide by gpu_measured: {wrong}"
+
+
 # Dashboards that aggregate sessions read only recorded series: the per-Pod join to Pod
 # labels runs once a minute in the ruler, not on every panel load. Job times are banned too:
 # a finished Job is deleted within a day, so counting them misses most sessions.

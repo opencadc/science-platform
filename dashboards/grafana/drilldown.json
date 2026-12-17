@@ -933,7 +933,7 @@
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 38,
+        "y": 48,
         "w": 24,
         "h": 1
       },
@@ -946,7 +946,7 @@
       "title": "Network throughput",
       "gridPos": {
         "x": 0,
-        "y": 39,
+        "y": 49,
         "w": 12,
         "h": 10
       },
@@ -1018,7 +1018,7 @@
       "title": "Filesystem throughput",
       "gridPos": {
         "x": 12,
-        "y": 39,
+        "y": 49,
         "w": 12,
         "h": 10
       },
@@ -1091,7 +1091,7 @@
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 49,
+        "y": 59,
         "w": 24,
         "h": 1
       },
@@ -1103,7 +1103,7 @@
       "title": "Log volume by level",
       "gridPos": {
         "x": 0,
-        "y": 50,
+        "y": 60,
         "w": 24,
         "h": 6
       },
@@ -1220,7 +1220,7 @@
       "title": "Session logs",
       "gridPos": {
         "x": 0,
-        "y": 56,
+        "y": 66,
         "w": 24,
         "h": 16
       },
@@ -1254,6 +1254,240 @@
         "sortOrder": "Descending",
         "fontSize": "default",
         "detailsMode": "sidebar"
+      }
+    },
+    {
+      "id": 24,
+      "type": "timeseries",
+      "title": "GPU per session",
+      "gridPos": {
+        "x": 0,
+        "y": 38,
+        "w": 12,
+        "h": 10
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "description": "GPUs kept busy. The dashed line is how many GPUs the selected sessions hold. Empty when none of them holds a GPU. A GPU counts as busy for the share of time its compute engine was working, from the NVIDIA exporter.",
+      "targets": [
+        {
+          "expr": "sum by (pod) (canfar:session:gpu_used{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\", pod=~\"$pod\"})",
+          "legendFormat": "{{pod}}",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          }
+        },
+        {
+          "expr": "sum(canfar:session:gpu_requested{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\", pod=~\"$pod\"}) > 0",
+          "legendFormat": "Held (sum of selected)",
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 35,
+            "showPoints": "never",
+            "pointSize": 5,
+            "spanNulls": false,
+            "lineInterpolation": "linear",
+            "axisPlacement": "auto",
+            "gradientMode": "opacity",
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            }
+          },
+          "min": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Held (sum of selected)"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    10
+                  ]
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 2
+              },
+              {
+                "id": "custom.stacking",
+                "value": {
+                  "mode": "none"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "calcs": [
+            "mean",
+            "max",
+            "last"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 25,
+      "type": "timeseries",
+      "title": "GPU memory per session",
+      "gridPos": {
+        "x": 12,
+        "y": 38,
+        "w": 12,
+        "h": 10
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "description": "Memory in use on each held GPU. The dashed line is the memory those GPUs have. Empty when no selected session holds a GPU.",
+      "targets": [
+        {
+          "expr": "sum by (pod) (canfar:session:gpu_memory_used_bytes{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\", pod=~\"$pod\"})",
+          "legendFormat": "{{pod}}",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          }
+        },
+        {
+          "expr": "sum(canfar:session:gpu_memory_total_bytes{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\", pod=~\"$pod\"})",
+          "legendFormat": "Available (sum of selected)",
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 35,
+            "showPoints": "never",
+            "pointSize": 5,
+            "spanNulls": false,
+            "lineInterpolation": "linear",
+            "axisPlacement": "auto",
+            "gradientMode": "opacity",
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            }
+          },
+          "min": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Available (sum of selected)"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    10
+                  ]
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 2
+              },
+              {
+                "id": "custom.stacking",
+                "value": {
+                  "mode": "none"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "calcs": [
+            "mean",
+            "max",
+            "last"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
       }
     }
   ]

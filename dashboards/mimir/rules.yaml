@@ -182,6 +182,61 @@ groups:
       - record: canfar:user:disk_write_bytes:rate5m
         expr: sum by (installation, user) (canfar:session:disk_write_bytes:rate5m)
 
+  # GPU use per session, from NVIDIA's DCGM exporter. It names the Pod on each GPU as
+  # `exported_namespace` and `exported_pod`. One GPU here is one Kubernetes hands out, which
+  # on keel-prod is half of an H100. `max by` keeps an exporter restart from counting twice.
+  - name: canfar-gpu
+    interval: 1m
+    rules:
+      # GPUs kept busy: 1.5 is one GPU flat out and one half busy.
+      - record: canfar:session:gpu_used
+        expr: |
+          sum by (namespace, pod) (
+            label_replace(label_replace(
+              max by (exported_namespace, exported_pod, UUID, GPU_I_ID) (avg_over_time(DCGM_FI_PROF_GR_ENGINE_ACTIVE{exported_pod!=""}[5m])),
+              "namespace", "$1", "exported_namespace", "(.+)"), "pod", "$1", "exported_pod", "(.+)")
+          ) * on (namespace, pod) group_left (installation, session, user, kind, flavor, community, project, accelerator, cluster_queue, local_queue) canfar:session:info
+      # GPUs the exporter reported on. Divide gpu_used by this, not by gpu_requested: minutes
+      # without exporter data, or before this rule existed, would otherwise count as idle.
+      - record: canfar:session:gpu_measured
+        expr: |
+          count by (namespace, pod) (
+            label_replace(label_replace(
+              max by (exported_namespace, exported_pod, UUID, GPU_I_ID) (avg_over_time(DCGM_FI_PROF_GR_ENGINE_ACTIVE{exported_pod!=""}[5m])),
+              "namespace", "$1", "exported_namespace", "(.+)"), "pod", "$1", "exported_pod", "(.+)")
+          ) * on (namespace, pod) group_left (installation, session, user, kind, flavor, community, project, accelerator, cluster_queue, local_queue) canfar:session:info
+      - record: canfar:session:gpu_memory_used_bytes
+        expr: |
+          sum by (namespace, pod) (
+            label_replace(label_replace(
+              max by (exported_namespace, exported_pod, UUID, GPU_I_ID) (DCGM_FI_DEV_FB_USED{exported_pod!=""}) * 2^20,
+              "namespace", "$1", "exported_namespace", "(.+)"), "pod", "$1", "exported_pod", "(.+)")
+          ) * on (namespace, pod) group_left (installation, session, user, kind, flavor, community, project, accelerator, cluster_queue, local_queue) canfar:session:info
+      - record: canfar:session:gpu_memory_total_bytes
+        expr: |
+          sum by (namespace, pod) (
+            label_replace(label_replace(
+              (max by (exported_namespace, exported_pod, UUID, GPU_I_ID) (DCGM_FI_DEV_FB_USED{exported_pod!=""})
+                + max by (exported_namespace, exported_pod, UUID, GPU_I_ID) (DCGM_FI_DEV_FB_FREE{exported_pod!=""})) * 2^20,
+              "namespace", "$1", "exported_namespace", "(.+)"), "pod", "$1", "exported_pod", "(.+)")
+          ) * on (namespace, pod) group_left (installation, session, user, kind, flavor, community, project, accelerator, cluster_queue, local_queue) canfar:session:info
+      - record: canfar:kind:gpu_used
+        expr: sum by (installation, kind) (canfar:session:gpu_used)
+      - record: canfar:kind:gpu_measured
+        expr: sum by (installation, kind) (canfar:session:gpu_measured)
+      - record: canfar:user:gpu_used
+        expr: sum by (installation, user) (canfar:session:gpu_used)
+      - record: canfar:user:gpu_measured
+        expr: sum by (installation, user) (canfar:session:gpu_measured)
+      - record: canfar:community:gpu_used
+        expr: sum by (installation, community) (canfar:session:gpu_used)
+      - record: canfar:community:gpu_measured
+        expr: sum by (installation, community) (canfar:session:gpu_measured)
+      - record: canfar:cluster_queue:gpu_used
+        expr: sum by (installation, cluster_queue) (canfar:session:gpu_used)
+      - record: canfar:cluster_queue:gpu_measured
+        expr: sum by (installation, cluster_queue) (canfar:session:gpu_measured)
+
   # Low-cardinality series, cheap to keep for years and cheap to draw. Home, Sessions and
   # Usage read these. The interval is fixed at 1m: Usage integrates with it.
   - name: canfar-rollups

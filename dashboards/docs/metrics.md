@@ -117,6 +117,8 @@ recorded series and probe series. Sessions reads only recorded series and `kube_
 | `node_uname_info` | node-exporter address to node name | Cluster |
 | `node_vmstat_oom_kill` | kernel OOM kills per node | Cluster |
 | `node_disk_*` | throughput and latency of physical disks | Cluster |
+| `DCGM_FI_PROF_GR_ENGINE_ACTIVE` | share of time a GPU's compute engine was working | Cluster, rules |
+| `DCGM_FI_DEV_FB_USED`, `DCGM_FI_DEV_FB_FREE` | GPU memory used and free, in MiB | Cluster, rules |
 | `kueue_pending_workloads`, `kueue_admitted_active_workloads`, `kueue_admission_*`, `kueue_evicted_workloads_total` | ClusterQueue backlog and admission | Cluster |
 | `kueue_cluster_queue_nominal_quota`, `kueue_cluster_queue_resource_usage` | ClusterQueue quota and use | Cluster |
 | `kueue_local_queue_pending_workloads`, `kueue_local_queue_admitted_active_workloads`, `kueue_local_queue_reserving_active_workloads` | LocalQueue backlog | Health |
@@ -295,6 +297,22 @@ An event up to 5 minutes before the window is counted too.
 
 `/arc` is CephFS mounted by the node, so `/arc` traffic is in none of these series.
 
+### GPU use: group `canfar-gpu`
+
+NVIDIA's DCGM exporter reports each GPU and names the Pod that holds it. One GPU here is
+one GPU that Kubernetes hands out. On keel-prod that is half of an H100.
+
+| Query this | Source | Rollup | Every | Value |
+|---|---|---|---|---|
+| `canfar:session:gpu_used` | `DCGM_FI_PROF_GR_ENGINE_ACTIVE` | `avg_over_time[5m]`, sum per Pod, join; session labels | 1m | GPUs kept busy: `1.5` is one fully busy and one half busy |
+| `canfar:session:gpu_measured` | the same | count per Pod, join | 1m | GPUs the exporter reported on |
+| `canfar:session:gpu_memory_used_bytes` | `DCGM_FI_DEV_FB_USED` | sum per Pod, join | 1m | bytes |
+| `canfar:session:gpu_memory_total_bytes` | `DCGM_FI_DEV_FB_USED`, `DCGM_FI_DEV_FB_FREE` | sum per Pod, join | 1m | bytes |
+| `canfar:<dim>:gpu_used`, `canfar:<dim>:gpu_measured` | the matching `canfar:session:*` | sum by `installation`, `<dim>`, where `<dim>` is `kind`, `user`, `community` or `cluster_queue` | 1m | GPUs |
+
+GPU efficiency is `gpu_used / gpu_measured`. Do not divide by `gpu_requested`: it has older
+history and no gaps, so time without exporter data would count as idle.
+
 ### By kind, user and installation: group `canfar-rollups`
 
 | Query this | Source | Rollup | Every | Value |
@@ -362,7 +380,7 @@ max by (installation, kind, quantile) (last_over_time(canfar:kind:cpu_used_cores
 | Session Drilldown | `canfar-drilldown` | `canfar:session:*` | `kube_pod_*` |
 | Health | `canfar-health` | `canfar:installation:queued_sessions`, `canfar:session:queue_wait_seconds`, `canfar:session:cpu_requested_cores`, `canfar:session:oom_killed` | `kube_pod_*`, `kubelet_volume_stats_*`, `kube_persistentvolumeclaim_*`, `kueue_local_queue_*`, `target_info` |
 | Platform Services | `canfar-services` | none | `kube_deployment_*`, `kube_statefulset_*`, `kube_horizontalpodautoscaler_*`, `kube_pod_*`, `container_*`, `traefik_service_*`, Skaha and Metrics API OTLP series |
-| Cluster | `canfar-cluster` | the [rules of the monitoring stack](#recording-rules-of-the-monitoring-stack) | `kube_node_*`, `kube_pod_*`, `kubelet_running_pods`, `kueue_*`, `node_*` |
+| Cluster | `canfar-cluster` | the [rules of the monitoring stack](#recording-rules-of-the-monitoring-stack) | `kube_node_*`, `kube_pod_*`, `kubelet_running_pods`, `kueue_*`, `node_*`, `DCGM_FI_*` |
 
 To list the series each dashboard reads:
 

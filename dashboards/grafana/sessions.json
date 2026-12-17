@@ -1728,7 +1728,7 @@
       "gridPos": {
         "x": 0,
         "y": 25,
-        "w": 12,
+        "w": 8,
         "h": 9
       },
       "id": 14
@@ -2011,9 +2011,9 @@
         }
       },
       "gridPos": {
-        "x": 12,
+        "x": 8,
         "y": 25,
-        "w": 12,
+        "w": 8,
         "h": 9
       },
       "id": 15
@@ -2117,6 +2117,32 @@
           "instant": true,
           "format": "table",
           "expr": "sum by (kind) (canfar:session:memory_used_bytes{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
+        },
+        {
+          "refId": "H",
+          "legendFormat": "__auto",
+          "editorMode": "code",
+          "range": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "instant": true,
+          "format": "table",
+          "expr": "sum by (kind) (canfar:session:gpu_requested{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
+        },
+        {
+          "refId": "I",
+          "legendFormat": "__auto",
+          "editorMode": "code",
+          "range": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "instant": true,
+          "format": "table",
+          "expr": "sum by (kind) (canfar:session:gpu_used{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
         }
       ],
       "fieldConfig": {
@@ -2140,7 +2166,8 @@
               "type": "auto"
             },
             "filterable": true,
-            "inspect": false
+            "inspect": false,
+            "minWidth": 100
           }
         },
         "overrides": [
@@ -2227,6 +2254,18 @@
                 "value": "bytes"
               }
             ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "GPUs used"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
           }
         ]
       },
@@ -2274,7 +2313,9 @@
               "Value #D": "Cores used",
               "Value #E": "Memory requested",
               "Value #F": "Memory limit",
-              "Value #G": "Memory used"
+              "Value #G": "Memory used",
+              "Value #H": "GPUs requested",
+              "Value #I": "GPUs used"
             },
             "indexByName": {}
           }
@@ -2410,6 +2451,30 @@
           "instant": true,
           "format": "table",
           "expr": "sum by (user) (canfar:session:gpu_requested{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
+        },
+        {
+          "refId": "I",
+          "editorMode": "code",
+          "range": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "instant": true,
+          "format": "table",
+          "expr": "sum by (user) (canfar:session:gpu_used{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
+        },
+        {
+          "refId": "J",
+          "editorMode": "code",
+          "range": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "instant": true,
+          "format": "table",
+          "expr": "sum by (user) (canfar:session:gpu_used{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"}) / sum by (user) (canfar:session:gpu_measured{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
         }
       ],
       "fieldConfig": {
@@ -2433,7 +2498,8 @@
               "type": "auto"
             },
             "filterable": true,
-            "inspect": false
+            "inspect": false,
+            "minWidth": 100
           }
         },
         "overrides": [
@@ -2653,6 +2719,95 @@
                 }
               }
             ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "GPUs used"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "short"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "GPU efficiency"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "max",
+                "value": 1.25
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "red",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 0.25
+                    },
+                    {
+                      "color": "green",
+                      "value": 0.5
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "gradient"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "continuous-RdYlGr"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null",
+                      "result": {
+                        "text": "\u2013",
+                        "color": "transparent",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
@@ -2702,7 +2857,9 @@
               "Value #E": "RAM requested",
               "Value #F": "RAM used",
               "Value #G": "RAM efficiency",
-              "Value #H": "GPUs requested"
+              "Value #H": "GPUs requested",
+              "Value #I": "GPUs used",
+              "Value #J": "GPU efficiency"
             },
             "excludeByName": {
               "Time": true,
@@ -2713,7 +2870,9 @@
               "Time 5": true,
               "Time 6": true,
               "Time 7": true,
-              "Time 8": true
+              "Time 8": true,
+              "Time 9": true,
+              "Time 10": true
             },
             "indexByName": {
               "user": 0,
@@ -2724,7 +2883,9 @@
               "Value #E": 5,
               "Value #F": 6,
               "Value #G": 7,
-              "Value #H": 8
+              "Value #H": 8,
+              "Value #I": 9,
+              "Value #J": 10
             }
           }
         }
@@ -2848,6 +3009,30 @@
           "instant": true,
           "format": "table",
           "expr": "sum by (kind) (canfar:session:gpu_requested{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
+        },
+        {
+          "refId": "I",
+          "editorMode": "code",
+          "range": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "instant": true,
+          "format": "table",
+          "expr": "sum by (kind) (canfar:session:gpu_used{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
+        },
+        {
+          "refId": "J",
+          "editorMode": "code",
+          "range": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "instant": true,
+          "format": "table",
+          "expr": "sum by (kind) (canfar:session:gpu_used{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"}) / sum by (kind) (canfar:session:gpu_measured{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
         }
       ],
       "fieldConfig": {
@@ -2871,7 +3056,8 @@
               "type": "auto"
             },
             "filterable": true,
-            "inspect": false
+            "inspect": false,
+            "minWidth": 100
           }
         },
         "overrides": [
@@ -3091,6 +3277,95 @@
                 }
               }
             ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "GPUs used"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "short"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "GPU efficiency"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "max",
+                "value": 1.25
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "red",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 0.25
+                    },
+                    {
+                      "color": "green",
+                      "value": 0.5
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "gradient"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "continuous-RdYlGr"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null",
+                      "result": {
+                        "text": "\u2013",
+                        "color": "transparent",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
@@ -3140,7 +3415,9 @@
               "Value #E": "RAM requested",
               "Value #F": "RAM used",
               "Value #G": "RAM efficiency",
-              "Value #H": "GPUs requested"
+              "Value #H": "GPUs requested",
+              "Value #I": "GPUs used",
+              "Value #J": "GPU efficiency"
             },
             "excludeByName": {
               "Time": true,
@@ -3151,7 +3428,9 @@
               "Time 5": true,
               "Time 6": true,
               "Time 7": true,
-              "Time 8": true
+              "Time 8": true,
+              "Time 9": true,
+              "Time 10": true
             },
             "indexByName": {
               "kind": 0,
@@ -3162,7 +3441,9 @@
               "Value #E": 5,
               "Value #F": 6,
               "Value #G": 7,
-              "Value #H": 8
+              "Value #H": 8,
+              "Value #I": 9,
+              "Value #J": 10
             }
           }
         }
@@ -3471,7 +3752,7 @@
         {
           "type": "stat",
           "title": "GPUs requested",
-          "description": "GPUs held by running CANFAR sessions. These are GPUs *requested*, not GPU utilisation \u2014 a held GPU may be completely idle. Measuring real GPU usage needs a DCGM exporter, which is not deployed.",
+          "description": "GPUs held by running CANFAR sessions. A held GPU may be idle: GPUs used shows how many were busy.",
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
@@ -3526,17 +3807,17 @@
             "overrides": []
           },
           "gridPos": {
-            "x": 4,
-            "y": 73,
-            "w": 4,
+            "x": 0,
+            "y": 77,
+            "w": 6,
             "h": 5
           },
           "id": 25
         },
         {
-          "type": "timeseries",
-          "title": "GPUs requested by session kind",
-          "description": "Which workload types are holding the GPUs. These are GPUs *requested*, not GPU utilisation \u2014 a held GPU may be completely idle. Measuring real GPU usage needs a DCGM exporter, which is not deployed.",
+          "type": "stat",
+          "title": "GPUs used",
+          "description": "GPUs kept busy by running sessions. A GPU counts as busy for the share of time its compute engine was working, from the NVIDIA exporter.",
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
@@ -3544,37 +3825,39 @@
           "targets": [
             {
               "refId": "A",
-              "legendFormat": "{{kind}}",
+              "legendFormat": "__auto",
               "editorMode": "code",
               "range": true,
               "datasource": {
                 "type": "prometheus",
                 "uid": "__CANFAR_DS_UID__"
               },
-              "expr": "sum by (kind) (canfar:session:gpu_requested{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
+              "expr": "sum(canfar:session:gpu_used{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"}) or vector(0)"
             }
           ],
           "options": {
-            "legend": {
-              "showLegend": true,
-              "displayMode": "table",
-              "placement": "bottom",
+            "colorMode": "none",
+            "graphMode": "area",
+            "justifyMode": "auto",
+            "orientation": "auto",
+            "textMode": "auto",
+            "wideLayout": true,
+            "showPercentChange": false,
+            "percentChangeColorMode": "standard",
+            "reduceOptions": {
               "calcs": [
-                "lastNotNull",
-                "max"
-              ]
-            },
-            "tooltip": {
-              "mode": "multi",
-              "sort": "desc",
-              "hideZeros": false
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
             }
           },
           "fieldConfig": {
             "defaults": {
               "unit": "short",
+              "noValue": "0",
               "color": {
-                "mode": "palette-classic"
+                "mode": "thresholds"
               },
               "thresholds": {
                 "mode": "absolute",
@@ -3585,161 +3868,154 @@
                   }
                 ]
               },
-              "custom": {
-                "drawStyle": "line",
-                "lineInterpolation": "smooth",
-                "lineWidth": 2,
-                "fillOpacity": 15,
-                "gradientMode": "opacity",
-                "showPoints": "never",
-                "pointSize": 5,
-                "spanNulls": false,
-                "insertNulls": false,
-                "axisLabel": "",
-                "axisPlacement": "auto",
-                "axisColorMode": "text",
-                "axisBorderShow": false,
-                "axisCenteredZero": false,
-                "barAlignment": 0,
-                "barWidthFactor": 0.6,
-                "scaleDistribution": {
-                  "type": "linear"
-                },
-                "stacking": {
-                  "group": "A",
-                  "mode": "none"
-                },
-                "hideFrom": {
-                  "legend": false,
-                  "tooltip": false,
-                  "viz": false
-                },
-                "thresholdsStyle": {
-                  "mode": "off"
-                }
-              },
-              "min": 0
+              "decimals": 1
             },
-            "overrides": [
-              {
-                "matcher": {
-                  "id": "byRegexp",
-                  "options": "^notebook( requested)?$"
-                },
-                "properties": [
+            "overrides": []
+          },
+          "gridPos": {
+            "x": 6,
+            "y": 77,
+            "w": 6,
+            "h": 5
+          },
+          "id": 61
+        },
+        {
+          "type": "stat",
+          "title": "GPU efficiency",
+          "description": "Busy share of the GPUs that running sessions hold.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "legendFormat": "__auto",
+              "editorMode": "code",
+              "range": true,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "__CANFAR_DS_UID__"
+              },
+              "expr": "sum(canfar:session:gpu_used{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"}) / sum(canfar:session:gpu_measured{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
+            }
+          ],
+          "options": {
+            "colorMode": "none",
+            "graphMode": "area",
+            "justifyMode": "auto",
+            "orientation": "auto",
+            "textMode": "auto",
+            "wideLayout": true,
+            "showPercentChange": false,
+            "percentChangeColorMode": "standard",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            }
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percentunit",
+              "noValue": "None held",
+              "color": {
+                "mode": "thresholds"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
                   {
-                    "id": "color",
-                    "value": {
-                      "mode": "fixed",
-                      "fixedColor": "#0072B2"
-                    }
+                    "color": "text",
+                    "value": null
                   }
                 ]
               },
-              {
-                "matcher": {
-                  "id": "byRegexp",
-                  "options": "^desktop( requested)?$"
-                },
-                "properties": [
-                  {
-                    "id": "color",
-                    "value": {
-                      "mode": "fixed",
-                      "fixedColor": "#E69F00"
-                    }
-                  }
-                ]
-              },
-              {
-                "matcher": {
-                  "id": "byRegexp",
-                  "options": "^headless( requested)?$"
-                },
-                "properties": [
-                  {
-                    "id": "color",
-                    "value": {
-                      "mode": "fixed",
-                      "fixedColor": "#009E73"
-                    }
-                  }
-                ]
-              },
-              {
-                "matcher": {
-                  "id": "byRegexp",
-                  "options": "^carta( requested)?$"
-                },
-                "properties": [
-                  {
-                    "id": "color",
-                    "value": {
-                      "mode": "fixed",
-                      "fixedColor": "#CC79A7"
-                    }
-                  }
-                ]
-              },
-              {
-                "matcher": {
-                  "id": "byRegexp",
-                  "options": "^firefly( requested)?$"
-                },
-                "properties": [
-                  {
-                    "id": "color",
-                    "value": {
-                      "mode": "fixed",
-                      "fixedColor": "#D55E00"
-                    }
-                  }
-                ]
-              },
-              {
-                "matcher": {
-                  "id": "byRegexp",
-                  "options": "^contributed( requested)?$"
-                },
-                "properties": [
-                  {
-                    "id": "color",
-                    "value": {
-                      "mode": "fixed",
-                      "fixedColor": "#56B4E9"
-                    }
-                  }
-                ]
-              },
-              {
-                "matcher": {
-                  "id": "byRegexp",
-                  "options": "^desktop\\-app( requested)?$"
-                },
-                "properties": [
-                  {
-                    "id": "color",
-                    "value": {
-                      "mode": "fixed",
-                      "fixedColor": "#F0E442"
-                    }
-                  }
-                ]
-              }
-            ]
+              "decimals": 0
+            },
+            "overrides": []
           },
           "gridPos": {
             "x": 12,
-            "y": 73,
-            "w": 12,
-            "h": 10
+            "y": 77,
+            "w": 6,
+            "h": 5
           },
-          "id": 26
+          "id": 62
+        },
+        {
+          "type": "stat",
+          "title": "GPU memory used",
+          "description": "Share of the memory on held GPUs that is in use.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "legendFormat": "__auto",
+              "editorMode": "code",
+              "range": true,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "__CANFAR_DS_UID__"
+              },
+              "expr": "sum(canfar:session:gpu_memory_used_bytes{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"}) / sum(canfar:session:gpu_memory_total_bytes{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
+            }
+          ],
+          "options": {
+            "colorMode": "none",
+            "graphMode": "area",
+            "justifyMode": "auto",
+            "orientation": "auto",
+            "textMode": "auto",
+            "wideLayout": true,
+            "showPercentChange": false,
+            "percentChangeColorMode": "standard",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            }
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percentunit",
+              "noValue": "None held",
+              "color": {
+                "mode": "thresholds"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "text",
+                    "value": null
+                  }
+                ]
+              },
+              "decimals": 0
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "x": 18,
+            "y": 77,
+            "w": 6,
+            "h": 5
+          },
+          "id": 63
         },
         {
           "type": "timeseries",
           "title": "GPUs requested by user",
-          "description": "Top 10 users by GPUs held. These are GPUs *requested*, not GPU utilisation \u2014 a held GPU may be completely idle. Measuring real GPU usage needs a DCGM exporter, which is not deployed.",
+          "description": "The ten users holding the most GPUs. GPU efficiency by user shows whether they are busy.",
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
@@ -3827,11 +4103,109 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 78,
+            "y": 82,
             "w": 12,
-            "h": 5
+            "h": 9
           },
           "id": 27
+        },
+        {
+          "type": "timeseries",
+          "title": "GPU efficiency by user",
+          "description": "Busy share of the GPUs held by the ten users holding the most.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "legendFormat": "{{user}}",
+              "editorMode": "code",
+              "range": true,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "__CANFAR_DS_UID__"
+              },
+              "expr": "sum by (user) (canfar:session:gpu_used{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"}) / sum by (user) (canfar:session:gpu_measured{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})\n  and on (user) topk(10, sum by (user) (canfar:session:gpu_requested{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"}) > 0)"
+            }
+          ],
+          "options": {
+            "legend": {
+              "showLegend": true,
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull",
+                "max"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc",
+              "hideZeros": false
+            }
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percentunit",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "text",
+                    "value": null
+                  }
+                ]
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineInterpolation": "smooth",
+                "lineWidth": 2,
+                "fillOpacity": 15,
+                "gradientMode": "opacity",
+                "showPoints": "never",
+                "pointSize": 5,
+                "spanNulls": false,
+                "insertNulls": false,
+                "axisLabel": "",
+                "axisPlacement": "auto",
+                "axisColorMode": "text",
+                "axisBorderShow": false,
+                "axisCenteredZero": false,
+                "barAlignment": 0,
+                "barWidthFactor": 0.6,
+                "scaleDistribution": {
+                  "type": "linear"
+                },
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                },
+                "hideFrom": {
+                  "legend": false,
+                  "tooltip": false,
+                  "viz": false
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "min": 0,
+              "max": 1
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "x": 12,
+            "y": 82,
+            "w": 12,
+            "h": 9
+          },
+          "id": 64
         }
       ],
       "datasource": {
@@ -3919,7 +4293,7 @@
           "gridPos": {
             "x": 0,
             "y": 74,
-            "w": 12,
+            "w": 8,
             "h": 4
           },
           "id": 29
@@ -3990,12 +4364,85 @@
             }
           },
           "gridPos": {
-            "x": 12,
+            "x": 8,
             "y": 74,
-            "w": 12,
+            "w": 8,
             "h": 4
           },
           "id": 30
+        },
+        {
+          "type": "stat",
+          "title": "Low-GPU sessions",
+          "description": "Running sessions that keep their GPUs busy less than $low_efficiency_threshold of the time.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "legendFormat": "__auto",
+              "editorMode": "code",
+              "range": true,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "__CANFAR_DS_UID__"
+              },
+              "expr": "count(\n  canfar:session:gpu_used{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"}\n    / on (namespace, pod) canfar:session:gpu_measured{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"}\n  < $low_efficiency_threshold\n) or vector(0)"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 1
+                  },
+                  {
+                    "color": "red",
+                    "value": 10
+                  }
+                ]
+              },
+              "color": {
+                "mode": "thresholds"
+              },
+              "noValue": "0"
+            },
+            "overrides": []
+          },
+          "options": {
+            "colorMode": "value",
+            "graphMode": "area",
+            "justifyMode": "auto",
+            "orientation": "auto",
+            "textMode": "auto",
+            "wideLayout": true,
+            "showPercentChange": false,
+            "percentChangeColorMode": "standard",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            }
+          },
+          "gridPos": {
+            "x": 16,
+            "y": 74,
+            "w": 8,
+            "h": 4
+          },
+          "id": 65
         }
       ],
       "datasource": {
@@ -4594,6 +5041,30 @@
               "instant": true,
               "format": "table",
               "expr": "sum by (user) (canfar:session:gpu_requested{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
+            },
+            {
+              "refId": "I",
+              "editorMode": "code",
+              "range": false,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "__CANFAR_DS_UID__"
+              },
+              "instant": true,
+              "format": "table",
+              "expr": "sum by (user) (canfar:session:gpu_used{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
+            },
+            {
+              "refId": "J",
+              "editorMode": "code",
+              "range": false,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "__CANFAR_DS_UID__"
+              },
+              "instant": true,
+              "format": "table",
+              "expr": "sum by (user) (canfar:session:gpu_used{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"}) / sum by (user) (canfar:session:gpu_measured{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
             }
           ],
           "fieldConfig": {
@@ -4617,7 +5088,8 @@
                   "type": "auto"
                 },
                 "filterable": true,
-                "inspect": false
+                "inspect": false,
+                "minWidth": 100
               }
             },
             "overrides": [
@@ -4837,6 +5309,95 @@
                     }
                   }
                 ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "GPUs used"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "short"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 2
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "GPU efficiency"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "percentunit"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 0
+                  },
+                  {
+                    "id": "max",
+                    "value": 1.25
+                  },
+                  {
+                    "id": "min",
+                    "value": 0
+                  },
+                  {
+                    "id": "thresholds",
+                    "value": {
+                      "mode": "absolute",
+                      "steps": [
+                        {
+                          "color": "red",
+                          "value": null
+                        },
+                        {
+                          "color": "orange",
+                          "value": 0.25
+                        },
+                        {
+                          "color": "green",
+                          "value": 0.5
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "id": "custom.cellOptions",
+                    "value": {
+                      "type": "color-background",
+                      "mode": "gradient"
+                    }
+                  },
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "continuous-RdYlGr"
+                    }
+                  },
+                  {
+                    "id": "mappings",
+                    "value": [
+                      {
+                        "type": "special",
+                        "options": {
+                          "match": "null",
+                          "result": {
+                            "text": "\u2013",
+                            "color": "transparent",
+                            "index": 0
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           },
@@ -4886,7 +5447,9 @@
                   "Value #E": "RAM requested",
                   "Value #F": "RAM used",
                   "Value #G": "RAM efficiency",
-                  "Value #H": "GPUs requested"
+                  "Value #H": "GPUs requested",
+                  "Value #I": "GPUs used",
+                  "Value #J": "GPU efficiency"
                 },
                 "excludeByName": {
                   "Time": true,
@@ -4897,7 +5460,9 @@
                   "Time 5": true,
                   "Time 6": true,
                   "Time 7": true,
-                  "Time 8": true
+                  "Time 8": true,
+                  "Time 9": true,
+                  "Time 10": true
                 },
                 "indexByName": {
                   "user": 0,
@@ -4908,7 +5473,9 @@
                   "Value #E": 5,
                   "Value #F": 6,
                   "Value #G": 7,
-                  "Value #H": 8
+                  "Value #H": 8,
+                  "Value #I": 9,
+                  "Value #J": 10
                 }
               }
             }
@@ -5315,6 +5882,32 @@
               "format": "table",
               "legendFormat": "{{community}}",
               "expr": "sum by (community) (canfar:session:gpu_requested{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
+            },
+            {
+              "refId": "I",
+              "editorMode": "code",
+              "range": false,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "__CANFAR_DS_UID__"
+              },
+              "instant": true,
+              "format": "table",
+              "legendFormat": "{{community}}",
+              "expr": "sum by (community) (canfar:session:gpu_used{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
+            },
+            {
+              "refId": "J",
+              "editorMode": "code",
+              "range": false,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "__CANFAR_DS_UID__"
+              },
+              "instant": true,
+              "format": "table",
+              "legendFormat": "{{community}}",
+              "expr": "sum by (community) (canfar:session:gpu_used{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"}) / sum by (community) (canfar:session:gpu_measured{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
             }
           ],
           "fieldConfig": {
@@ -5338,7 +5931,8 @@
                   "type": "auto"
                 },
                 "filterable": true,
-                "inspect": false
+                "inspect": false,
+                "minWidth": 100
               }
             },
             "overrides": [
@@ -5540,6 +6134,95 @@
                     }
                   }
                 ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "GPUs used"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "short"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 2
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "GPU efficiency"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "percentunit"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 0
+                  },
+                  {
+                    "id": "max",
+                    "value": 1.25
+                  },
+                  {
+                    "id": "min",
+                    "value": 0
+                  },
+                  {
+                    "id": "thresholds",
+                    "value": {
+                      "mode": "absolute",
+                      "steps": [
+                        {
+                          "color": "red",
+                          "value": null
+                        },
+                        {
+                          "color": "orange",
+                          "value": 0.25
+                        },
+                        {
+                          "color": "green",
+                          "value": 0.5
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "id": "custom.cellOptions",
+                    "value": {
+                      "type": "color-background",
+                      "mode": "gradient"
+                    }
+                  },
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "continuous-RdYlGr"
+                    }
+                  },
+                  {
+                    "id": "mappings",
+                    "value": [
+                      {
+                        "type": "special",
+                        "options": {
+                          "match": "null",
+                          "result": {
+                            "text": "\u2013",
+                            "color": "transparent",
+                            "index": 0
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           },
@@ -5589,7 +6272,9 @@
                   "Value #F": "RAM used",
                   "Value #G": "RAM efficiency",
                   "Value #H": "GPUs requested",
-                  "community": "Community"
+                  "community": "Community",
+                  "Value #I": "GPUs used",
+                  "Value #J": "GPU efficiency"
                 },
                 "excludeByName": {
                   "Time": true,
@@ -5600,7 +6285,9 @@
                   "Time 5": true,
                   "Time 6": true,
                   "Time 7": true,
-                  "Time 8": true
+                  "Time 8": true,
+                  "Time 9": true,
+                  "Time 10": true
                 },
                 "indexByName": {
                   "Value #A": 1,
@@ -5611,7 +6298,9 @@
                   "Value #F": 6,
                   "Value #G": 7,
                   "Value #H": 8,
-                  "community": 0
+                  "community": 0,
+                  "Value #I": 9,
+                  "Value #J": 10
                 }
               }
             }
@@ -5854,6 +6543,32 @@
               "format": "table",
               "legendFormat": "{{project}}",
               "expr": "sum by (project) (canfar:session:gpu_requested{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
+            },
+            {
+              "refId": "I",
+              "editorMode": "code",
+              "range": false,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "__CANFAR_DS_UID__"
+              },
+              "instant": true,
+              "format": "table",
+              "legendFormat": "{{project}}",
+              "expr": "sum by (project) (canfar:session:gpu_used{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
+            },
+            {
+              "refId": "J",
+              "editorMode": "code",
+              "range": false,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "__CANFAR_DS_UID__"
+              },
+              "instant": true,
+              "format": "table",
+              "legendFormat": "{{project}}",
+              "expr": "sum by (project) (canfar:session:gpu_used{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"}) / sum by (project) (canfar:session:gpu_measured{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
             }
           ],
           "fieldConfig": {
@@ -5877,7 +6592,8 @@
                   "type": "auto"
                 },
                 "filterable": true,
-                "inspect": false
+                "inspect": false,
+                "minWidth": 100
               }
             },
             "overrides": [
@@ -6079,6 +6795,95 @@
                     }
                   }
                 ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "GPUs used"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "short"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 2
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "GPU efficiency"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "percentunit"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 0
+                  },
+                  {
+                    "id": "max",
+                    "value": 1.25
+                  },
+                  {
+                    "id": "min",
+                    "value": 0
+                  },
+                  {
+                    "id": "thresholds",
+                    "value": {
+                      "mode": "absolute",
+                      "steps": [
+                        {
+                          "color": "red",
+                          "value": null
+                        },
+                        {
+                          "color": "orange",
+                          "value": 0.25
+                        },
+                        {
+                          "color": "green",
+                          "value": 0.5
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "id": "custom.cellOptions",
+                    "value": {
+                      "type": "color-background",
+                      "mode": "gradient"
+                    }
+                  },
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "continuous-RdYlGr"
+                    }
+                  },
+                  {
+                    "id": "mappings",
+                    "value": [
+                      {
+                        "type": "special",
+                        "options": {
+                          "match": "null",
+                          "result": {
+                            "text": "\u2013",
+                            "color": "transparent",
+                            "index": 0
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           },
@@ -6128,7 +6933,9 @@
                   "Value #F": "RAM used",
                   "Value #G": "RAM efficiency",
                   "Value #H": "GPUs requested",
-                  "project": "Project"
+                  "project": "Project",
+                  "Value #I": "GPUs used",
+                  "Value #J": "GPU efficiency"
                 },
                 "excludeByName": {
                   "Time": true,
@@ -6139,7 +6946,9 @@
                   "Time 5": true,
                   "Time 6": true,
                   "Time 7": true,
-                  "Time 8": true
+                  "Time 8": true,
+                  "Time 9": true,
+                  "Time 10": true
                 },
                 "indexByName": {
                   "Value #A": 1,
@@ -6150,7 +6959,9 @@
                   "Value #F": 6,
                   "Value #G": 7,
                   "Value #H": 8,
-                  "project": 0
+                  "project": 0,
+                  "Value #I": 9,
+                  "Value #J": 10
                 }
               }
             }
@@ -6393,6 +7204,32 @@
               "format": "table",
               "legendFormat": "{{cluster_queue}}",
               "expr": "sum by (cluster_queue) (canfar:session:gpu_requested{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
+            },
+            {
+              "refId": "I",
+              "editorMode": "code",
+              "range": false,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "__CANFAR_DS_UID__"
+              },
+              "instant": true,
+              "format": "table",
+              "legendFormat": "{{cluster_queue}}",
+              "expr": "sum by (cluster_queue) (canfar:session:gpu_used{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
+            },
+            {
+              "refId": "J",
+              "editorMode": "code",
+              "range": false,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "__CANFAR_DS_UID__"
+              },
+              "instant": true,
+              "format": "table",
+              "legendFormat": "{{cluster_queue}}",
+              "expr": "sum by (cluster_queue) (canfar:session:gpu_used{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"}) / sum by (cluster_queue) (canfar:session:gpu_measured{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
             }
           ],
           "fieldConfig": {
@@ -6416,7 +7253,8 @@
                   "type": "auto"
                 },
                 "filterable": true,
-                "inspect": false
+                "inspect": false,
+                "minWidth": 100
               }
             },
             "overrides": [
@@ -6618,6 +7456,95 @@
                     }
                   }
                 ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "GPUs used"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "short"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 2
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "GPU efficiency"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "percentunit"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 0
+                  },
+                  {
+                    "id": "max",
+                    "value": 1.25
+                  },
+                  {
+                    "id": "min",
+                    "value": 0
+                  },
+                  {
+                    "id": "thresholds",
+                    "value": {
+                      "mode": "absolute",
+                      "steps": [
+                        {
+                          "color": "red",
+                          "value": null
+                        },
+                        {
+                          "color": "orange",
+                          "value": 0.25
+                        },
+                        {
+                          "color": "green",
+                          "value": 0.5
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "id": "custom.cellOptions",
+                    "value": {
+                      "type": "color-background",
+                      "mode": "gradient"
+                    }
+                  },
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "continuous-RdYlGr"
+                    }
+                  },
+                  {
+                    "id": "mappings",
+                    "value": [
+                      {
+                        "type": "special",
+                        "options": {
+                          "match": "null",
+                          "result": {
+                            "text": "\u2013",
+                            "color": "transparent",
+                            "index": 0
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           },
@@ -6667,7 +7594,9 @@
                   "Value #F": "RAM used",
                   "Value #G": "RAM efficiency",
                   "Value #H": "GPUs requested",
-                  "cluster_queue": "ClusterQueue"
+                  "cluster_queue": "ClusterQueue",
+                  "Value #I": "GPUs used",
+                  "Value #J": "GPU efficiency"
                 },
                 "excludeByName": {
                   "Time": true,
@@ -6678,7 +7607,9 @@
                   "Time 5": true,
                   "Time 6": true,
                   "Time 7": true,
-                  "Time 8": true
+                  "Time 8": true,
+                  "Time 9": true,
+                  "Time 10": true
                 },
                 "indexByName": {
                   "Value #A": 1,
@@ -6689,7 +7620,9 @@
                   "Value #F": 6,
                   "Value #G": 7,
                   "Value #H": 8,
-                  "cluster_queue": 0
+                  "cluster_queue": 0,
+                  "Value #I": 9,
+                  "Value #J": 10
                 }
               }
             }
@@ -6914,6 +7847,280 @@
         "h": 1
       },
       "id": 56
+    },
+    {
+      "type": "timeseries",
+      "title": "GPUs held by kind",
+      "description": "GPUs requested by each kind of running session, and how many of them were busy. A GPU counts as busy for the share of time its compute engine was working, from the NVIDIA exporter.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "legendFormat": "{{kind}} requested",
+          "editorMode": "code",
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "expr": "sum by (kind) (canfar:session:gpu_requested{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"}) > 0"
+        },
+        {
+          "refId": "B",
+          "legendFormat": "used",
+          "editorMode": "code",
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "expr": "sum(canfar:session:gpu_used{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\"})"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "gradientMode": "opacity",
+            "showPoints": "never",
+            "pointSize": 5,
+            "spanNulls": false,
+            "insertNulls": false,
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "axisColorMode": "text",
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "A"
+            },
+            "properties": [
+              {
+                "id": "custom.stacking",
+                "value": {
+                  "group": "A",
+                  "mode": "normal"
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 35
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^notebook( requested)?$"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#0072B2"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^desktop( requested)?$"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#E69F00"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^headless( requested)?$"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#009E73"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^carta( requested)?$"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#CC79A7"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^firefly( requested)?$"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#D55E00"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^contributed( requested)?$"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#56B4E9"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^desktop\\-app( requested)?$"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#F0E442"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "limit"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#8E8E8E"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    10
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "used"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "text"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "mean"
+          ],
+          "sortBy": "Mean",
+          "sortDesc": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc",
+          "hideZeros": false
+        }
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 25,
+        "w": 8,
+        "h": 9
+      },
+      "id": 60
     }
   ]
 }

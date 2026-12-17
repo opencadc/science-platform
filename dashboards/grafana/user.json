@@ -121,7 +121,7 @@
         "x": 0,
         "y": 1,
         "w": 4,
-        "h": 4
+        "h": 3
       }
     },
     {
@@ -187,7 +187,7 @@
         "x": 4,
         "y": 1,
         "w": 4,
-        "h": 4
+        "h": 3
       }
     },
     {
@@ -268,7 +268,7 @@
         "x": 8,
         "y": 1,
         "w": 4,
-        "h": 4
+        "h": 3
       }
     },
     {
@@ -331,10 +331,10 @@
         "uid": "__CANFAR_DS_UID__"
       },
       "gridPos": {
-        "x": 12,
-        "y": 1,
-        "w": 4,
-        "h": 4
+        "x": 0,
+        "y": 4,
+        "w": 8,
+        "h": 3
       }
     },
     {
@@ -412,15 +412,15 @@
         "uid": "__CANFAR_DS_UID__"
       },
       "gridPos": {
-        "x": 16,
-        "y": 1,
-        "w": 4,
-        "h": 4
+        "x": 8,
+        "y": 4,
+        "w": 8,
+        "h": 3
       }
     },
     {
       "type": "stat",
-      "title": "GPU-hours",
+      "title": "GPU-hours held",
       "description": "GPUs requested by this user's sessions, integrated over the range.",
       "targets": [
         {
@@ -478,10 +478,10 @@
         "uid": "__CANFAR_DS_UID__"
       },
       "gridPos": {
-        "x": 20,
+        "x": 12,
         "y": 1,
         "w": 4,
-        "h": 4
+        "h": 3
       }
     },
     {
@@ -544,10 +544,10 @@
         "uid": "__CANFAR_DS_UID__"
       },
       "gridPos": {
-        "x": 0,
-        "y": 5,
-        "w": 4,
-        "h": 4
+        "x": 16,
+        "y": 4,
+        "w": 8,
+        "h": 3
       }
     },
     {
@@ -610,10 +610,10 @@
         "uid": "__CANFAR_DS_UID__"
       },
       "gridPos": {
-        "x": 4,
-        "y": 5,
-        "w": 5,
-        "h": 4
+        "x": 0,
+        "y": 7,
+        "w": 6,
+        "h": 3
       }
     },
     {
@@ -676,10 +676,10 @@
         "uid": "__CANFAR_DS_UID__"
       },
       "gridPos": {
-        "x": 9,
-        "y": 5,
-        "w": 5,
-        "h": 4
+        "x": 6,
+        "y": 7,
+        "w": 6,
+        "h": 3
       }
     },
     {
@@ -742,10 +742,10 @@
         "uid": "__CANFAR_DS_UID__"
       },
       "gridPos": {
-        "x": 14,
-        "y": 5,
-        "w": 5,
-        "h": 4
+        "x": 12,
+        "y": 7,
+        "w": 6,
+        "h": 3
       }
     },
     {
@@ -808,10 +808,10 @@
         "uid": "__CANFAR_DS_UID__"
       },
       "gridPos": {
-        "x": 19,
-        "y": 5,
-        "w": 5,
-        "h": 4
+        "x": 18,
+        "y": 7,
+        "w": 6,
+        "h": 3
       }
     },
     {
@@ -821,7 +821,7 @@
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 9,
+        "y": 10,
         "w": 24,
         "h": 1
       },
@@ -900,7 +900,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 10,
+        "y": 11,
         "w": 8,
         "h": 8
       }
@@ -965,7 +965,7 @@
       },
       "gridPos": {
         "x": 8,
-        "y": 10,
+        "y": 11,
         "w": 8,
         "h": 8
       }
@@ -973,7 +973,7 @@
     {
       "type": "timeseries",
       "title": "Sessions and GPU-hours per day",
-      "description": "Distinct sessions seen each day, and GPU-hours held.",
+      "description": "Distinct sessions seen each day, with the GPU-hours held and the GPU-hours that did work.",
       "interval": "1d",
       "timeFrom": "7d",
       "hideTimeOverride": true,
@@ -993,7 +993,19 @@
         {
           "refId": "B",
           "expr": "sum(sum_over_time(canfar:user:gpu_requested{installation=~\"$installation\", user=\"$username\"}[$__interval] offset -$__interval)) / 60",
-          "legendFormat": "GPU-hours",
+          "legendFormat": "GPU-hours held",
+          "editorMode": "code",
+          "range": true,
+          "instant": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          }
+        },
+        {
+          "refId": "C",
+          "expr": "sum(sum_over_time(canfar:user:gpu_used{installation=~\"$installation\", user=\"$username\"}[$__interval] offset -$__interval)) / 60",
+          "legendFormat": "GPU-hours used",
           "editorMode": "code",
           "range": true,
           "instant": false,
@@ -1042,7 +1054,7 @@
       },
       "gridPos": {
         "x": 16,
-        "y": 10,
+        "y": 11,
         "w": 8,
         "h": 8
       }
@@ -1213,7 +1225,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 18,
+        "y": 19,
         "w": 24,
         "h": 8
       }
@@ -1314,7 +1326,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 26,
+        "y": 27,
         "w": 24,
         "h": 8
       }
@@ -1326,7 +1338,7 @@
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 34,
+        "y": 35,
         "w": 24,
         "h": 1
       },
@@ -1717,7 +1729,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 35,
+        "y": 36,
         "w": 24,
         "h": 10
       }
@@ -1729,7 +1741,7 @@
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 45,
+        "y": 46,
         "w": 24,
         "h": 1
       },
@@ -1772,7 +1784,19 @@
         {
           "refId": "C",
           "expr": "sum(sum_over_time(canfar:user:gpu_requested{installation=~\"$installation\", user=\"$username\"}[1d] offset -1d)) / 60",
-          "legendFormat": "GPU-hours",
+          "legendFormat": "GPU-hours held",
+          "editorMode": "code",
+          "range": true,
+          "instant": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          }
+        },
+        {
+          "refId": "D",
+          "expr": "sum(sum_over_time(canfar:user:gpu_used{installation=~\"$installation\", user=\"$username\"}[1d] offset -1d)) / 60",
+          "legendFormat": "GPU-hours used",
           "editorMode": "code",
           "range": true,
           "instant": false,
@@ -1818,7 +1842,13 @@
                   "sum"
                 ]
               },
-              "GPU-hours": {
+              "GPU-hours held": {
+                "operation": "aggregate",
+                "aggregations": [
+                  "sum"
+                ]
+              },
+              "GPU-hours used": {
                 "operation": "aggregate",
                 "aggregations": [
                   "sum"
@@ -1834,7 +1864,8 @@
               "Time": "Month",
               "Core-hours held (sum)": "Core-hours held",
               "Core-hours used (sum)": "Core-hours used",
-              "GPU-hours (sum)": "GPU-hours"
+              "GPU-hours held (sum)": "GPU-hours held",
+              "GPU-hours used (sum)": "GPU-hours used"
             }
           }
         }
@@ -1879,7 +1910,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 46,
+        "y": 47,
         "w": 24,
         "h": 8
       }
@@ -1891,7 +1922,7 @@
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 54,
+        "y": 55,
         "w": 24,
         "h": 1
       },
@@ -2071,6 +2102,32 @@
             "uid": "__CANFAR_DS_UID__"
           },
           "format": "table"
+        },
+        {
+          "refId": "N",
+          "expr": "sum by (session) (sum_over_time(canfar:session:gpu_used{installation=~\"$installation\", user=\"$username\", session!=\"\"}[$__range])) / sum by (session) (sum_over_time(canfar:session:gpu_measured{installation=~\"$installation\", user=\"$username\", session!=\"\"}[$__range]))",
+          "legendFormat": "__auto",
+          "editorMode": "code",
+          "range": false,
+          "instant": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "format": "table"
+        },
+        {
+          "refId": "O",
+          "expr": "sum by (session) (max by (session, kind) (max_over_time(canfar:session:gpu_memory_used_bytes{installation=~\"$installation\", user=\"$username\", session!=\"\"}[$__range])))",
+          "legendFormat": "__auto",
+          "editorMode": "code",
+          "range": false,
+          "instant": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "format": "table"
         }
       ],
       "transformations": [
@@ -2100,7 +2157,9 @@
               "Time 13": true,
               "Time": true,
               "Value #C": true,
-              "Value #J": true
+              "Value #J": true,
+              "Time 14": true,
+              "Time 15": true
             },
             "renameByName": {
               "session": "Session",
@@ -2118,7 +2177,9 @@
               "Value #K": "Network in",
               "Value #L": "Network out",
               "Value #M": "Disk written",
-              "pod": "Pod"
+              "pod": "Pod",
+              "Value #N": "GPU use (avg)",
+              "Value #O": "GPU memory used (peak)"
             },
             "indexByName": {
               "session": 0,
@@ -2133,10 +2194,12 @@
               "Value #G": 9,
               "Value #H": 10,
               "Value #I": 11,
-              "Value #K": 12,
-              "Value #L": 13,
-              "Value #M": 14,
-              "pod": 15
+              "Value #K": 14,
+              "Value #L": 15,
+              "Value #M": 16,
+              "pod": 17,
+              "Value #N": 12,
+              "Value #O": 13
             }
           }
         },
@@ -2430,6 +2493,34 @@
                 "value": "bytes"
               }
             ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "GPU use (avg)"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "GPU memory used (peak)"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              }
+            ]
           }
         ]
       },
@@ -2459,9 +2550,157 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 55,
+        "y": 56,
         "w": 24,
         "h": 14
+      }
+    },
+    {
+      "type": "stat",
+      "title": "GPU-hours used",
+      "description": "GPU time that did work in this user's sessions. A GPU counts as busy for the share of time its compute engine was working, from the NVIDIA exporter. From the canfar:* rollups (one sample a minute), so it covers only the time since the GPU rules were deployed.",
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(sum(sum_over_time(canfar:user:gpu_used{installation=~\"$installation\", user=\"$username\"}[$__range])) / 60) or vector(0)",
+          "legendFormat": "__auto",
+          "editorMode": "code",
+          "range": false,
+          "instant": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: GPU-h",
+          "decimals": 1,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "id": 25,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 1,
+        "w": 4,
+        "h": 3
+      }
+    },
+    {
+      "type": "stat",
+      "title": "GPU efficiency",
+      "description": "Busy share of the GPUs this user held, over the range. From the canfar:* rollups (one sample a minute), so it covers only the time since the GPU rules were deployed.",
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(sum(sum_over_time(canfar:user:gpu_used{installation=~\"$installation\", user=\"$username\"}[$__range])) / 60) / (sum(sum_over_time(canfar:user:gpu_measured{installation=~\"$installation\", user=\"$username\"}[$__range])) / 60 > 0)",
+          "legendFormat": "__auto",
+          "editorMode": "code",
+          "range": false,
+          "instant": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "decimals": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 0
+              },
+              {
+                "color": "orange",
+                "value": 0.25
+              },
+              {
+                "color": "yellow",
+                "value": 0.5
+              },
+              {
+                "color": "green",
+                "value": 0.75
+              }
+            ]
+          },
+          "noValue": "None held"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "id": 26,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "gridPos": {
+        "x": 20,
+        "y": 1,
+        "w": 4,
+        "h": 3
       }
     }
   ],
