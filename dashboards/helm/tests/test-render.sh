@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Render checks for the canfar-dashboards chart.
+# Render checks for the dashboards chart.
 set -euo pipefail
 
 chart_dir="${1:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"

@@ -8,7 +8,7 @@
 {{- end }}
 
 {{- define "canfar-dashboards.labels" -}}
-helm.sh/chart: {{ printf "canfar-dashboards-%s" .Chart.Version | trunc 63 | trimSuffix "-" }}
+helm.sh/chart: {{ printf "dashboards-%s" .Chart.Version | trunc 63 | trimSuffix "-" }}
 app.kubernetes.io/name: canfar-dashboards
 app.kubernetes.io/instance: {{ .Release.Name }}
 app.kubernetes.io/managed-by: {{ .Release.Service }}

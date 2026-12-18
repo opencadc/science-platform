@@ -2,6 +2,8 @@
 set -euo pipefail
 
 chart_dir="${1:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
+# Chart.lock is not committed. One left from an older checkout can pin a dashboards version that is gone.
+rm -f "${chart_dir}/Chart.lock"
 
 metrics_required_args=(
     --set metrics.clusterName=prod-cluster
@@ -525,7 +527,7 @@ for key in OTEL_RESOURCE_ATTRIBUTES METRICS_OTEL__SERVICE_NAME METRICS_OTEL__KUB
         --set "metrics.env.${key}=typed"
 done
 
-# The canfar-dashboards chart (dashboards/helm, with its own tests) renders through the
+# The dashboards chart (dashboards/helm, with its own tests) renders through the
 # grafanaDashboards alias only when enabled, into the configured namespace.
 render_dashboards() {
     helm template dashboards-test "${chart_dir}" \

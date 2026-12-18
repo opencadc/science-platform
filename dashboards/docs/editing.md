@@ -129,6 +129,30 @@ their uids, folders, namespaces and object names. It fails when a dashboard is t
 `kubectl apply`. It also checks that the render fails for a namespace claimed twice, a
 missing `rules.mimirAddress`, rules without installations, and an unknown setting.
 
+## Release a change
+
+Release Please versions the dashboards on their own, apart from Skaha and the Metrics API.
+The commit type decides what it does:
+
+| Commit type | Next version |
+|---|---|
+| `feat`, `fix`, `perf`, `revert`, `deps`, `docs`, `refactor`, `style` | `0.1.1` to `0.1.2` |
+| any type with `!`, such as `feat(dashboards)!:` | `0.1.1` to `0.2.0` |
+| `chore`, `test`, `ci`, `build` | no release |
+
+A commit that changes only `docs/` or `helm/tests/` makes no release.
+
+1. Merge your pull request to `main`. Release Please opens or updates a pull request named
+   `chore(main): release dashboards <version>`.
+2. Merge that pull request. Release Please creates the tag `dashboards-v<version>` and the
+   GitHub release `dashboards: v<version>`. CI then publishes the chart to
+   `oci://images.opencadc.org/platform/dashboards`.
+
+Do not change `version` or `appVersion` in `helm/Chart.yaml`. Release Please sets both.
+
+The Skaha chart takes the dashboards from its own checkout. An installation that gets them
+through the Skaha chart sees your change after the next release of that chart.
+
 ## Rules for queries
 
 - **Read a rollup, not raw series.** A panel that aggregates sessions reads `canfar:*`

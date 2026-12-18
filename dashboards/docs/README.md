@@ -10,11 +10,11 @@ Helm chart:
 |---|---|
 | [`../grafana`](../grafana) | the dashboards, as plain Grafana JSON |
 | [`../mimir/rules.yaml`](../mimir/rules.yaml) | the recording rules |
-| [`../helm`](../helm) | the `canfar-dashboards` chart. It turns each dashboard into a ConfigMap for the Grafana sidecar and syncs the rules to the Mimir ruler. |
+| [`../helm`](../helm) | the `dashboards` chart. It turns each dashboard into a ConfigMap for the Grafana sidecar and syncs the rules to the Mimir ruler. |
 | [`template.json`](template.json) | a small dashboard to copy when you add one |
 | [`models`](models) | the TLA+ models behind the charts in [How the metrics reach a panel](how-it-works.md) |
 
-The Skaha chart in [`../../helm`](../../helm) pulls in `canfar-dashboards` as a dependency
+The Skaha chart in [`../../helm`](../../helm) pulls in `dashboards` as a dependency
 under the `grafanaDashboards` key, off by default. The chart also installs on its own.
 
 ## The dashboards

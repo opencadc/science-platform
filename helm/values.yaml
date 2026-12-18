@@ -730,11 +730,11 @@ secrets:
   # skaha-cacert-secret:
   #   ca.crt: <base64 encoded CA crt>
 
-# The canfar-dashboards chart (dashboards/helm): Grafana dashboards for every installation
+# The dashboards chart (dashboards/helm): Grafana dashboards for every installation
 # sharing a Grafana, and the Mimir rules they read. Enable it on one release per Grafana;
 # its README lists every setting, all of which go under this key.
 grafanaDashboards:
-  # -- Install the canfar-dashboards chart with this release.
+  # -- Install the dashboards chart with this release.
   enabled: false
   # -- Namespace for the dashboard ConfigMaps; the Grafana sidecar on keel-prod watches `canfar-dashboards`.
   namespace: canfar-dashboards

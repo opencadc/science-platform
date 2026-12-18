@@ -1,8 +1,6 @@
-# canfar-dashboards
+# dashboards
 
 CANFAR Science Platform Grafana dashboards and the Mimir recording rules they read
-
-![Version: 0.1.0](https://img.shields.io/badge/Version-0.1.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
 
 The dashboards are in [`../grafana`](../grafana), the recording rules in
 [`../mimir`](../mimir), and the docs in [`../docs`](../docs/README.md). This chart reads

@@ -8,7 +8,7 @@ pipeline has this shape, and where it loses data. For the full list of series, s
 
 keel-prod runs four CANFAR installations. They are CANFAR prod, CANFAR staging, SRC prod and
 SRC staging. All four share one Prometheus, one Mimir and one Grafana. So the dashboards are
-not installed once per installation. One install of the `canfar-dashboards` chart serves
+not installed once per installation. One install of the `dashboards` chart serves
 all four, and the `$installation` picker selects among them.
 
 The measurements come from three kinds of source:

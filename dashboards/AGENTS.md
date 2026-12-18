@@ -4,7 +4,7 @@
 
 - `grafana/`: one JSON file per dashboard. The chart installs every file in this folder.
 - `mimir/rules.yaml`: the recording rules that write the `canfar:*` series.
-- `helm/`: the `canfar-dashboards` chart. `helm/grafana` and `helm/mimir` are links to the two
+- `helm/`: the `dashboards` chart. `helm/grafana` and `helm/mimir` are links to the two
   entries above, so edit the originals.
 - `docs/`: start with [`docs/README.md`](docs/README.md). `docs/metrics.md` is the
   reference for series names.
@@ -36,6 +36,9 @@
   upgrade overwrites it.
 - Do not run `helm upgrade` or `helm uninstall`, or write to Mimir, unless the user asks.
   Give the user the command from `docs/deploying.md`.
+- Do not edit the versions in `helm/Chart.yaml`. Release Please sets them from the commit
+  type. Use `feat` or `fix` for a change that must be released. See
+  [`docs/editing.md`](docs/editing.md#release-a-change).
 - Do not put a session ID, a username or a token in a commit, a screenshot or an issue.
 
 ## Validate

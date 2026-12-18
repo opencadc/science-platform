@@ -1,6 +1,6 @@
 # Deploy the dashboards
 
-The `canfar-dashboards` chart in [`../helm`](../helm) installs the dashboards and the Mimir
+The `dashboards` chart in [`../helm`](../helm) installs the dashboards and the Mimir
 recording rules. Install it on its own, or through the Skaha chart, which pulls it in as a
 dependency under the `grafanaDashboards` key. The values are listed in the
 [chart README](../helm/README.md).
@@ -39,6 +39,9 @@ it saw last. The `grafana_folder` annotation does not separate them.
 	helm upgrade --install canfar-dashboards dashboards/helm -n canfar-dashboards \
 	  --create-namespace -f dashboards/helm/keel-prod-values.yaml
 	```
+
+	To install a released version instead of your checkout, replace `dashboards/helm` with
+	`oci://images.opencadc.org/platform/dashboards --version <version>`.
 
 The render fails when two installations, or both roles of one installation, claim the same
 namespace. The render also fails for more than 10 installations, and for a setting that the
