@@ -161,7 +161,7 @@
         "name": "user",
         "type": "query",
         "label": "User",
-        "description": "CANFAR `canfar-net-userid` pod label.",
+        "description": "CANFAR `canfar.net/username` pod label.",
         "datasource": {
           "type": "prometheus",
           "uid": "__CANFAR_DS_UID__"
@@ -195,7 +195,7 @@
         "name": "kind",
         "type": "query",
         "label": "Session kind",
-        "description": "CANFAR `canfar-net-sessionType` pod label.",
+        "description": "CANFAR `canfar.net/kind` pod label.",
         "datasource": {
           "type": "prometheus",
           "uid": "__CANFAR_DS_UID__"
