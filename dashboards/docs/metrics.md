@@ -159,8 +159,10 @@ dots in metric and label names, so a query quotes them: `{"jvm.memory.used_bytes
 | Metrics API | `<installation>/skaha-metrics` | `canfar.metrics.compute.duration_seconds_*` (labels `metrics.scope`, `result.status`), `canfar.metrics.cache.lookups_total` (`cache.result`), `canfar.metrics.cache.leases_total` (`lease.outcome`), `canfar.metrics.cache.fill.duration_seconds_count`, `canfar.metrics.cache.age_seconds_bucket`, `canfar.metrics.provider.duration_seconds_bucket`, `canfar.metrics.provider.errors_total` (`provider.name`), `canfar.metrics.redis.duration_seconds_*` (`db.operation.name`), `canfar.metrics.redis.health`, `canfar.metrics.readiness`, `target_info` | Services. Cluster reads readiness, and Health reads `target_info`. |
 
 The Skaha chart sets `service.namespace` to the installation id, so `job` is
-`<installation>/<service>`. Installations deployed before that chart export a bare `job`.
-The selectors accept both forms.
+`<installation>/<service>`. Installations on a Skaha chart older than 1.11.0 export only
+`<service>`. Services reads both forms. Home and Health read only the first form, because the
+second does not name the installation. For an older installation, **API 5xx** on Home shows
+"not measured".
 
 ## Probe series
 

@@ -1879,7 +1879,7 @@
     {
       "type": "timeseries",
       "title": "Stranded CPU on memory-full nodes",
-      "description": "Free cores sitting on nodes whose memory is more than 90% committed. These cores are unschedulable in practice \u2014 the slot-fragmentation signal that says hardware shape and job shape have diverged.",
+      "description": "Free cores on nodes whose memory is more than 90% committed. Almost no session can use these cores, because the node has too little memory left. A high number means that sessions ask for more memory per core than the nodes have.",
       "datasource": {
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
@@ -2490,7 +2490,7 @@
     {
       "type": "stat",
       "title": "Evictions in range",
-      "description": "Workloads killed to make room for others. Every eviction is discarded compute \u2014 badput.",
+      "description": "Workloads that Kueue stopped after it admitted them. The work that each one had done is lost.",
       "datasource": {
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
@@ -3101,7 +3101,7 @@
     {
       "type": "table",
       "title": "Quota per ClusterQueue",
-      "description": "Each ClusterQueue's position at a glance. The CPU and RAM columns are saturation \u2014 usage against the queue's own nominal quota \u2014 so a full red bar reading above 100% means the queue is running beyond its own allocation. Borrowing is the absolute amount carried above nominal. Kueue publishes no borrowed metric, so borrowing is derived as usage minus nominal. Note neither queue currently sets a borrowing limit, which in Kueue means unbounded borrowing within a cohort.",
+      "description": "Each ClusterQueue's position at a glance. The CPU and RAM columns show usage as a share of the queue's own nominal quota. A full red bar above 100% means that the queue uses more than its quota. Borrowing is the absolute amount carried above nominal. Kueue publishes no borrowed metric, so borrowing is derived as usage minus nominal. Note neither queue currently sets a borrowing limit, which in Kueue means unbounded borrowing within a cohort.",
       "datasource": {
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
@@ -3412,7 +3412,7 @@
     },
     {
       "type": "row",
-      "title": "Kernel OOM kills \u2014 node pressure",
+      "title": "Kernel OOM kills by node",
       "collapsed": false,
       "panels": [],
       "datasource": {
@@ -3430,7 +3430,7 @@
     {
       "type": "stat",
       "title": "Nodes with OOM kills",
-      "description": "How many distinct nodes killed at least one process in the range. Counts nodes, not sessions \u2014 a node can report hundreds of process kills from a single misbehaving session.",
+      "description": "How many distinct nodes killed at least one process in the range. Counts nodes, not sessions. One session can cause hundreds of process kills on a node.",
       "datasource": {
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
@@ -3647,7 +3647,7 @@
     {
       "type": "stat",
       "title": "Processes OOM-killed (all nodes)",
-      "description": "Total kernel OOM-kill events over the range, summed across nodes. `node_vmstat_oom_kill` counts **processes** the kernel OOM killer terminated, not containers. One container hitting its memory limit can have many child processes reaped, and a worker killed inside a container whose main process survives never marks that container OOMKilled at all \u2014 so this number is legitimately far larger than Sessions OOM-killed below, and the two are not meant to reconcile. Measured on one deployment: 750 processes against 13 affected sessions in the same 24 hours, concentrated on three nodes that were not the busiest session hosts.",
+      "description": "Total kernel OOM-kill events over the range, summed across nodes. `node_vmstat_oom_kill` counts **processes** the kernel OOM killer terminated, not containers. One container hitting its memory limit can have many child processes reaped, and a worker killed inside a container whose main process survives never marks that container OOMKilled. This number is therefore much larger than Sessions OOM-killed on Health, and the two do not add up to the same total. Measured on one deployment: 750 processes against 13 affected sessions in the same 24 hours, concentrated on three nodes that were not the busiest session hosts.",
       "datasource": {
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
@@ -3725,7 +3725,7 @@
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
       },
-      "description": "One cell per node per hour, coloured green through yellow to red by kill count. The scale is pinned from 0 to 10 so a colour means the same thing on every refresh: green is a clean hour, yellow around 5, red at 10 or more. Hover for the exact count \u2014 hours above 10 stay full red rather than rescaling the panel. Read it for shape: colour scattered across several hours means a node is looping and wants draining or a memory-limit review, a single coloured cell was one bad hour. Rows are alphabetical and the prefix carries the role: c compute, g GPU, s services, k control plane. Nodes with no node-exporter do not appear. `node_vmstat_oom_kill` counts **processes** the kernel OOM killer terminated, not containers. One container hitting its memory limit can have many child processes reaped, and a worker killed inside a container whose main process survives never marks that container OOMKilled at all \u2014 so this number is legitimately far larger than Sessions OOM-killed below, and the two are not meant to reconcile.",
+      "description": "One cell per node per hour, coloured green through yellow to red by kill count. The scale is pinned from 0 to 10 so a colour means the same thing on every refresh: green is a clean hour, yellow around 5, red at 10 or more. Hover for the exact count. Hours above 10 stay full red and do not rescale the panel. Read it for shape: colour scattered across several hours means a node is looping and wants draining or a memory-limit review, a single coloured cell was one bad hour. Rows are alphabetical and the prefix carries the role: c compute, g GPU, s services, k control plane. Nodes with no node-exporter do not appear. `node_vmstat_oom_kill` counts **processes** the kernel OOM killer terminated, not containers. One container hitting its memory limit can have many child processes reaped, and a worker killed inside a container whose main process survives never marks that container OOMKilled. This number is therefore much larger than Sessions OOM-killed on Health, and the two do not add up to the same total.",
       "targets": [
         {
           "refId": "A",

@@ -5469,13 +5469,13 @@
     },
     {
       "type": "row",
-      "title": "Communities \u2014 Kueue ClusterQueue / fair-share dimension",
+      "title": "By community",
       "collapsed": true,
       "panels": [
         {
           "type": "stat",
           "title": "Communities",
-          "description": "Distinct canfar.net/community values on running sessions. Sessions that supply no value are labelled `default`, per the Skaha label contract \u2014 a large `default` bucket means attribution is not being set at launch, not that the dimension is unused.",
+          "description": "Distinct canfar.net/community values on running sessions. Skaha labels a session `default` when its launch request gives no value.",
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
@@ -5541,7 +5541,7 @@
         {
           "type": "stat",
           "title": "Projects",
-          "description": "Distinct canfar.net/project values on running sessions. Sessions that supply no value are labelled `default`, per the Skaha label contract \u2014 a large `default` bucket means attribution is not being set at launch, not that the dimension is unused.",
+          "description": "Distinct canfar.net/project values on running sessions. Skaha labels a session `default` when its launch request gives no value.",
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
@@ -5739,7 +5739,7 @@
         {
           "type": "table",
           "title": "Per-community footprint",
-          "description": "Resource footprint and efficiency per community, over sessions running now. Sessions that supply no value are labelled `default`, per the Skaha label contract \u2014 a large `default` bucket means attribution is not being set at launch, not that the dimension is unused.",
+          "description": "Resource footprint and efficiency per community, over sessions running now. Skaha labels a session `default` when its launch request gives no value.",
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
@@ -6282,7 +6282,7 @@
         {
           "type": "timeseries",
           "title": "Active sessions by community",
-          "description": "Running sessions per community. Sessions that supply no value are labelled `default`, per the Skaha label contract \u2014 a large `default` bucket means attribution is not being set at launch, not that the dimension is unused.",
+          "description": "Running sessions per community. Skaha labels a session `default` when its launch request gives no value.",
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
@@ -6394,13 +6394,13 @@
     },
     {
       "type": "row",
-      "title": "Projects \u2014 Kueue LocalQueue dimension",
+      "title": "By project",
       "collapsed": true,
       "panels": [
         {
           "type": "table",
           "title": "Per-project footprint",
-          "description": "Resource footprint and efficiency per project, over sessions running now. Sessions that supply no value are labelled `default`, per the Skaha label contract \u2014 a large `default` bucket means attribution is not being set at launch, not that the dimension is unused.",
+          "description": "Resource footprint and efficiency per project, over sessions running now. Skaha labels a session `default` when its launch request gives no value.",
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
@@ -6943,7 +6943,7 @@
         {
           "type": "timeseries",
           "title": "Active sessions by project",
-          "description": "Running sessions per project. Sessions that supply no value are labelled `default`, per the Skaha label contract \u2014 a large `default` bucket means attribution is not being set at launch, not that the dimension is unused.",
+          "description": "Running sessions per project. Skaha labels a session `default` when its launch request gives no value.",
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"

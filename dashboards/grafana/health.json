@@ -332,7 +332,7 @@
     {
       "type": "timeseries",
       "title": "Pending sessions",
-      "description": "Sessions accepted but not yet Running, over time. A brief spike is normal scheduling latency; a level that stays above zero means sessions cannot be placed \u2014 compare with the queue backlog below and node readiness.",
+      "description": "Sessions accepted but not yet Running, over time. A short spike is normal. A level that stays above zero means that sessions cannot be placed. Compare it with the queue backlog below and with node readiness.",
       "datasource": {
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
@@ -1114,7 +1114,7 @@
         {
           "refId": "B",
           "expr": "quantile(0.9, canfar:session:queue_wait_seconds{installation=~\"$installation\", user=~\"$user\", kind=~\"$kind\"} and on (namespace, pod) (canfar:session:cpu_requested_cores{installation=~\"$installation\", user=~\"$user\", kind=~\"$kind\"} > 1 <= 4))",
-          "legendFormat": "1\u20134 cores",
+          "legendFormat": "1 to 4 cores",
           "editorMode": "code",
           "range": true,
           "datasource": {
@@ -1125,7 +1125,7 @@
         {
           "refId": "C",
           "expr": "quantile(0.9, canfar:session:queue_wait_seconds{installation=~\"$installation\", user=~\"$user\", kind=~\"$kind\"} and on (namespace, pod) (canfar:session:cpu_requested_cores{installation=~\"$installation\", user=~\"$user\", kind=~\"$kind\"} > 4 <= 16))",
-          "legendFormat": "4\u201316 cores",
+          "legendFormat": "4 to 16 cores",
           "editorMode": "code",
           "range": true,
           "datasource": {
@@ -1224,7 +1224,7 @@
     },
     {
       "type": "row",
-      "title": "OOM attribution \u2014 who was affected, and which flavour",
+      "title": "Sessions killed for memory",
       "collapsed": false,
       "panels": [],
       "datasource": {
@@ -1383,7 +1383,7 @@
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
       },
-      "description": "Sessions with `canfar.net/flavor=fixed` \u2014 memory request equals limit \u2014 that were OOM-killed. A fixed session dying means the user asked for too little, not that the platform overcommitted. Counts session Pods with a kill in the range, once each, so it is lower than the kernel kill count on Cluster, which includes repeat kills and other workloads. Recorded when it happens, so it covers only the time since the recording rules were deployed.",
+      "description": "OOM-killed sessions with `canfar.net/flavor=fixed`. Their memory request equals their limit, so a kill means that the user asked for too little memory. Counts session Pods with a kill in the range, once each, so it is lower than the kernel kill count on Cluster, which includes repeat kills and other workloads. Recorded when it happens, so it covers only the time since the recording rules were deployed.",
       "targets": [
         {
           "expr": "count(max_over_time(canfar:session:oom_killed{installation=~\"$installation\", user=~\"$user\", kind=~\"$kind\", flavor=\"fixed\"}[$__range])) or vector(0)",
@@ -1448,7 +1448,7 @@
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
       },
-      "description": "Sessions with `canfar.net/flavor=flexible` \u2014 limit above request \u2014 that were OOM-killed. Flexible sessions can be killed for exceeding a limit they were allowed to grow into, so these are the ones worth comparing against fixed. Counts session Pods with a kill in the range, once each, so it is lower than the kernel kill count on Cluster, which includes repeat kills and other workloads. Recorded when it happens, so it covers only the time since the recording rules were deployed.",
+      "description": "OOM-killed sessions with `canfar.net/flavor=flexible`. Their memory limit is above their request. A kill means that the session reached its limit, or that its node ran out of memory. Counts session Pods with a kill in the range, once each, so it is lower than the kernel kill count on Cluster, which includes repeat kills and other workloads. Recorded when it happens, so it covers only the time since the recording rules were deployed.",
       "targets": [
         {
           "expr": "count(max_over_time(canfar:session:oom_killed{installation=~\"$installation\", user=~\"$user\", kind=~\"$kind\", flavor=\"flexible\"}[$__range])) or vector(0)",
@@ -1715,7 +1715,7 @@
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
       },
-      "description": "`canfar.net/kind` \u2014 notebook, desktop, headless and so on. Usually the quickest explanation for a change in the other two. Counts session Pods with a kill in the range, once each, so it is lower than the kernel kill count on Cluster, which includes repeat kills and other workloads. Recorded when it happens, so it covers only the time since the recording rules were deployed.",
+      "description": "OOM-killed sessions by `canfar.net/kind`, such as notebook, desktop or headless. Check this one first when the user or flavor numbers change. Counts session Pods with a kill in the range, once each, so it is lower than the kernel kill count on Cluster, which includes repeat kills and other workloads. Recorded when it happens, so it covers only the time since the recording rules were deployed.",
       "targets": [
         {
           "expr": "count by (kind) (max_over_time(canfar:session:oom_killed{installation=~\"$installation\", user=~\"$user\", kind=~\"$kind\"}[$__range]))",
@@ -1816,7 +1816,7 @@
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
       },
-      "description": "The three breakdowns crossed, so a pattern that only shows up in combination \u2014 one user's notebooks on a fixed flavour, say \u2014 is visible. Sortable by any column. Counts session Pods with a kill in the range, once each, so it is lower than the kernel kill count on Cluster, which includes repeat kills and other workloads. Recorded when it happens, so it covers only the time since the recording rules were deployed.",
+      "description": "OOM-killed sessions for each combination of user, flavor and kind, such as one user's fixed notebooks. Click a column header to sort. Counts session Pods with a kill in the range, once each, so it is lower than the kernel kill count on Cluster, which includes repeat kills and other workloads. Recorded when it happens, so it covers only the time since the recording rules were deployed.",
       "targets": [
         {
           "expr": "count by (user, flavor, kind) (max_over_time(canfar:session:oom_killed{installation=~\"$installation\", user=~\"$user\", kind=~\"$kind\"}[$__range]))",

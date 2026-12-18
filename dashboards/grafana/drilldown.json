@@ -412,7 +412,7 @@
           "showLineNumbers": false,
           "showMiniMap": false
         },
-        "content": "### Pick a user, then a session\n\nChoose a **User** above, then pick one or more of their sessions \u2014 either from the **Session** dropdown, or by clicking a row in the inventory table below.\n\nEverything under the inventory stays empty until a session is selected. Community, project and accelerator filters are hidden here but still apply if passed in the URL."
+        "content": "### Pick a user, then a session\n\nChoose a **User** above, then pick one or more of their sessions. Use the **Session** picker, or click a row in the inventory table below.\n\nEverything under the inventory stays empty until a session is selected. Community, project and accelerator filters are hidden here but still apply if passed in the URL."
       },
       "transparent": true
     },
@@ -436,7 +436,7 @@
     {
       "type": "table",
       "title": "Session inventory",
-      "description": "Every session belonging to the selected user. This table ignores the Session picker on purpose \u2014 it is how you choose. Click a **User** to scope to them and clear the session choice; click a **Pod** or **Session name** to drill into that session. The pickers above do the same thing. Click a Session ID to open that session's logs from Skaha (signed in to CANFAR in this browser).",
+      "description": "Every session belonging to the selected user. This table ignores the Session picker, so you can always choose another session here. Click a **User** to show only that user and clear the session choice. Click a **Pod** or **Session name** to open that session. The pickers above do the same thing. Click a Session ID to open that session's logs from Skaha (signed in to CANFAR in this browser).",
       "datasource": {
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
@@ -906,7 +906,7 @@
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
       },
-      "description": "Outbound above the axis, inbound below. Network counters carry no container label \u2014 they are recorded on the pod sandbox \u2014 so these are per pod rather than per container.",
+      "description": "Outbound above the axis, inbound below. Network counters are recorded for the whole Pod and have no container label, so these numbers are per Pod.",
       "targets": [
         {
           "expr": "sum by (pod) (canfar:session:network_transmit_bytes:rate5m{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\", pod=~\"$pod\"})",
