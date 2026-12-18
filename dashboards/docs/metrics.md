@@ -1,7 +1,7 @@
 # Metrics the dashboards read
 
-This page lists every series the CANFAR dashboards read: where it comes from, what labels
-it carries, and which dashboard reads it. For why the pipeline has this shape, see
+This page lists every series that the CANFAR dashboards read. It says where each series comes
+from, what labels it has, and which dashboard reads it. For why the pipeline has this shape, see
 [How the metrics reach a panel](how-it-works.md).
 
 Every series comes from one Grafana data source, Mimir. `datasourceUid` sets its uid, and
@@ -62,7 +62,6 @@ Skaha writes `canfar.net/*` labels on each session Job and Pod
 | Desktop app | `canfar.net/app-id` | `label_canfar_net_app_id` | not recorded |
 | ClusterQueue | `kueue.x-k8s.io/cluster-queue-name` (Pod, set by Kueue) | `label_kueue_x_k8s_io_cluster_queue_name` | `cluster_queue` |
 | LocalQueue | `kueue.x-k8s.io/local-queue-name` (Pod, set by Kueue) | `label_kueue_x_k8s_io_local_queue_name` | `local_queue` |
-| Probe | `perfpulse.opencadc.org/probe` (CronJob) | `label_perfpulse_opencadc_org_probe` | not recorded |
 
 kube-state-metrics exposes a label only when `--metric-labels-allowlist` names it. The
 allowlist needs these entries:
@@ -70,10 +69,9 @@ allowlist needs these entries:
 ```text
 pods=[canfar.net/id,canfar.net/username,canfar.net/name,canfar.net/kind,canfar.net/job,canfar.net/flavor,canfar.net/accelerator,canfar.net/community,canfar.net/project,canfar.net/app-id,kueue.x-k8s.io/cluster-queue-name,kueue.x-k8s.io/local-queue-name]
 jobs=[<the same list>]
-cronjobs=[perfpulse.opencadc.org/probe]
 ```
 
-On keel-prod the allowlist is `*`, so every label is exposed.
+On keel-prod the allowlist exposes every Pod and Job label. It exposes no CronJob label.
 
 A session is any Pod or Job with a non-empty `label_canfar_net_username`. The GPU count is
 the `nvidia_com_gpu` resource request, not a label. `canfar.net/accelerator` is only `gpu`
@@ -109,7 +107,7 @@ means [`../mimir/rules.yaml`](../mimir/rules.yaml). Usage and User read no scrap
 | `kube_job_status_failed` | failed Jobs, with the reason | Sessions, rules |
 | `kube_job_status_completion_time` | when a Job completed | rules |
 | `kube_job_labels` | session identity of a Job | Sessions, rules |
-| `kube_cronjob_labels`, `kube_cronjob_status_last_schedule_time`, `kube_cronjob_status_last_successful_time` | probe freshness | Home |
+| `kube_cronjob_status_last_schedule_time`, `kube_cronjob_status_last_successful_time` | when a probe last ran and last succeeded | Home |
 | `kube_deployment_*`, `kube_statefulset_*`, `kube_horizontalpodautoscaler_*` | replicas of system workloads | Services |
 | `kube_node_info` | node names for the node picker | Cluster |
 | `kube_node_status_allocatable`, `kube_node_status_condition`, `kube_node_spec_unschedulable` | node room and health | Cluster |
@@ -200,13 +198,18 @@ These probes ship with perfpulse:
 | `perfpulse.probes.swarp:swarp_coadd` | not installed | none | `swarp_coadd_input_bytes`, `_stage_seconds`, `_split_seconds`, `_coadd_seconds` |
 
 A session probe adds `create_seconds`, `done_seconds` and `swept_sessions` to any function
-that runs in a session, so `arc_usage` run as a session probe would also push
+that runs in a session. If `arc_usage` ran as a session probe, it would also push
 `arc_usage_create_seconds`. The keel-prod schedule is the hand-installed `perfpulse`
 release in `canfar-perfpulse`.
 
 Home reads every probe series through a range function such as
 `last_over_time(...[1h])`, because no sample exists between two runs. Home draws every
 probe series. Health reads `perfpulse_probe_success` too, for its Coverage table.
+
+Home matches a CronJob to its probe by name, because the perfpulse chart names each CronJob
+`<release>-<probe key>`. The release name must be `perfpulse` or end in `-perfpulse`, and the
+CronJob must be in a namespace of the `installations` map. Otherwise the probe has no
+schedule age in the Probes table.
 
 ## Rollups you can query
 
@@ -463,6 +466,5 @@ done
 |---|---|
 | `__CANFAR_DS_UID__` | `datasourceUid` |
 | `__CANFAR_LOKI_UID__` | `lokiDatasourceUid` |
-| `__CANFAR_SCRAPE_S__` | `scrapeIntervalSeconds` |
 
 The render fails when a `__CANFAR_*__` string is left over.

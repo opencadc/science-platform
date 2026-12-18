@@ -1,7 +1,7 @@
 # CANFAR Science Platform dashboards
 
 Eight Grafana dashboards cover every CANFAR installation that shares one Grafana. Every
-panel reads Mimir, except the Session Drilldown logs panel, which reads Loki.
+panel reads Mimir, except the two log panels on Session Drilldown, which read Loki.
 
 `dashboards/` sits beside `skaha/` and `metrics/` in this repository, and it has its own
 Helm chart:
@@ -11,6 +11,7 @@ Helm chart:
 | [`../grafana`](../grafana) | the dashboards, as plain Grafana JSON |
 | [`../mimir/rules.yaml`](../mimir/rules.yaml) | the recording rules |
 | [`../helm`](../helm) | the `canfar-dashboards` chart. It turns each dashboard into a ConfigMap for the Grafana sidecar and syncs the rules to the Mimir ruler. |
+| [`template.json`](template.json) | a small dashboard to copy when you add one |
 | [`models`](models) | the TLA+ models behind the charts in [How the metrics reach a panel](how-it-works.md) |
 
 The Skaha chart in [`../../helm`](../../helm) pulls in `canfar-dashboards` as a dependency
@@ -31,17 +32,19 @@ under the `grafanaDashboards` key, off by default. The chart also installs on it
 
 An installation-scoped dashboard filters every query by the `$installation` picker.
 Cluster describes the nodes and queues that all installations share, so it has no picker.
-Every dashboard links to Home and to the others, with the same installations and time range.
+Every dashboard links to Home and to the others, and the links keep the installations that you
+picked. They keep the time range too, except the menu on Usage and User.
 Each dashboard answers its own question. A number that belongs to another dashboard links
 there instead of being repeated.
 
 ## Read more
 
-- [Deploy the dashboards](deploying.md): install the chart, run a dev set beside the live
-  one, and check the prerequisites.
-- [Metrics the dashboards read](metrics.md): every source, series, label, probe and
-  recording rule.
-- [How the metrics reach a panel](how-it-works.md): the pipeline, how a session and a probe
-  run appear in the metrics, and what the dashboards cannot show.
-- [Edit a dashboard](editing.md): change a dashboard or a rule, the CI checks, and the
-  query rules that keep panels correct.
+| To | Read |
+|---|---|
+| filter and share a view, query the rollups yourself, make your own copy, or change the chart settings | [Fit the dashboards to your needs](customizing.md) |
+| add a panel, a dashboard, a rule or a measurement | [Add or change a dashboard](editing.md) |
+| install the chart, or run a dev set beside the live one | [Deploy the dashboards](deploying.md) |
+| look up a source, series, label, probe or recording rule | [Metrics the dashboards read](metrics.md) |
+| understand the pipeline and what the dashboards cannot show | [How the metrics reach a panel](how-it-works.md) |
+
+Agents that work in this folder start with [`../AGENTS.md`](../AGENTS.md).

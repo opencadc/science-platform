@@ -6,8 +6,8 @@ pipeline has this shape, and where it loses data. For the full list of series, s
 
 ## One store, many installations
 
-keel-prod runs four CANFAR installations: canfar prod and staging, and SRC prod and
-staging. All four share one Prometheus, one Mimir and one Grafana. So the dashboards are
+keel-prod runs four CANFAR installations. They are CANFAR prod, CANFAR staging, SRC prod and
+SRC staging. All four share one Prometheus, one Mimir and one Grafana. So the dashboards are
 not installed once per installation. One install of the `canfar-dashboards` chart serves
 all four, and the `$installation` picker selects among them.
 
@@ -45,7 +45,7 @@ hidden `$namespace` and `$system_namespace` variables from it, and each recordin
 uses it to add the `installation` label to its output.
 
 The OTLP services carry the identity themselves. The Skaha chart sets the
-`service.namespace` resource attribute to the installation id, and Prometheus stores it in
+`service.namespace` resource attribute to the installation id. Prometheus stores the id in
 `job`, as in `canfar-skaha-prod/skaha-controller`. perfpulse does the same with
 `job="<installation>/perfpulse"`.
 
@@ -71,9 +71,9 @@ while it counts all four installations.
 A session's usage and its identity live in different series. CPU and memory come from
 cAdvisor's `container_*` series. The user, kind, community and project come from
 `kube_pod_labels`. A panel that shows "CPU by community" has to join the two on
-`namespace` and `pod`. Run in a panel, that join reads every container series in the
-workloads namespace and every Pod-label series, on every load, for every viewer, at every
-step of a time series. Over a 30-day window it reads 30 days of both.
+`namespace` and `pod`. In a panel, that join reads every container series and every Pod-label
+series in the workloads namespace. It reads them again on every load, for every viewer. Over
+a 30-day window it reads 30 days of both.
 
 So the join runs once a minute in the Mimir ruler, and panels read its output. The outputs
 are called rollups:
@@ -89,9 +89,10 @@ flowchart LR
 ```
 
 1. **Session series** do the join. Each running session Pod gets one series for each
-   measurement, and its user, kind, community and other session labels are already on it.
-   keel-prod has a few hundred running sessions, so each measurement has a few hundred
-   series. A panel that needs one session or one user filters by label and joins nothing.
+   measurement. The series already has the user, the kind, the community and the other
+   session labels. keel-prod has a few hundred running sessions, so each measurement has a
+   few hundred series. A panel that needs one session or one user filters by label and
+   joins nothing.
 2. **Session events** record that a session was created, completed, failed or OOM-killed.
    Kubernetes deletes a finished Job after an hour or a day. A panel that counts the Jobs
    that exist now misses most of a week. The events stay in Mimir after the Job is gone.
@@ -119,8 +120,8 @@ also reads the state of the Jobs that exist now. CI fails if any of these four r
 
 Drilldown reads the session series for its charts and `kube_pod_labels` for its pickers and
 its inventory. Health reads rollups and raw series, because some of its panels look at one
-Pod. Services reads raw series, because system workloads have no
-session labels. Cluster reads the node rules that the monitoring stack already records.
+Pod. Services reads raw series, because system workloads have no session labels. Cluster
+reads the node rules that the monitoring stack already records.
 
 You can read the rollups too. [Rollups you can query](metrics.md#rollups-you-can-query) lists
 each one with its source, its calculation and how often it runs.
@@ -202,9 +203,9 @@ scraped.
 
 perfpulse runs each probe as its own CronJob with `concurrencyPolicy: Forbid`, so two runs
 of one probe never overlap. One process runs the probe function once, in a forked child,
-and pushes one sample. A session probe does more: it launches a headless session through
-Skaha as a user would, runs the function inside it, and reads the result back from the
-session log. The session cannot reach Prometheus, so the CronJob pod pushes.
+and pushes one sample. A session probe does more. It launches a headless session through
+Skaha, as a user would, and runs the function inside that session. It then reads the result
+from the session log. The session cannot reach Prometheus, so the CronJob pod pushes.
 
 ```mermaid
 ---
@@ -254,8 +255,8 @@ The model checks four rules. Three hold:
 
 The fourth rule breaks: **not every run reports a result.** Two paths end in "Nothing
 reported". The probe pod can be killed by the kernel or by node loss, and then no code runs
-to push. Or Prometheus can reject the push. Home therefore does not trust the probe's own
-series alone. Its Probes table also reads `kube_cronjob_status_last_schedule_time` and
+to push. Or Prometheus can reject the push. Home therefore does not rely only on the
+probe's own series. Its Probes table also reads `kube_cronjob_status_last_schedule_time` and
 `kube_cronjob_status_last_successful_time`, which kube-state-metrics reports whether or not
 the probe pushed. A probe that stopped reporting still shows its age.
 
@@ -270,7 +271,8 @@ longer than the probe's schedule, or the panel shows nothing between runs.
 ## Why storage usage and claim sizes disagree
 
 Health's **Volume inventory** shows each volume's capacity, the bytes used, and the fill.
-On keel-prod the claim sizes are wrong, and the table does not use them when the kubelet reports a size.
+On keel-prod the claim sizes are wrong, and the table does not use them when the kubelet
+reports a size.
 
 The CANFAR volumes are static CephFS volumes. Each PersistentVolume points at a fixed
 directory in Ceph, and each claim's size, typically `1000Gi` or `1Ti`, is a number the
@@ -278,8 +280,8 @@ operator typed. Ceph does not enforce it. The kubelet's `kubelet_volume_stats_*`
 come from statfs on the mounted directory. That reports the directory's Ceph quota, or the
 whole filesystem when the directory has none. So a 1 TiB claim can report 1.9 PiB used.
 
-Several claims also mount the same Ceph directory. canfar prod and staging cavern mount
-one path, so they report the same usage, and a sum counts that usage twice. An older
+Several claims also mount the same Ceph directory. Cavern in CANFAR prod and Cavern in CANFAR
+staging mount one path, so both report the same usage. A sum counts that usage twice. An older
 version of the panel summed the claims and showed 5.74 PiB used against about 1.9 PiB of
 real data.
 
@@ -291,8 +293,8 @@ counters from inside the session namespace.
 ## Why Usage has no time picker
 
 Every other dashboard answers "what is happening now?" Usage answers "who consumed what
-over a period?" That needs different queries, so Usage hides the time picker and offers a
-`$window` of one day, one week, one month, or all time.
+over a period?" That needs different queries. Usage therefore hides the time picker and has
+a `$window` picker with one day, one week, one month and all time.
 
 - Each panel is an instant query. A range query would evaluate the whole window at every
   step to draw one number.
@@ -311,9 +313,9 @@ The **Session usage summary statistics** table always covers the last day, even 
 ## Why Sessions, Health and Cluster are separate
 
 Sessions answers "what is running, and is it wasted?" Health answers "is this installation
-holding up?" Cluster answers the same for the hardware that every installation shares.
-Health carries a workload breakdown only where it explains a failure: kind, user, or
-flavor. Cluster carries nothing that an installation could filter.
+working?" Cluster answers "is the shared hardware working?"
+Health splits a number by kind, user or flavor only where the split explains a failure.
+Cluster shows nothing that the installation picker could filter.
 
 OOM kills appear in three places, and each answers a different question. Cluster shows
 which node kills, and how often, from the kernel counter `node_vmstat_oom_kill`. Health
@@ -321,11 +323,11 @@ shows which users, kinds and flavors lost sessions. User shows which of one user
 were killed.
 
 Cluster draws node OOM kills as a grid with one cell per node per hour, coloured on a fixed
-scale from 0 to 10. If the scale followed the data, one hour with very many kills would turn
-every other hour green. Look for repeats. A node with one red hour had one incident. A node
+scale from 0 to 10. If the scale followed the data, one hour with thousands of kills would
+turn every other hour green. Look for repeats. A node with one red hour had one incident. A node
 with three yellow hours in a row keeps killing processes, so drain that one.
 
-`container_oom_events_total` looks easier, because it carries `node` and `pod`. On
+`container_oom_events_total` looks like a better source, because it has `node` and `pod`. On
 keel-prod it stayed at zero through a day in which `node_vmstat_oom_kill` counted more than
 a hundred kills. Check it before you rely on it.
 
@@ -340,9 +342,9 @@ each its own rows.
 - The Java agent in Skaha emits the stable HTTP metrics with templated routes such as
   `/skaha/v1/session/*`. The Metrics API emits no HTTP metrics, because a raw path would
   put user and session names into labels. Its request metric is
-  `canfar.metrics.compute.duration_seconds`, labelled by surface and outcome.
+  `canfar.metrics.compute.duration_seconds`, labelled by `metrics.scope` and `result.status`.
 - The Java agent sets `service.instance.id` to a random UUID per JVM, so a restart looks
-  like a new instance and JVM panels cannot be joined to a Pod. The Metrics API sets it to
+  like a new instance. JVM panels therefore cannot be joined to a Pod. The Metrics API sets it to
   its Pod UID.
 - Client metrics carry no URL. OpenTelemetry leaves `url.full` to spans to bound
   cardinality, and no traces are exported here. An outbound panel names a peer by
@@ -355,14 +357,14 @@ when a dashboard queries a series or label that the service does not export.
 
 ## What the dashboards cannot show
 
-- **Local disk use per session.** Requests and limits are in kube-state-metrics, but bytes
+- **Local disk use per session.** Requests and limits are in kube-state-metrics. Bytes
   stored in `/scratch` exist only in the kubelet Summary API, which Prometheus does not
-  scrape. The dashboards show only what happens when a disk fills up: evicted session Pods on
-  Health, and nodes with the `DiskPressure` condition on Cluster.
+  scrape. When a disk fills up, Health shows the evicted session Pods and Cluster
+  shows the nodes with the `DiskPressure` condition.
 - **`/arc` traffic per session.** CephFS traffic runs over the node's network, not the
   Pod's `eth0`.
 - **How well a busy GPU is used.** A GPU counts as busy whenever its compute engine is
-  working, even on a job that uses a small part of the chip.
+  working. The job may use only a small part of the chip.
 - **Anything older than the rollup.** How far back a rollup reaches is the Mimir tenant's
   retention, and never before its rule was first synced.
 - **Login latency, token issuance, group lookups and authentication uptime.** Nothing emits

@@ -28,9 +28,11 @@ it saw last. The `grafana_folder` annotation does not separate them.
 	session to its logs.
 2. Set `datasourceUid` to a Prometheus-type data source in that Grafana that reads Mimir.
    The default is `mimir`.
-3. Put the ConfigMaps in a namespace that the Grafana sidecar watches. Through the Skaha
-   chart they default to `canfar-dashboards`. If the sidecar does not watch the namespace,
-   the dashboards never appear and nothing reports an error.
+3. Set `namespace` to a namespace that the Grafana sidecar watches. The chart puts all the
+   dashboard ConfigMaps there. The default is the release namespace, or `canfar-dashboards`
+   through the Skaha chart. The rules Job stays in the release namespace. To let the chart
+   create the namespace, set `namespaceCreate=true`. If the sidecar does not watch the
+   namespace, the dashboards never appear and nothing reports an error.
 4. Install:
 
 	```bash
@@ -39,7 +41,8 @@ it saw last. The `grafana_folder` annotation does not separate them.
 	```
 
 The render fails when two installations, or both roles of one installation, claim the same
-namespace. The render also fails for more than 10 installations.
+namespace. The render also fails for more than 10 installations, and for a setting that the
+chart does not know.
 
 The rules Job runs after install and after each upgrade, as a Helm hook and an Argo CD
 PostSync hook. It syncs the rule groups to the Mimir ruler with
@@ -47,6 +50,25 @@ PostSync hook. It syncs the rule groups to the Mimir ruler with
 this release did not render, so only one release may write each rule namespace.
 PrometheusRule is forbidden on keel-prod, which is why the chart talks to the ruler
 directly.
+
+If you turn the rules off or uninstall the live set, the groups stay in Mimir and keep
+recording. To delete them, run `mimirtool rules delete-namespace canfar` against the same
+address.
+
+## Move an installation to Skaha chart 1.11.0
+
+From 1.11.0, the Skaha chart writes the installation id into the OpenTelemetry settings. The
+render fails if your values still set any of these:
+
+- `METRICS_OTEL__SERVICE_NAME`, `METRICS_OTEL__KUBERNETES_NAMESPACE` or
+  `OTEL_RESOURCE_ATTRIBUTES` under `metrics.env`
+- `OTEL_RESOURCE_ATTRIBUTES` in `deployment.skaha.extraEnv`
+
+Remove them in the commit that raises the chart version. If you remove them earlier, the
+Metrics API reports as `canfar-metrics` until the upgrade, and its panels go blank.
+
+The `grafanaDashboards` settings `datasourceName`, `lokiDatasourceName` and
+`scrapeIntervalSeconds` are gone. Remove them too.
 
 ## Run a dev set beside the live one
 
@@ -87,7 +109,6 @@ Run these queries in Grafana Explore against Mimir. Each must return a count abo
 count(kube_pod_labels{label_canfar_net_username!=""})
 count(kube_job_labels{label_canfar_net_username!=""})
 count(kube_pod_labels{label_kueue_x_k8s_io_cluster_queue_name!=""})
-count(kube_cronjob_labels{label_perfpulse_opencadc_org_probe!=""})
 ```
 
 If Cluster and Platform Services have data but the session dashboards are empty, the
