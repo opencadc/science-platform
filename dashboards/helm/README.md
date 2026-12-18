@@ -1,0 +1,43 @@
+# dashboards
+
+CANFAR Science Platform Grafana dashboards and the Mimir recording rules they read
+
+The dashboards are in [`../grafana`](../grafana), the recording rules in
+[`../mimir`](../mimir), and the docs in [`../docs`](../docs/README.md). This chart reads
+the first two through the `grafana` and `mimir` links in this directory.
+
+Install it on its own, or through the Skaha chart, which imports it under the
+`grafanaDashboards` key. A dev set beside the live one on keel-prod, from the repository
+root:
+
+```bash
+helm upgrade --install canfar-dashboards-dev dashboards/helm -n canfar-dashboards-dev \
+  --create-namespace -f dashboards/helm/keel-prod-values.yaml --set dev=true
+```
+
+`helm uninstall canfar-dashboards-dev -n canfar-dashboards-dev` removes it, including its
+Mimir rules.
+
+## Values
+
+| Key | Type | Default | Description |
+|-----|------|---------|-------------|
+| annotations | object | `{}` | Extra annotations on every dashboard ConfigMap. |
+| datasourceUid | string | `"mimir"` | Uid of the Mimir data source every panel queries. |
+| dev | bool | `false` | Deploy the dev set beside the live one. |
+| folder | string | `""` | Grafana folder, via the `grafana_folder` annotation. Empty: `CANFAR Science Platform`, or `CANFAR Science Platform Dev` when `dev`. |
+| installations | object | `{}` | Installation id (Skaha release name) to its `{system, workloads}` namespaces, and optionally `skaha`, the URL of its public Skaha API, such as https://ws-uv.canfar.net/skaha/v1. Drilldown uses the URL to link a session to its logs. |
+| lokiDatasourceUid | string | `"loki"` | Uid of the Loki data source that the Session Drilldown log panels query. |
+| namespace | string | `""` | Namespace for the dashboard ConfigMaps. Empty: the release namespace. |
+| namespaceCreate | bool | `false` | Create `namespace` when it differs from the release namespace. |
+| rules.enabled | bool | `false` | Record `canfar_installation_info` from `installations`, plus `mimir/rules.yaml`, in the Mimir ruler. |
+| rules.image | string | `"grafana/mimirtool:3.2.5@sha256:817b078c653c4d9705496cba281ff5596bf0d5c1d46129bced583e834090b18b"` | mimirtool image the rules Jobs run, pinned by digest. |
+| rules.mimirAddress | string | `""` | Mimir base URL for the ruler API, without a path. Required when enabled. |
+| rules.namespace | string | `""` | Mimir rule namespace the Job syncs. Empty: `canfar`, or `canfar-dev` when `dev`. |
+| rules.resources | object | `{"limits":{"memory":"128Mi"},"requests":{"cpu":"10m","memory":"32Mi"}}` | Resources for the rules Jobs. |
+| serviceAccount.annotations | object | `{}` | Annotations on the ServiceAccount. |
+| serviceAccount.create | bool | `true` | Create a ServiceAccount for the rules Jobs. |
+| serviceAccount.name | string | `""` | Name of the ServiceAccount. Empty: the chart fullname. |
+| sidecarLabel | string | `"grafana_dashboard"` | Label the Grafana sidecar selects on. |
+| sidecarLabelValue | string | `"1"` | Value for `sidecarLabel`. |
+| uidSuffix | string | `""` | Suffix for every dashboard uid, cross-link and `canfar` tag. Empty: none, or `-dev` when `dev`. |

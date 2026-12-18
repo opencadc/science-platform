@@ -375,9 +375,23 @@ app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{- end -}}
 {{- end }}
 
+{{/*
+Installation id: the Skaha release name. Sent as OTLP service.namespace by Skaha and
+Metrics, so their job label is <id>/skaha-controller and <id>/skaha-metrics, and keyed in
+grafanaDashboards.installations.
+*/}}
+{{- define "skaha.installation" -}}
+{{- .Release.Name -}}
+{{- end }}
+
 {{- define "skaha.metrics.env" -}}
 {{- $mb := .Values.metrics | default dict -}}
 {{- $customEnv := $mb.env | default dict -}}
+{{- range $key := list "OTEL_RESOURCE_ATTRIBUTES" "METRICS_OTEL__SERVICE_NAME" "METRICS_OTEL__KUBERNETES_NAMESPACE" -}}
+{{- if hasKey $customEnv $key -}}
+{{- fail (printf "metrics.env.%s is set by the chart (installation identity); remove it" $key) -}}
+{{- end -}}
+{{- end -}}
 {{- $prometheus := $mb.prometheus | default dict -}}
 {{- $prometheusURL := trim (get $prometheus "url" | default "" | toString) -}}
 {{- $otlp := $mb.otlp | default dict -}}
@@ -420,6 +434,12 @@ app.kubernetes.io/managed-by: {{ .Release.Service }}
   valueFrom:
     fieldRef:
       fieldPath: metadata.uid
+- name: METRICS_OTEL__SERVICE_NAME
+  value: "skaha-metrics"
+- name: METRICS_OTEL__KUBERNETES_NAMESPACE
+  value: {{ .Release.Namespace | quote }}
+- name: OTEL_RESOURCE_ATTRIBUTES
+  value: {{ printf "service.namespace=%s" (include "skaha.installation" .) | quote }}
 - name: METRICS_REDIS_URL
   value: {{ include "skaha.metrics.redisURL" . | quote }}
 - name: METRICS_CACHE__KEY_SECRET
@@ -553,6 +573,11 @@ OpenTelemetry validation for the Skaha Java agent.
 {{- end }}
 {{- if and $controllerEnabled (not (regexMatch "^[1-9][0-9]*$" $interval)) }}
 {{- fail "telemetry.otlp.interval must be a positive integer number of seconds when telemetry.controller is true." }}
+{{- end }}
+{{- range $index, $env := (.Values.deployment.skaha.extraEnv | default list) }}
+{{- if eq (default "" $env.name | toString) "OTEL_RESOURCE_ATTRIBUTES" }}
+{{- fail "deployment.skaha.extraEnv cannot set OTEL_RESOURCE_ATTRIBUTES; the chart sets service.namespace to the installation id." }}
+{{- end }}
 {{- end }}
 {{- if and $controllerEnabled $endpoint }}
 {{- range $index, $env := (.Values.deployment.skaha.extraEnv | default list) }}

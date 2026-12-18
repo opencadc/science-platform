@@ -1,0 +1,426 @@
+# Recording rules for the CANFAR dashboards, in the Mimir ruler namespace `canfar`
+# (`canfar-dev` for a dev install).
+#
+# helm/templates/rules.yaml renders these groups after `canfar-installations` (recorded
+# from `installations`) and syncs both with `mimirtool rules sync`. Every
+# rule here joins on canfar_installation_info, so each output carries `installation`.
+# Rules in one group run in order, so later rules may read earlier ones.
+groups:
+  # One series per running session Pod, with its identity as labels. This is the only place
+  # the kube_pod_labels join and the label renaming are written.
+  - name: canfar-sessions
+    interval: 1m
+    rules:
+      - record: canfar:session:info
+        expr: |
+          max by (installation, namespace, pod, session, user, kind, flavor, community, project, accelerator, cluster_queue, local_queue) (
+            label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(
+            label_replace(label_replace(label_replace(
+              kube_pod_labels{label_canfar_net_username!=""}
+                and on (namespace, pod) (kube_pod_status_phase{phase="Running"} == 1),
+              "session", "$1", "label_canfar_net_id", "(.*)"),
+              "user", "$1", "label_canfar_net_username", "(.*)"),
+              "kind", "$1", "label_canfar_net_kind", "(.*)"),
+              "flavor", "$1", "label_canfar_net_flavor", "(.*)"),
+              "community", "$1", "label_canfar_net_community", "(.*)"),
+              "project", "$1", "label_canfar_net_project", "(.*)"),
+              "accelerator", "$1", "label_canfar_net_accelerator", "(.*)"),
+              "cluster_queue", "$1", "label_kueue_x_k8s_io_cluster_queue_name", "(.*)"),
+              "local_queue", "$1", "label_kueue_x_k8s_io_local_queue_name", "(.*)")
+            * on (namespace) group_left (installation) canfar_installation_info{role="workloads"}
+          )
+      - record: canfar:session:cpu_requested_cores
+        expr: |
+          sum by (namespace, pod) (kube_pod_container_resource_requests{resource="cpu"})
+            * on (namespace, pod) group_left (installation, session, user, kind, flavor, community, project, accelerator, cluster_queue, local_queue) canfar:session:info
+      - record: canfar:session:cpu_limit_cores
+        expr: |
+          sum by (namespace, pod) (kube_pod_container_resource_limits{resource="cpu"})
+            * on (namespace, pod) group_left (installation, session, user, kind, flavor, community, project, accelerator, cluster_queue, local_queue) canfar:session:info
+      - record: canfar:session:cpu_used_cores
+        expr: |
+          sum by (namespace, pod) (rate(container_cpu_usage_seconds_total{container!="", container!="POD"}[5m]))
+            * on (namespace, pod) group_left (installation, session, user, kind, flavor, community, project, accelerator, cluster_queue, local_queue) canfar:session:info
+      - record: canfar:session:memory_requested_bytes
+        expr: |
+          sum by (namespace, pod) (kube_pod_container_resource_requests{resource="memory"})
+            * on (namespace, pod) group_left (installation, session, user, kind, flavor, community, project, accelerator, cluster_queue, local_queue) canfar:session:info
+      - record: canfar:session:memory_limit_bytes
+        expr: |
+          sum by (namespace, pod) (kube_pod_container_resource_limits{resource="memory"})
+            * on (namespace, pod) group_left (installation, session, user, kind, flavor, community, project, accelerator, cluster_queue, local_queue) canfar:session:info
+      - record: canfar:session:memory_used_bytes
+        expr: |
+          sum by (namespace, pod) (container_memory_working_set_bytes{container!="", container!="POD"})
+            * on (namespace, pod) group_left (installation, session, user, kind, flavor, community, project, accelerator, cluster_queue, local_queue) canfar:session:info
+      - record: canfar:session:gpu_requested
+        expr: |
+          sum by (namespace, pod) (kube_pod_container_resource_requests{resource="nvidia_com_gpu"})
+            * on (namespace, pod) group_left (installation, session, user, kind, flavor, community, project, accelerator, cluster_queue, local_queue) canfar:session:info
+      # How long a running session waited in Kueue: Job start minus Job creation (the Job
+      # controller resets startTime when Kueue unsuspends it), carried by the Job's Pod.
+      - record: canfar:session:queue_wait_seconds
+        expr: |
+          max by (namespace, pod) (
+            (kube_job_status_start_time - on (namespace, job_name) kube_job_created)
+              * on (namespace, job_name) group_right ()
+              label_replace(kube_pod_owner{owner_kind="Job"}, "job_name", "$1", "owner_name", "(.*)")
+          ) * on (namespace, pod) group_left (installation, session, user, kind, flavor, community, project, accelerator, cluster_queue, local_queue) canfar:session:info
+      # Every session Pod in any phase, so finished and failed sessions stay visible after
+      # they leave canfar:session:info. Value 1; `phase` is the Pod phase.
+      - record: canfar:session:phase
+        expr: |
+          max by (installation, namespace, pod, session, user, kind, flavor, phase) (
+            label_replace(label_replace(label_replace(label_replace(
+              kube_pod_labels{label_canfar_net_username!=""},
+              "session", "$1", "label_canfar_net_id", "(.*)"),
+              "user", "$1", "label_canfar_net_username", "(.*)"),
+              "kind", "$1", "label_canfar_net_kind", "(.*)"),
+              "flavor", "$1", "label_canfar_net_flavor", "(.*)")
+            * on (namespace, pod) group_left (phase) (kube_pod_status_phase == 1)
+            * on (namespace) group_left (installation) canfar_installation_info{role="workloads"}
+          )
+      # Why a session's container stopped: Completed (exit 0), Error (non-zero exit),
+      # OOMKilled, ... kube-state-metrics keeps an exit code only for restarted containers,
+      # so the reason stands in for it.
+      - record: canfar:session:terminated
+        expr: |
+          max by (installation, namespace, pod, session, user, kind, reason) (
+            (kube_pod_container_status_terminated_reason == 1)
+              * on (namespace, pod) group_left (installation, session, user, kind)
+              max by (installation, namespace, pod, session, user, kind) (canfar:session:phase)
+          )
+
+  # What happened to each session, recorded for 5 minutes when it happens. Kubernetes deletes
+  # a finished Job after an hour or a day, so a panel that counts kube_job_* misses most of
+  # them. Count events in a window with count(max_over_time(<series>[<window>])): each Job or
+  # Pod is one series, so a missed evaluation loses nothing unless 5 minutes go missing.
+  - name: canfar-events
+    interval: 1m
+    rules:
+      # Every session Job seen in the last 2 minutes, with its identity as labels. Value 1.
+      # The window catches a Job that came and went between two evaluations.
+      - record: canfar:job:info
+        expr: |
+          max by (installation, namespace, job_name, session, user, kind, flavor, community, project, accelerator) (
+            label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(
+              max_over_time(kube_job_labels{label_canfar_net_username!=""}[2m]),
+              "session", "$1", "label_canfar_net_id", "(.*)"),
+              "user", "$1", "label_canfar_net_username", "(.*)"),
+              "kind", "$1", "label_canfar_net_kind", "(.*)"),
+              "flavor", "$1", "label_canfar_net_flavor", "(.*)"),
+              "community", "$1", "label_canfar_net_community", "(.*)"),
+              "project", "$1", "label_canfar_net_project", "(.*)"),
+              "accelerator", "$1", "label_canfar_net_accelerator", "(.*)")
+            * on (namespace) group_left (installation) canfar_installation_info{role="workloads"}
+          )
+      - record: canfar:job:created
+        expr: canfar:job:info and on (namespace, job_name) (time() - max_over_time(kube_job_created[2m]) < 300)
+      # Value: seconds from Job creation to completion, queue wait included.
+      - record: canfar:job:completed_seconds
+        expr: |
+          canfar:job:info * on (namespace, job_name) group_left () (
+            max by (namespace, job_name) (max_over_time(kube_job_status_completion_time[2m]))
+              - max by (namespace, job_name) (max_over_time(kube_job_created[2m]))
+              and on (namespace, job_name) (time() - max_over_time(kube_job_status_completion_time[2m]) < 300)
+          )
+      # Jobs that Kubernetes gave up on. `reason` is BackoffLimitExceeded when the session
+      # failed, or DeadlineExceeded when it reached its time limit. There is no failure time
+      # to read, so a Job counts as new when it had no reason 5 minutes ago.
+      - record: canfar:job:failed
+        expr: |
+          canfar:job:info * on (namespace, job_name) group_right (installation, session, user, kind, flavor, community, project, accelerator) max by (namespace, job_name, reason) (
+            (kube_job_status_failed{reason!=""} == 1)
+              unless on (namespace, job_name) (kube_job_status_failed{reason!=""} offset 5m == 1)
+          )
+      # Session Pods that lost a container to the OOM killer. A container that restarted
+      # carries the kill as its last termination for as long as the Pod lives, so its
+      # timestamp decides whether the kill is new.
+      - record: canfar:session:oom_killed
+        expr: |
+          max by (namespace, pod) (
+            (
+              (kube_pod_container_status_terminated_reason{reason="OOMKilled"} == 1)
+                unless on (namespace, pod, container) (kube_pod_container_status_terminated_reason{reason="OOMKilled"} offset 5m == 1)
+            ) or (
+              (kube_pod_container_status_last_terminated_reason{reason="OOMKilled"} == 1)
+                and on (namespace, pod, container) (time() - kube_pod_container_status_last_terminated_timestamp < 300)
+            )
+          ) * on (namespace, pod) group_left (installation, session, user, kind, flavor)
+            max by (installation, namespace, pod, session, user, kind, flavor) (canfar:session:phase)
+
+  # Network and local-disk traffic per session Pod and per user, in bytes per second. Network
+  # is the Pod's eth0 (cAdvisor reports it on the pause container). Disk is the node's local
+  # disk: /scratch and the container layer. /arc (CephFS) traffic runs over the node's own
+  # network, not the Pod's, so it is in neither. Its own group: canfar-rollups is near the
+  # ruler's 20-rule limit.
+  - name: canfar-io
+    interval: 1m
+    rules:
+      - record: canfar:session:network_receive_bytes:rate5m
+        expr: |
+          sum by (namespace, pod) (rate(container_network_receive_bytes_total{interface="eth0"}[5m]))
+            * on (namespace, pod) group_left (installation, session, user, kind, flavor, community, project, accelerator, cluster_queue, local_queue) canfar:session:info
+      - record: canfar:session:network_transmit_bytes:rate5m
+        expr: |
+          sum by (namespace, pod) (rate(container_network_transmit_bytes_total{interface="eth0"}[5m]))
+            * on (namespace, pod) group_left (installation, session, user, kind, flavor, community, project, accelerator, cluster_queue, local_queue) canfar:session:info
+      - record: canfar:session:disk_read_bytes:rate5m
+        expr: |
+          sum by (namespace, pod) (rate(container_fs_reads_bytes_total{container!="", container!="POD"}[5m]))
+            * on (namespace, pod) group_left (installation, session, user, kind, flavor, community, project, accelerator, cluster_queue, local_queue) canfar:session:info
+      - record: canfar:session:disk_write_bytes:rate5m
+        expr: |
+          sum by (namespace, pod) (rate(container_fs_writes_bytes_total{container!="", container!="POD"}[5m]))
+            * on (namespace, pod) group_left (installation, session, user, kind, flavor, community, project, accelerator, cluster_queue, local_queue) canfar:session:info
+      - record: canfar:user:network_receive_bytes:rate5m
+        expr: sum by (installation, user) (canfar:session:network_receive_bytes:rate5m)
+      - record: canfar:user:network_transmit_bytes:rate5m
+        expr: sum by (installation, user) (canfar:session:network_transmit_bytes:rate5m)
+      - record: canfar:user:disk_read_bytes:rate5m
+        expr: sum by (installation, user) (canfar:session:disk_read_bytes:rate5m)
+      - record: canfar:user:disk_write_bytes:rate5m
+        expr: sum by (installation, user) (canfar:session:disk_write_bytes:rate5m)
+
+  # GPU use per session, from NVIDIA's DCGM exporter. It names the Pod on each GPU as
+  # `exported_namespace` and `exported_pod`. One GPU here is one Kubernetes hands out, which
+  # on keel-prod is half of an H100. `max by` keeps an exporter restart from counting twice.
+  - name: canfar-gpu
+    interval: 1m
+    rules:
+      # GPUs kept busy: 1.5 is one GPU flat out and one half busy.
+      - record: canfar:session:gpu_used
+        expr: |
+          sum by (namespace, pod) (
+            label_replace(label_replace(
+              max by (exported_namespace, exported_pod, UUID, GPU_I_ID) (avg_over_time(DCGM_FI_PROF_GR_ENGINE_ACTIVE{exported_pod!=""}[5m])),
+              "namespace", "$1", "exported_namespace", "(.+)"), "pod", "$1", "exported_pod", "(.+)")
+          ) * on (namespace, pod) group_left (installation, session, user, kind, flavor, community, project, accelerator, cluster_queue, local_queue) canfar:session:info
+      # GPUs the exporter reported on. Divide gpu_used by this, not by gpu_requested: minutes
+      # without exporter data, or before this rule existed, would otherwise count as idle.
+      - record: canfar:session:gpu_measured
+        expr: |
+          count by (namespace, pod) (
+            label_replace(label_replace(
+              max by (exported_namespace, exported_pod, UUID, GPU_I_ID) (avg_over_time(DCGM_FI_PROF_GR_ENGINE_ACTIVE{exported_pod!=""}[5m])),
+              "namespace", "$1", "exported_namespace", "(.+)"), "pod", "$1", "exported_pod", "(.+)")
+          ) * on (namespace, pod) group_left (installation, session, user, kind, flavor, community, project, accelerator, cluster_queue, local_queue) canfar:session:info
+      - record: canfar:session:gpu_memory_used_bytes
+        expr: |
+          sum by (namespace, pod) (
+            label_replace(label_replace(
+              max by (exported_namespace, exported_pod, UUID, GPU_I_ID) (DCGM_FI_DEV_FB_USED{exported_pod!=""}) * 2^20,
+              "namespace", "$1", "exported_namespace", "(.+)"), "pod", "$1", "exported_pod", "(.+)")
+          ) * on (namespace, pod) group_left (installation, session, user, kind, flavor, community, project, accelerator, cluster_queue, local_queue) canfar:session:info
+      - record: canfar:session:gpu_memory_total_bytes
+        expr: |
+          sum by (namespace, pod) (
+            label_replace(label_replace(
+              (max by (exported_namespace, exported_pod, UUID, GPU_I_ID) (DCGM_FI_DEV_FB_USED{exported_pod!=""})
+                + max by (exported_namespace, exported_pod, UUID, GPU_I_ID) (DCGM_FI_DEV_FB_FREE{exported_pod!=""})) * 2^20,
+              "namespace", "$1", "exported_namespace", "(.+)"), "pod", "$1", "exported_pod", "(.+)")
+          ) * on (namespace, pod) group_left (installation, session, user, kind, flavor, community, project, accelerator, cluster_queue, local_queue) canfar:session:info
+      - record: canfar:kind:gpu_used
+        expr: sum by (installation, kind) (canfar:session:gpu_used)
+      - record: canfar:kind:gpu_measured
+        expr: sum by (installation, kind) (canfar:session:gpu_measured)
+      - record: canfar:user:gpu_used
+        expr: sum by (installation, user) (canfar:session:gpu_used)
+      - record: canfar:user:gpu_measured
+        expr: sum by (installation, user) (canfar:session:gpu_measured)
+      - record: canfar:community:gpu_used
+        expr: sum by (installation, community) (canfar:session:gpu_used)
+      - record: canfar:community:gpu_measured
+        expr: sum by (installation, community) (canfar:session:gpu_measured)
+      - record: canfar:cluster_queue:gpu_used
+        expr: sum by (installation, cluster_queue) (canfar:session:gpu_used)
+      - record: canfar:cluster_queue:gpu_measured
+        expr: sum by (installation, cluster_queue) (canfar:session:gpu_measured)
+
+  # Low-cardinality series, cheap to keep for years and cheap to draw. Home, Usage and User
+  # read these. The interval is fixed at 1m: Usage integrates with it.
+  - name: canfar-rollups
+    interval: 1m
+    rules:
+      - record: canfar:kind:sessions
+        expr: count by (installation, kind) (canfar:session:info)
+      - record: canfar:kind:users
+        expr: count by (installation, kind) (count by (installation, kind, user) (canfar:session:info))
+      - record: canfar:kind:cpu_requested_cores
+        expr: sum by (installation, kind) (canfar:session:cpu_requested_cores)
+      - record: canfar:kind:cpu_limit_cores
+        expr: sum by (installation, kind) (canfar:session:cpu_limit_cores)
+      - record: canfar:kind:cpu_used_cores
+        expr: sum by (installation, kind) (canfar:session:cpu_used_cores)
+      - record: canfar:kind:memory_requested_bytes
+        expr: sum by (installation, kind) (canfar:session:memory_requested_bytes)
+      - record: canfar:kind:memory_limit_bytes
+        expr: sum by (installation, kind) (canfar:session:memory_limit_bytes)
+      - record: canfar:kind:memory_used_bytes
+        expr: sum by (installation, kind) (canfar:session:memory_used_bytes)
+      - record: canfar:kind:gpu_requested
+        expr: sum by (installation, kind) (canfar:session:gpu_requested)
+      # Provisional definition of idle: under 0.05 cores averaged over the last hour, counted
+      # only for sessions still running (the average also covers Pods that ended this hour).
+      - record: canfar:kind:idle_sessions
+        expr: |
+          count by (installation, kind) (
+            avg_over_time(canfar:session:cpu_used_cores[1h]) < 0.05
+              and on (namespace, pod) canfar:session:info
+          )
+      - record: canfar:user:sessions
+        expr: count by (installation, user) (canfar:session:info)
+      - record: canfar:user:cpu_requested_cores
+        expr: sum by (installation, user) (canfar:session:cpu_requested_cores)
+      - record: canfar:user:cpu_used_cores
+        expr: sum by (installation, user) (canfar:session:cpu_used_cores)
+      - record: canfar:user:memory_requested_bytes
+        expr: sum by (installation, user) (canfar:session:memory_requested_bytes)
+      - record: canfar:user:memory_used_bytes
+        expr: sum by (installation, user) (canfar:session:memory_used_bytes)
+      - record: canfar:user:gpu_requested
+        expr: sum by (installation, user) (canfar:session:gpu_requested)
+      # Session Jobs that exist but have not started: still waiting in Kueue.
+      - record: canfar:installation:queued_sessions
+        expr: |
+          count by (installation) (
+            (
+              (kube_job_created unless on (namespace, job_name) kube_job_status_start_time)
+                and on (namespace, job_name) kube_job_labels{label_canfar_net_username!=""}
+            ) * on (namespace) group_left (installation) canfar_installation_info{role="workloads"}
+          )
+      - record: canfar:installation:oldest_queued_seconds
+        expr: |
+          max by (installation) (
+            (
+              (time() - kube_job_created unless on (namespace, job_name) kube_job_status_start_time)
+                and on (namespace, job_name) kube_job_labels{label_canfar_net_username!=""}
+            ) * on (namespace) group_left (installation) canfar_installation_info{role="workloads"}
+          )
+
+  # The same sums by community and by Kueue ClusterQueue, so Usage reads them instead of
+  # joining container series to Pod labels over a whole window.
+  # Their own group: canfar-rollups is near the ruler's 20-rule limit.
+  - name: canfar-rollups-queue
+    interval: 1m
+    rules:
+      - record: canfar:community:sessions
+        expr: count by (installation, community) (canfar:session:info)
+      - record: canfar:community:cpu_requested_cores
+        expr: sum by (installation, community) (canfar:session:cpu_requested_cores)
+      - record: canfar:community:cpu_used_cores
+        expr: sum by (installation, community) (canfar:session:cpu_used_cores)
+      - record: canfar:community:memory_requested_bytes
+        expr: sum by (installation, community) (canfar:session:memory_requested_bytes)
+      - record: canfar:community:memory_used_bytes
+        expr: sum by (installation, community) (canfar:session:memory_used_bytes)
+      - record: canfar:community:gpu_requested
+        expr: sum by (installation, community) (canfar:session:gpu_requested)
+      - record: canfar:cluster_queue:sessions
+        expr: count by (installation, cluster_queue) (canfar:session:info)
+      - record: canfar:cluster_queue:cpu_requested_cores
+        expr: sum by (installation, cluster_queue) (canfar:session:cpu_requested_cores)
+      - record: canfar:cluster_queue:cpu_used_cores
+        expr: sum by (installation, cluster_queue) (canfar:session:cpu_used_cores)
+      - record: canfar:cluster_queue:memory_requested_bytes
+        expr: sum by (installation, cluster_queue) (canfar:session:memory_requested_bytes)
+      - record: canfar:cluster_queue:memory_used_bytes
+        expr: sum by (installation, cluster_queue) (canfar:session:memory_used_bytes)
+      - record: canfar:cluster_queue:gpu_requested
+        expr: sum by (installation, cluster_queue) (canfar:session:gpu_requested)
+
+  # Session Usage Summary Statistics per session kind over a trailing day, recorded hourly.
+  # Each Pod is first collapsed to its own maximum over the day, as the science team defined
+  # it; `quantile` is the share of Pods at or below the value ("1" is the largest Pod).
+  # ponytail: each rule re-reads a day of per-Pod series; record the per-Pod max once if the
+  # ruler's evaluation time grows.
+  - name: canfar-daily
+    interval: 1h
+    rules:
+      - record: canfar:kind:pods:1d
+        expr: count by (installation, kind) (max_over_time(canfar:session:info[1d]))
+      - record: canfar:kind:users:1d
+        expr: count by (installation, kind) (count by (installation, kind, user) (max_over_time(canfar:session:info[1d])))
+      - record: canfar:kind:low_cpu_efficiency_pods:1d
+        expr: |
+          count by (installation, kind) (
+            max_over_time(canfar:session:cpu_used_cores[1d])
+              / max_over_time(canfar:session:cpu_requested_cores[1d]) < 0.1
+          )
+      - record: canfar:kind:cpu_requested_cores:pod_max_1d
+        expr: quantile by (installation, kind) (0.1, max_over_time(canfar:session:cpu_requested_cores[1d]))
+        labels: {quantile: "0.1"}
+      - record: canfar:kind:cpu_requested_cores:pod_max_1d
+        expr: quantile by (installation, kind) (0.25, max_over_time(canfar:session:cpu_requested_cores[1d]))
+        labels: {quantile: "0.25"}
+      - record: canfar:kind:cpu_requested_cores:pod_max_1d
+        expr: quantile by (installation, kind) (0.5, max_over_time(canfar:session:cpu_requested_cores[1d]))
+        labels: {quantile: "0.5"}
+      - record: canfar:kind:cpu_requested_cores:pod_max_1d
+        expr: quantile by (installation, kind) (0.75, max_over_time(canfar:session:cpu_requested_cores[1d]))
+        labels: {quantile: "0.75"}
+      - record: canfar:kind:cpu_requested_cores:pod_max_1d
+        expr: quantile by (installation, kind) (0.9, max_over_time(canfar:session:cpu_requested_cores[1d]))
+        labels: {quantile: "0.9"}
+      - record: canfar:kind:cpu_requested_cores:pod_max_1d
+        expr: max by (installation, kind) (max_over_time(canfar:session:cpu_requested_cores[1d]))
+        labels: {quantile: "1"}
+      - record: canfar:kind:cpu_used_cores:pod_max_1d
+        expr: quantile by (installation, kind) (0.1, max_over_time(canfar:session:cpu_used_cores[1d]))
+        labels: {quantile: "0.1"}
+      - record: canfar:kind:cpu_used_cores:pod_max_1d
+        expr: quantile by (installation, kind) (0.25, max_over_time(canfar:session:cpu_used_cores[1d]))
+        labels: {quantile: "0.25"}
+      - record: canfar:kind:cpu_used_cores:pod_max_1d
+        expr: quantile by (installation, kind) (0.5, max_over_time(canfar:session:cpu_used_cores[1d]))
+        labels: {quantile: "0.5"}
+      - record: canfar:kind:cpu_used_cores:pod_max_1d
+        expr: quantile by (installation, kind) (0.75, max_over_time(canfar:session:cpu_used_cores[1d]))
+        labels: {quantile: "0.75"}
+      - record: canfar:kind:cpu_used_cores:pod_max_1d
+        expr: quantile by (installation, kind) (0.9, max_over_time(canfar:session:cpu_used_cores[1d]))
+        labels: {quantile: "0.9"}
+      - record: canfar:kind:cpu_used_cores:pod_max_1d
+        expr: max by (installation, kind) (max_over_time(canfar:session:cpu_used_cores[1d]))
+        labels: {quantile: "1"}
+
+  # The memory half of the daily summary: the Mimir ruler on keel-prod allows 20 rules a group.
+  - name: canfar-daily-memory
+    interval: 1h
+    rules:
+      - record: canfar:kind:memory_requested_bytes:pod_max_1d
+        expr: quantile by (installation, kind) (0.1, max_over_time(canfar:session:memory_requested_bytes[1d]))
+        labels: {quantile: "0.1"}
+      - record: canfar:kind:memory_requested_bytes:pod_max_1d
+        expr: quantile by (installation, kind) (0.25, max_over_time(canfar:session:memory_requested_bytes[1d]))
+        labels: {quantile: "0.25"}
+      - record: canfar:kind:memory_requested_bytes:pod_max_1d
+        expr: quantile by (installation, kind) (0.5, max_over_time(canfar:session:memory_requested_bytes[1d]))
+        labels: {quantile: "0.5"}
+      - record: canfar:kind:memory_requested_bytes:pod_max_1d
+        expr: quantile by (installation, kind) (0.75, max_over_time(canfar:session:memory_requested_bytes[1d]))
+        labels: {quantile: "0.75"}
+      - record: canfar:kind:memory_requested_bytes:pod_max_1d
+        expr: quantile by (installation, kind) (0.9, max_over_time(canfar:session:memory_requested_bytes[1d]))
+        labels: {quantile: "0.9"}
+      - record: canfar:kind:memory_requested_bytes:pod_max_1d
+        expr: max by (installation, kind) (max_over_time(canfar:session:memory_requested_bytes[1d]))
+        labels: {quantile: "1"}
+      - record: canfar:kind:memory_used_bytes:pod_max_1d
+        expr: quantile by (installation, kind) (0.1, max_over_time(canfar:session:memory_used_bytes[1d]))
+        labels: {quantile: "0.1"}
+      - record: canfar:kind:memory_used_bytes:pod_max_1d
+        expr: quantile by (installation, kind) (0.25, max_over_time(canfar:session:memory_used_bytes[1d]))
+        labels: {quantile: "0.25"}
+      - record: canfar:kind:memory_used_bytes:pod_max_1d
+        expr: quantile by (installation, kind) (0.5, max_over_time(canfar:session:memory_used_bytes[1d]))
+        labels: {quantile: "0.5"}
+      - record: canfar:kind:memory_used_bytes:pod_max_1d
+        expr: quantile by (installation, kind) (0.75, max_over_time(canfar:session:memory_used_bytes[1d]))
+        labels: {quantile: "0.75"}
+      - record: canfar:kind:memory_used_bytes:pod_max_1d
+        expr: quantile by (installation, kind) (0.9, max_over_time(canfar:session:memory_used_bytes[1d]))
+        labels: {quantile: "0.9"}
+      - record: canfar:kind:memory_used_bytes:pod_max_1d
+        expr: max by (installation, kind) (max_over_time(canfar:session:memory_used_bytes[1d]))
+        labels: {quantile: "1"}

@@ -1,0 +1,13 @@
+apiVersion: v2
+name: dashboards
+description: "CANFAR Science Platform Grafana dashboards and the Mimir recording rules they read"
+icon: https://www.canfar.net/css/images/logo.png
+maintainers:
+  - name: Dustin Jenkins
+    email: djenkins.cadc@gmail.com
+  - name: Shiny Brar
+    email: shiny.brar@nrc-cnrc.gc.ca
+type: application
+# Release Please sets both versions. The chart ships no container, so they are always equal.
+version: 0.1.0 # x-release-please-version
+appVersion: "0.1.0" # x-release-please-version
