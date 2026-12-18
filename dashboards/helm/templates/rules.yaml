@@ -3,9 +3,9 @@ Installation identity for the dashboards.
 
 `installations` (installation id = Skaha release name -> {system, workloads} namespaces, and
 optionally its public Skaha API `skaha`) becomes the Mimir rule group recording
-canfar_installation_info{installation, role, namespace, skaha_url} 1. The dashboards' $installation picker and their hidden $namespace and
-$system_namespace variables read that series, and the static groups in mimir/rules.yaml
-join on it.
+canfar_installation_info{installation, role, namespace, skaha_url} 1. The dashboards'
+$installation picker and their hidden $namespace and $system_namespace variables read that
+series, and the static groups in mimir/rules.yaml join on it.
 
 The map is validated whenever it is set: a namespace belongs to one installation and one
 role, or the render fails. Two installations sharing a namespace would show each other's
@@ -53,7 +53,7 @@ this. A dev install also gets a pre-delete Job that removes its rule namespace o
 {{- end }}
 {{- $address := required "rules.mimirAddress is required when rules.enabled is true" $rules.mimirAddress }}
 {{- $ruleNamespace := include "canfar-dashboards.ruleNamespace" . }}
-{{- $name := printf "%s-rules" (include "canfar-dashboards.fullname" .) | trunc 63 | trimSuffix "-" }}
+{{- $name := printf "%s-rules" (include "canfar-dashboards.fullname" . | trunc 50 | trimSuffix "-") }}
 ---
 apiVersion: v1
 kind: ConfigMap
@@ -100,6 +100,7 @@ metadata:
     argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
 spec:
   backoffLimit: 3
+  activeDeadlineSeconds: 300
   template:
     spec:
       {{- include "canfar-dashboards.mimirtoolPod" (list . (list "rules" "sync" (printf "--address=%s" $address) "--id=anonymous" (printf "--namespaces=%s" $ruleNamespace) "/rules/canfar.yaml")) | nindent 6 }}
@@ -116,7 +117,7 @@ spec:
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: {{ printf "%s-delete" $name | trunc 63 | trimSuffix "-" }}
+  name: {{ printf "%s-delete" $name }}
   namespace: {{ .Release.Namespace }}
   labels:
     {{- include "canfar-dashboards.labels" . | nindent 4 }}
@@ -125,6 +126,7 @@ metadata:
     helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
 spec:
   backoffLimit: 3
+  activeDeadlineSeconds: 300
   template:
     spec:
       {{- include "canfar-dashboards.mimirtoolPod" (list . (list "rules" "delete-namespace" (printf "--address=%s" $address) "--id=anonymous" $ruleNamespace)) | nindent 6 }}

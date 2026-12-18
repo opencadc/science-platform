@@ -39,6 +39,7 @@ import yaml
 
 DASHBOARDS = Path(__file__).parents[2] / "dashboards" / "grafana"
 PATHS = sorted(DASHBOARDS.glob("*.json"))
+TEMPLATE = DASHBOARDS.parent / "docs" / "template.json"  # the file a new dashboard starts from
 SCOPE_VARIABLES = re.compile(r"\$\{?(installation|namespace|system_namespace)\b")
 SCOPE = re.compile(
     r'(?<![a-z_])(?:exported_)?namespace=~"\$(?:system_)?namespace"'
@@ -215,7 +216,7 @@ def test_selectors_are_scoped(path: Path) -> None:
 
 @pytest.mark.parametrize("path", PATHS, ids=[p.name for p in PATHS])
 def test_every_panel_reads_mimir(path: Path) -> None:
-    # One data source (plus Loki for Drilldown's logs): the Mimir uid the chart substitutes, or Grafana's own annotations.
+    # The Mimir uid that the chart substitutes, or Grafana's own annotations.
     found: set[str] = set()
 
     def walk(node: Any) -> None:
@@ -371,3 +372,72 @@ def test_docs_list_every_rollup() -> None:
         for dim in (dims if "<dim>" in name else ("",))
     }
     assert listed == recorded
+
+
+@pytest.mark.parametrize("path", [*PATHS, TEMPLATE], ids=lambda p: p.name)
+def test_dashboard_follows_the_conventions(path: Path) -> None:
+    """The chart's dev suffix, the links between dashboards and the docs rely on these."""
+    dashboard = _load(path)
+    # The chart adds the dev suffix to uids of this form only, so no digits.
+    assert re.fullmatch(r"[a-z]+(-[a-z]+)*", path.stem)
+    assert dashboard["uid"] == f"canfar-{path.stem}"
+    assert "canfar" in dashboard["tags"], "the CANFAR menu lists dashboards by this tag"
+    assert {link["title"] for link in dashboard["links"]} >= {"Home", "CANFAR"}
+
+    panels = list(_panels(dashboard["panels"]))
+    ids = Counter(panel["id"] for panel in panels)
+    assert not [i for i, count in ids.items() if count > 1], "duplicate panel ids"
+    for panel in panels:
+        if panel["type"] in {"row", "text"}:
+            continue
+        where = f"{path.name}: panel {panel['id']} {panel['title']}"
+        assert panel.get("description"), f"{where} has no description"
+        if panel["type"] != "logs":
+            assert panel["fieldConfig"]["defaults"].get("unit"), f"{where} has no unit"
+
+    for items in [dashboard["panels"], *(p["panels"] for p in panels if p.get("panels"))]:
+        grids = [(panel["id"], panel["gridPos"]) for panel in items]
+        overlaps = [
+            (i, j)
+            for n, (i, a) in enumerate(grids)
+            for j, b in grids[n + 1 :]
+            if a["x"] < b["x"] + b["w"]
+            and b["x"] < a["x"] + a["w"]
+            and a["y"] < b["y"] + b["h"]
+            and b["y"] < a["y"] + a["h"]
+        ]
+        assert not overlaps, f"{path.name}: overlapping panels {overlaps}"
+
+
+@pytest.mark.parametrize("path", [*PATHS, TEMPLATE], ids=lambda p: p.name)
+def test_every_variable_is_used(path: Path) -> None:
+    dashboard = _load(path)
+    body = json.dumps({k: v for k, v in dashboard.items() if k != "templating"})
+    variables = dashboard["templating"]["list"]
+    unused = [
+        v["name"]
+        for v in variables
+        if not re.search(
+            rf"\$\{{?{v['name']}\b", body + json.dumps([o for o in variables if o is not v])
+        )
+    ]
+    assert not unused, f"{path.name}: remove the variables {unused}"
+
+
+def test_template_passes_the_query_checks() -> None:
+    test_dashboard_is_scoped_or_shared(TEMPLATE)
+    test_selectors_are_scoped(TEMPLATE)
+    test_every_panel_reads_mimir(TEMPLATE)
+    test_variables_are_defined(TEMPLATE)
+    test_installation_picker_accepts_all(TEMPLATE)
+
+
+def test_docs_list_every_dashboard() -> None:
+    uids = {f"canfar-{path.stem}" for path in PATHS}
+    for name, heading in (
+        ("README.md", "## The dashboards"),
+        ("metrics.md", "## Which dashboard reads what"),
+    ):
+        doc = (DASHBOARDS.parent / "docs" / name).read_text(encoding="utf-8")
+        table = doc.split(f"\n{heading}\n")[1].split("\n## ")[0]
+        assert set(re.findall(r"^\|[^|]+\| `([^`]+)` \|", table, re.M)) == uids, name

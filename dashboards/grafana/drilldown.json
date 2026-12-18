@@ -90,40 +90,6 @@
         "allowCustomValue": false
       },
       {
-        "name": "system_namespace",
-        "type": "query",
-        "label": "System namespace",
-        "description": "Skaha and Metrics namespaces of the selected installations. Derived from $installation, never picked.",
-        "datasource": {
-          "type": "prometheus",
-          "uid": "__CANFAR_DS_UID__"
-        },
-        "definition": "label_values(canfar_installation_info{installation=~\"$installation\", role=\"system\"}, namespace)",
-        "query": {
-          "qryType": 1,
-          "query": "label_values(canfar_installation_info{installation=~\"$installation\", role=\"system\"}, namespace)",
-          "refId": "system_namespace-variable-query"
-        },
-        "refresh": 2,
-        "regex": "",
-        "sort": 1,
-        "multi": true,
-        "includeAll": true,
-        "allValue": null,
-        "current": {
-          "text": [
-            "All"
-          ],
-          "value": [
-            "$__all"
-          ]
-        },
-        "options": [],
-        "hide": 2,
-        "skipUrlSync": true,
-        "allowCustomValue": false
-      },
-      {
         "name": "user",
         "type": "query",
         "label": "User",

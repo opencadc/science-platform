@@ -47,7 +47,7 @@ EOF
 
 # Live set: plain uids, the live folder and the canfar rule namespace, no delete hook.
 live="$(render -f "${values}")"
-assert_contains "${live}" '"uid": "canfar-home"'
+assert_contains "${live}" '"uid":"canfar-home"'
 assert_contains "${live}" 'grafana_folder: "CANFAR Science Platform"'
 assert_contains "${live}" '    namespace: canfar'
 assert_contains "${live}" '- --namespaces=canfar'
@@ -83,27 +83,54 @@ fi
 dev="$(render -f "${values}" --set dev=true)"
 assert_contains "${dev}" 'grafana_folder: "CANFAR Science Platform Dev"'
 assert_contains "${dev}" 'canfar-home-dev.json: |-'
-assert_contains "${dev}" '"uid": "canfar-home-dev"'
+assert_contains "${dev}" '"uid":"canfar-home-dev"'
 assert_contains "${dev}" '/d/canfar-drilldown-dev'
 assert_contains "${dev}" '"canfar-dev"'
 assert_contains "${dev}" '    namespace: canfar-dev'
 assert_contains "${dev}" '- --namespaces=canfar-dev'
 assert_contains "${dev}" 'helm.sh/hook: pre-delete'
 assert_contains "${dev}" '- delete-namespace'
-if grep -Eo '"uid": "canfar-[a-z-]+"|/d/canfar-[a-z-]+' <<<"${dev}" | grep -Ev -- '-dev"?$'; then
+if grep -Eo '"uid":"canfar-[a-z-]+"|/d/canfar-[a-z-]+' <<<"${dev}" | grep -Ev -- '-dev"?$'; then
     printf 'Expected every dev dashboard uid and link above to carry -dev\n' >&2
     exit 1
 fi
-if [[ $(grep -c '"uid": "canfar-[a-z-]*-dev"' <<<"${dev}") -ne $(grep -c '^  canfar-.*-dev.json: |-' <<<"${dev}") ]]; then
+if [[ $(grep -c '"uid":"canfar-[a-z-]*-dev"' <<<"${dev}") -ne $(grep -c '^  canfar-.*-dev.json: |-' <<<"${dev}") ]]; then
     printf 'Expected one -dev uid per dashboard ConfigMap\n' >&2
     exit 1
 fi
 # Explicit settings win over the dev defaults.
 custom="$(render -f "${values}" --set dev=true --set folder=Mine --set uidSuffix=-try --set rules.namespace=canfar-try)"
 assert_contains "${custom}" 'grafana_folder: "Mine"'
-assert_contains "${custom}" '"uid": "canfar-home-try"'
+assert_contains "${custom}" '"uid":"canfar-home-try"'
 assert_contains "${custom}" '- --namespaces=canfar-try'
 
+# kubectl apply and Argo CD copy each ConfigMap into an annotation, which holds 262144 bytes.
+# The limit here leaves room for the metadata and the escaped quotes in legends.
+if awk '/^data:/ {n = 0} {n += length($0) + gsub(/"/, "")} n > 230000 {exit 1}' <<<"${live}"; then :; else
+    printf 'Expected every dashboard ConfigMap to fit in an annotation\n' >&2
+    exit 1
+fi
+
+# Every dashboard goes to the configured namespace, created on request. The rules stay with the release.
+placed="$(render -f "${values}" --set namespace=grafana-dashboards --set namespaceCreate=true)"
+dashboards="$(grep -c 'grafana_folder:' <<<"${placed}")"
+if [[ "${dashboards}" -eq 0 || $(grep -c '^  namespace: grafana-dashboards$' <<<"${placed}") -ne "${dashboards}" ]]; then
+    printf 'Expected every dashboard ConfigMap in the configured namespace\n' >&2
+    exit 1
+fi
+assert_contains "${placed}" 'kind: Namespace'
+assert_not_contains "${live}" 'kind: Namespace'
+
+# The longest release name Helm allows still gives every object its own name.
+long="$(helm template canfar-science-platform-observability-dashboards-dev1 "${chart_dir}" -f "${values}" --set dev=true 2>/dev/null)"
+if [[ -n "$(grep -A4 '^kind:' <<<"${long}" | grep -E '^(kind|  name):' | paste - - | sort | uniq -d)" ]]; then
+    printf 'Expected unique object names for a long release name\n' >&2
+    exit 1
+fi
+
+# The schema rejects a misspelled or removed setting.
+assert_fails "additional properties 'scrapeIntervalSeconds' not allowed" --set scrapeIntervalSeconds=15
+assert_fails 'datasourceUid' --set datasourceUid=
 assert_fails 'uidSuffix "dev" must be lowercase' --set uidSuffix=dev
 assert_fails 'rules.namespace "Canfar Dev" must be' -f "${values}" --set-string 'rules.namespace=Canfar Dev'
 assert_fails 'namespace "canfar-system" is claimed by both canfar-skaha-prod.system and src-skaha-staging.workloads' \

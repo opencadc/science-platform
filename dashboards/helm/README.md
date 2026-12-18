@@ -28,16 +28,15 @@ Mimir rules.
 | datasourceUid | string | `"mimir"` | Uid of the Mimir data source every panel queries. |
 | dev | bool | `false` | Deploy the dev set beside the live one. |
 | folder | string | `""` | Grafana folder, via the `grafana_folder` annotation. Empty: `CANFAR Science Platform`, or `CANFAR Science Platform Dev` when `dev`. |
-| installations | object | `{}` | Installation id (Skaha release name) to its `{system, workloads}` namespaces, and optionally `skaha`, its public Skaha API (e.g. https://ws-uv.canfar.net/skaha/v1): Drilldown links a session id to that session's logs there. |
-| lokiDatasourceUid | string | `"loki"` | Uid of the Loki data source behind the Session Drilldown logs panel. |
+| installations | object | `{}` | Installation id (Skaha release name) to its `{system, workloads}` namespaces, and optionally `skaha`, the URL of its public Skaha API, such as https://ws-uv.canfar.net/skaha/v1. Drilldown uses the URL to link a session to its logs. |
+| lokiDatasourceUid | string | `"loki"` | Uid of the Loki data source that the Session Drilldown log panels query. |
 | namespace | string | `""` | Namespace for the dashboard ConfigMaps. Empty: the release namespace. |
 | namespaceCreate | bool | `false` | Create `namespace` when it differs from the release namespace. |
 | rules.enabled | bool | `false` | Record `canfar_installation_info` from `installations`, plus `mimir/rules.yaml`, in the Mimir ruler. |
-| rules.image | string | `"grafana/mimirtool:3.2.5"` | mimirtool image the rules Jobs run. |
-| rules.mimirAddress | string | `""` | Mimir base URL for the ruler API (mimirtool adds the path). Required when enabled. |
+| rules.image | string | `"grafana/mimirtool:3.2.5@sha256:817b078c653c4d9705496cba281ff5596bf0d5c1d46129bced583e834090b18b"` | mimirtool image the rules Jobs run, pinned by digest. |
+| rules.mimirAddress | string | `""` | Mimir base URL for the ruler API, without a path. Required when enabled. |
 | rules.namespace | string | `""` | Mimir rule namespace the Job syncs. Empty: `canfar`, or `canfar-dev` when `dev`. |
 | rules.resources | object | `{"limits":{"memory":"128Mi"},"requests":{"cpu":"10m","memory":"32Mi"}}` | Resources for the rules Jobs. |
-| scrapeIntervalSeconds | int | `15` | Scrape interval of container metrics, in seconds, used to integrate gauges into hours. |
 | serviceAccount.annotations | object | `{}` | Annotations on the ServiceAccount. |
 | serviceAccount.create | bool | `true` | Create a ServiceAccount for the rules Jobs. |
 | serviceAccount.name | string | `""` | Name of the ServiceAccount. Empty: the chart fullname. |

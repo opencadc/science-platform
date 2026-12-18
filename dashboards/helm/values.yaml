@@ -1,7 +1,7 @@
 # A dev install sits beside the live set in the same Grafana and Mimir without touching it.
 # It defaults `folder` to `CANFAR Science Platform Dev`, `uidSuffix` to `-dev` and
 # `rules.namespace` to `canfar-dev`, and `helm uninstall` also deletes its Mimir rules.
-# Any of the three set explicitly wins over the dev default.
+# A value that you set for any of the three overrides the dev default.
 # -- Deploy the dev set beside the live one.
 dev: false
 
@@ -26,50 +26,45 @@ sidecarLabel: grafana_dashboard
 # -- Value for `sidecarLabel`.
 sidecarLabelValue: "1"
 
-# Every panel reads this one data source; there is no picker. It must be Mimir (or another
-# Prometheus API that holds the recording rules): a uid that does not resolve leaves every
-# panel silently empty.
+# Every panel reads this one data source, and there is no picker. It must be Mimir, or another
+# Prometheus API that holds the recording rules. If the uid does not exist in Grafana, every
+# panel is empty and nothing reports an error.
 # -- Uid of the Mimir data source every panel queries.
 datasourceUid: mimir
-# Only the Session Drilldown logs panel reads Loki; a uid that does not resolve empties that
-# one panel.
-# -- Uid of the Loki data source behind the Session Drilldown logs panel.
+# Only the two log panels on Session Drilldown read Loki. If the uid does not exist in
+# Grafana, only those two panels are empty.
+# -- Uid of the Loki data source that the Session Drilldown log panels query.
 lokiDatasourceUid: loki
-
-# The Usage panels that still read raw gauges integrate them as sum_over_time x this value,
-# so a wrong setting scales them by the wrong factor. Panels on the 1m rollups are unaffected.
-# -- Scrape interval of container metrics, in seconds, used to integrate gauges into hours.
-scrapeIntervalSeconds: 15
 
 # -- Extra annotations on every dashboard ConfigMap.
 annotations: {}
 
-# Every installation sharing this Grafana, keyed by installation id. The id is the Skaha
-# release name (Skaha stamps it into OTLP as service.namespace, so job becomes
-# <id>/skaha-controller and <id>/skaha-metrics); system is that release's namespace and
-# workloads its session namespace. The dashboards' $installation picker reads
-# canfar_installation_info, which `rules` records from this map. A namespace may belong to
-# only one installation and one role, or the render fails.
+# Every installation that shares this Grafana, keyed by installation id. The id is the Skaha
+# release name. Skaha sends it in OTLP as service.namespace, so job becomes
+# <id>/skaha-controller and <id>/skaha-metrics. `system` is the namespace of that release, and
+# `workloads` is its session namespace. The $installation picker reads
+# canfar_installation_info, which `rules` records from this map. The render fails when a
+# namespace belongs to two installations or two roles.
 # Example:
 #   canfar-skaha-prod: {system: canfar-system-production, workloads: canfar-workloads}
 # -- Installation id (Skaha release name) to its `{system, workloads}` namespaces, and optionally
-# `skaha`, its public Skaha API (e.g. https://ws-uv.canfar.net/skaha/v1): Drilldown links a
-# session id to that session's logs there.
+# `skaha`, the URL of its public Skaha API, such as https://ws-uv.canfar.net/skaha/v1. Drilldown uses
+# the URL to link a session to its logs.
 installations: {}
 
 rules:
-  # A post-install/post-upgrade Job runs `mimirtool rules sync` into the Mimir rule
-  # namespace, deleting any group there that it does not render. A recorded series does not
-  # carry its rule namespace, so two rule namespaces recording the same series interleave
-  # into one: run one at a time.
+  # After each install and upgrade, a Job runs `mimirtool rules sync` into the Mimir rule
+  # namespace. Sync deletes any group there that this chart did not render. A recorded series
+  # does not carry its rule namespace, so two rule namespaces write the same series. Run one
+  # at a time.
   # -- Record `canfar_installation_info` from `installations`, plus `mimir/rules.yaml`, in the Mimir ruler.
   enabled: false
   # -- Mimir rule namespace the Job syncs. Empty: `canfar`, or `canfar-dev` when `dev`.
   namespace: ""
-  # -- Mimir base URL for the ruler API (mimirtool adds the path). Required when enabled.
+  # -- Mimir base URL for the ruler API, without a path. Required when enabled.
   mimirAddress: ""
-  # -- mimirtool image the rules Jobs run.
-  image: grafana/mimirtool:3.2.5
+  # -- mimirtool image the rules Jobs run, pinned by digest.
+  image: grafana/mimirtool:3.2.5@sha256:817b078c653c4d9705496cba281ff5596bf0d5c1d46129bced583e834090b18b
   # -- Resources for the rules Jobs.
   resources:
     requests:

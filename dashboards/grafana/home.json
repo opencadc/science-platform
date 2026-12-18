@@ -1272,7 +1272,7 @@
         },
         {
           "refId": "D",
-          "expr": "time() - max by (installation, instance) (\n  label_replace(\n    (kube_cronjob_status_last_successful_time{namespace=~\"$system_namespace\"} or kube_cronjob_status_last_successful_time{namespace=~\"$namespace\"})\n    * on (namespace, cronjob) group_left (label_perfpulse_opencadc_org_probe)\n    (kube_cronjob_labels{namespace=~\"$system_namespace\", label_perfpulse_opencadc_org_probe!=\"\"} or kube_cronjob_labels{namespace=~\"$namespace\", label_perfpulse_opencadc_org_probe!=\"\"})\n    * on (namespace) group_left (installation) canfar_installation_info{installation=~\"$installation\"},\n    \"instance\", \"$1\", \"label_perfpulse_opencadc_org_probe\", \"(.*)\"\n  )\n)",
+          "expr": "time() - max by (installation, instance) (\n  label_replace(\n    (kube_cronjob_status_last_successful_time{namespace=~\"$system_namespace\", cronjob=~\"(.+-)?perfpulse-.+\"} or kube_cronjob_status_last_successful_time{namespace=~\"$namespace\", cronjob=~\"(.+-)?perfpulse-.+\"})\n    * on (namespace) group_left (installation) canfar_installation_info{installation=~\"$installation\"},\n    \"instance\", \"$1\", \"cronjob\", \"(?:.+-)?perfpulse-(.+)\"\n  )\n)",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": false,
@@ -1285,7 +1285,7 @@
         },
         {
           "refId": "E",
-          "expr": "time() - max by (installation, instance) (\n  label_replace(\n    (kube_cronjob_status_last_schedule_time{namespace=~\"$system_namespace\"} or kube_cronjob_status_last_schedule_time{namespace=~\"$namespace\"})\n    * on (namespace, cronjob) group_left (label_perfpulse_opencadc_org_probe)\n    (kube_cronjob_labels{namespace=~\"$system_namespace\", label_perfpulse_opencadc_org_probe!=\"\"} or kube_cronjob_labels{namespace=~\"$namespace\", label_perfpulse_opencadc_org_probe!=\"\"})\n    * on (namespace) group_left (installation) canfar_installation_info{installation=~\"$installation\"},\n    \"instance\", \"$1\", \"label_perfpulse_opencadc_org_probe\", \"(.*)\"\n  )\n)",
+          "expr": "time() - max by (installation, instance) (\n  label_replace(\n    (kube_cronjob_status_last_schedule_time{namespace=~\"$system_namespace\", cronjob=~\"(.+-)?perfpulse-.+\"} or kube_cronjob_status_last_schedule_time{namespace=~\"$namespace\", cronjob=~\"(.+-)?perfpulse-.+\"})\n    * on (namespace) group_left (installation) canfar_installation_info{installation=~\"$installation\"},\n    \"instance\", \"$1\", \"cronjob\", \"(?:.+-)?perfpulse-(.+)\"\n  )\n)",
           "legendFormat": "__auto",
           "editorMode": "code",
           "range": false,
@@ -2082,7 +2082,7 @@
         "x": 12,
         "y": 43,
         "w": 12,
-        "h": 8
+        "h": 5
       },
       "transformations": [],
       "id": 27,

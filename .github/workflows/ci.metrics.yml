@@ -54,6 +54,13 @@ jobs:
         run: uv run ruff format --check src tests
       - name: Type check
         run: uv run ty check
+      # The Mimir ruler rejects a bad rule only at deploy time.
+      - name: Check the dashboard recording rules
+        run: >-
+          docker run --rm --entrypoint promtool
+          -v "${GITHUB_WORKSPACE}/dashboards/mimir:/rules:ro"
+          prom/prometheus:v3.5.0@sha256:63805ebb8d2b3920190daf1cb14a60871b16fd38bed42b857a3182bc621f4996
+          check rules /rules/rules.yaml
       - name: Setup Helm
         uses: azure/setup-helm@v5
         with:
