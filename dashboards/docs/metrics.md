@@ -91,14 +91,15 @@ means [`../mimir/rules.yaml`](../mimir/rules.yaml). Usage and User read no scrap
 | Series | What it measures | Read by |
 |---|---|---|
 | `kube_pod_labels` | session identity, joined to usage | Drilldown, Health, Cluster, rules |
-| `kube_pod_info` | Pod to node and to Skaha host | Drilldown, Services |
+| `kube_pod_info` | Pod to node and to Skaha host | Drilldown, Services, Cluster |
 | `kube_pod_status_phase` | Pod phase. Usage counts Running Pods only. | Health, Services, Cluster, rules |
 | `kube_pod_status_reason` | eviction | Health |
+| `kube_pod_created`, `kube_pod_status_scheduled_time` | how long a Pod waited for a node | rules |
 | `kube_pod_status_ready` | readiness of system Pods | Services |
 | `kube_pod_owner` | the Job that created a Pod | rules |
 | `kube_pod_container_resource_requests` | CPU, memory, GPUs and ephemeral storage asked for | Health, Services, Cluster, rules |
 | `kube_pod_container_resource_limits` | CPU and memory ceilings | Services, rules |
-| `kube_pod_container_status_terminated_reason` | why a container stopped now | Health, rules |
+| `kube_pod_container_status_terminated_reason` | why a container stopped now | rules |
 | `kube_pod_container_status_last_terminated_reason`, `kube_pod_container_status_last_terminated_timestamp` | why and when a restarted container stopped | rules |
 | `kube_pod_container_status_restarts_total` | restarts | Health, Services |
 | `kube_pod_container_status_waiting_reason` | `CrashLoopBackOff`, `ImagePullBackOff` | Services |
@@ -128,6 +129,7 @@ means [`../mimir/rules.yaml`](../mimir/rules.yaml). Usage and User read no scrap
 | `kueue_pending_workloads`, `kueue_admitted_active_workloads`, `kueue_admission_*`, `kueue_evicted_workloads_total` | ClusterQueue backlog and admission | Cluster |
 | `kueue_cluster_queue_nominal_quota`, `kueue_cluster_queue_resource_usage` | ClusterQueue quota and use | Cluster |
 | `kueue_local_queue_pending_workloads`, `kueue_local_queue_admitted_active_workloads`, `kueue_local_queue_reserving_active_workloads` | LocalQueue backlog | Health |
+| `kueue_local_queue_evicted_workloads_total` | sessions that Kueue stopped to make room for others | Health |
 | `traefik_service_requests_total`, `traefik_service_request_duration_seconds_bucket` | traffic to each system backend | Services |
 
 ## Recording rules of the monitoring stack
@@ -287,7 +289,7 @@ is not a running session. The tables call this step "add the session labels".
 | `canfar:session:memory_limit_bytes` | `kube_pod_container_resource_limits{resource="memory"}` | sum per Pod, add the session labels | 1m | bytes |
 | `canfar:session:memory_used_bytes` | `container_memory_working_set_bytes` | sum per Pod, add the session labels | 1m | bytes, working set |
 | `canfar:session:gpu_requested` | `kube_pod_container_resource_requests{resource="nvidia_com_gpu"}` | sum per Pod, add the session labels | 1m | GPUs |
-| `canfar:session:queue_wait_seconds` | `kube_job_status_start_time`, `kube_job_created`, `kube_pod_owner` | Job start minus Job creation, matched to the Job's Pod, add the session labels | 1m | seconds |
+| `canfar:session:queue_wait_seconds` | `kube_job_status_start_time`, `kube_job_created`, `kube_pod_owner`, `kube_pod_status_scheduled_time`, `kube_pod_created` | The wait in Kueue (Job start minus Job creation) plus the wait for a node (Pod scheduled minus Pod created), add the session labels | 1m | seconds |
 | `canfar:session:phase` | `kube_pod_labels`, `kube_pod_status_phase` | one series per session Pod in any phase. Labels: `installation`, `namespace`, `pod`, `session`, `user`, `kind`, `flavor`, `phase` | 1m | `1` |
 | `canfar:session:terminated` | `kube_pod_container_status_terminated_reason`, `canfar:session:phase` | one series per session Pod and stop reason. Labels: `installation`, `namespace`, `pod`, `session`, `user`, `kind`, `reason` | 1m | `1` |
 
@@ -445,9 +447,9 @@ Every dashboard also reads `canfar_installation_info`.
 | Usage | `canfar-usage` | `canfar:kind:*`, `canfar:user:*`, `canfar:community:*`, `canfar:cluster_queue:*`, `canfar:session:info`, `canfar:job:created` | none |
 | User | `canfar-user` | `canfar:session:*`, `canfar:user:*` | none |
 | Session Drilldown | `canfar-drilldown` | `canfar:session:*` | `kube_pod_labels`, `kube_pod_info`, and session logs from Loki |
-| Health | `canfar-health` | `canfar:installation:queued_sessions`, `canfar:session:queue_wait_seconds`, `canfar:session:cpu_requested_cores`, `canfar:session:oom_killed` | `kube_pod_*`, `kubelet_volume_stats_*`, `kube_persistentvolumeclaim_*`, `kueue_local_queue_*`, `target_info`, `perfpulse_probe_success` |
+| Health | `canfar-health` | `canfar:installation:queued_sessions`, `canfar:session:*`, `canfar:job:failed` | `kube_pod_*`, `kubelet_volume_stats_*`, `kube_persistentvolumeclaim_*`, `kueue_local_queue_*`, `target_info`, `perfpulse_probe_success` |
 | Platform Services | `canfar-services` | none | `kube_deployment_*`, `kube_statefulset_*`, `kube_horizontalpodautoscaler_*`, `kube_pod_*`, `container_*`, `traefik_service_*`, Skaha and Metrics API OTLP series |
-| Cluster | `canfar-cluster` | the [rules of the monitoring stack](#recording-rules-of-the-monitoring-stack) | `kube_node_*`, `kube_pod_*`, `kubelet_running_pods`, `kueue_*`, `node_*`, `DCGM_FI_*`, `canfar.metrics.readiness` |
+| Cluster | `canfar-cluster` | `canfar:session:info`, and the [rules of the monitoring stack](#recording-rules-of-the-monitoring-stack) | `kube_node_*`, `kube_pod_*`, `kubelet_running_pods`, `kueue_*`, `node_*`, `DCGM_FI_*`, `canfar.metrics.readiness` |
 
 To list most of the series that each dashboard reads, run this command. It misses OTLP names,
 which are quoted, and names that have no `{` or `[` after them.

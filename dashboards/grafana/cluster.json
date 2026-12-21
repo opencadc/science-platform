@@ -1050,7 +1050,7 @@
     {
       "type": "table",
       "title": "Node inventory",
-      "description": "Share of each node's capacity that pods request, and the share in use as the node reports it, the operating system included. Hover a cell for used / capacity.",
+      "description": "Share of each node's capacity that pods request, and the share in use as the node reports it, the operating system included. Hover a cell for used / capacity. Sessions counts running CANFAR session Pods, and Pods counts every Pod on the node. Stranded cores are free cores that almost no session can use, because Pods already request more than 90% of the node's memory.",
       "datasource": {
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
@@ -1132,6 +1132,28 @@
           "instant": true,
           "range": false,
           "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "expr": "count by (node) (\n  max by (namespace, pod, node) (kube_pod_info{node=~\"$node\"})\n  and on (namespace, pod) canfar:session:info\n)",
+          "refId": "H",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "expr": "(\n  sum by (node) (kube_node_status_allocatable{resource=\"cpu\", node=~\"$node\"})\n    - sum by (node) (cluster:namespace:pod_cpu:active:kube_pod_container_resource_requests{node=~\"$node\"})\n) * on (node) (\n  sum by (node) (cluster:namespace:pod_memory:active:kube_pod_container_resource_requests{node=~\"$node\"})\n    / sum by (node) (kube_node_status_allocatable{resource=\"memory\", node=~\"$node\"})\n    > bool 0.9\n)",
+          "refId": "I",
+          "instant": true,
+          "range": false,
+          "format": "table"
         }
       ],
       "fieldConfig": {
@@ -1162,12 +1184,14 @@
           },
           "custom": {
             "align": "auto",
-            "filterable": true,
+            "filterable": false,
             "inspect": false,
             "cellOptions": {
               "type": "color-background",
               "mode": "gradient"
-            }
+            },
+            "minWidth": 80,
+            "wrapHeaderText": true
           }
         },
         "overrides": [
@@ -1182,6 +1206,14 @@
                 "value": {
                   "type": "auto"
                 }
+              },
+              {
+                "id": "custom.width",
+                "value": 275
+              },
+              {
+                "id": "custom.filterable",
+                "value": true
               }
             ]
           },
@@ -1273,7 +1305,7 @@
                   {
                     "type": "special",
                     "options": {
-                      "match": "null",
+                      "match": "null+nan",
                       "result": {
                         "text": "\u2013",
                         "color": "transparent",
@@ -1301,7 +1333,7 @@
                   {
                     "type": "special",
                     "options": {
-                      "match": "null",
+                      "match": "null+nan",
                       "result": {
                         "text": "\u2013",
                         "color": "transparent",
@@ -1310,6 +1342,61 @@
                     }
                   }
                 ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Sessions"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "short"
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "auto"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null",
+                      "result": {
+                        "text": "0",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Stranded cores"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "short"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "auto"
+                }
               }
             ]
           }
@@ -1352,7 +1439,9 @@
               "Value #D": "Memory requested",
               "Value #E": "Memory used",
               "Value #F": "GPUs requested",
-              "Value #G": "GPUs used"
+              "Value #G": "GPUs used",
+              "Value #H": "Sessions",
+              "Value #I": "Stranded cores"
             },
             "excludeByName": {
               "Time": true,
@@ -1362,17 +1451,21 @@
               "Time 4": true,
               "Time 5": true,
               "Time 6": true,
-              "Time 7": true
+              "Time 7": true,
+              "Time 8": true,
+              "Time 9": true
             },
             "indexByName": {
               "node": 0,
-              "Value #A": 1,
-              "Value #B": 2,
-              "Value #C": 3,
-              "Value #D": 4,
-              "Value #E": 5,
-              "Value #F": 6,
-              "Value #G": 7
+              "Value #H": 1,
+              "Value #A": 2,
+              "Value #B": 3,
+              "Value #C": 4,
+              "Value #D": 5,
+              "Value #E": 6,
+              "Value #I": 7,
+              "Value #F": 8,
+              "Value #G": 9
             }
           }
         }

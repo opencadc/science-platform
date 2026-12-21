@@ -49,13 +49,18 @@ groups:
         expr: |
           sum by (namespace, pod) (kube_pod_container_resource_requests{resource="nvidia_com_gpu"})
             * on (namespace, pod) group_left (installation, session, user, kind, flavor, community, project, accelerator, cluster_queue, local_queue) canfar:session:info
-      # The Job controller resets startTime when Kueue unsuspends a Job.
+      # Kueue's wait plus the Pod's wait for a node. The Job controller resets startTime when
+      # Kueue unsuspends a Job.
       - record: canfar:session:queue_wait_seconds
         expr: |
-          max by (namespace, pod) (
-            (kube_job_status_start_time - on (namespace, job_name) kube_job_created)
-              * on (namespace, job_name) group_right ()
-              label_replace(kube_pod_owner{owner_kind="Job"}, "job_name", "$1", "owner_name", "(.*)")
+          (
+            max by (namespace, pod) (
+              (kube_job_status_start_time - on (namespace, job_name) kube_job_created)
+                * on (namespace, job_name) group_right ()
+                label_replace(kube_pod_owner{owner_kind="Job"}, "job_name", "$1", "owner_name", "(.*)")
+            )
+            + max by (namespace, pod) (kube_pod_status_scheduled_time)
+            - max by (namespace, pod) (kube_pod_created)
           ) * on (namespace, pod) group_left (installation, session, user, kind, flavor, community, project, accelerator, cluster_queue, local_queue) canfar:session:info
       - record: canfar:session:phase
         expr: |

@@ -635,48 +635,111 @@
       "id": 13
     },
     {
-      "type": "timeseries",
-      "title": "Session container terminations by kind and reason",
-      "description": "Session containers whose current state is terminated, by kind and reason (Completed excluded). Job pods never restart, so last_terminated_reason is never set; this reads the current terminated state.",
+      "type": "bargauge",
+      "title": "Why sessions ended",
+      "description": "Sessions that ended badly in the time range, by reason. Completed sessions and sessions that a user deleted are not counted. Evicted means that the node ran short of memory or disk. The Kueue bar counts pre-emptions, not sessions, and ignores the User and Kind pickers. For one session, see Exit in the Sessions table on User.",
       "datasource": {
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
-          "refId": "A",
-          "expr": "sum by (label_canfar_net_kind, reason) (\n  max by (namespace, pod, reason) (kube_pod_container_status_terminated_reason{namespace=~\"$namespace\", reason!=\"Completed\"})\n  * on (namespace, pod) group_left (label_canfar_net_kind)\n  max by (namespace, pod, label_canfar_net_kind) (\n    kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\"}\n  )\n)",
-          "legendFormat": "{{label_canfar_net_kind}} \u00b7 {{reason}}",
-          "editorMode": "code",
-          "range": true,
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
-          }
+          },
+          "refId": "A",
+          "expr": "count(max by (namespace, pod) (max_over_time(canfar:session:terminated{installation=~\"$installation\", user=~\"$user\", kind=~\"$kind\", reason=\"Error\"}[$__range]))) or vector(0)",
+          "legendFormat": "Exited with an error",
+          "editorMode": "code",
+          "range": false,
+          "instant": true
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "refId": "B",
+          "expr": "count(max by (namespace, pod) (max_over_time(canfar:session:oom_killed{installation=~\"$installation\", user=~\"$user\", kind=~\"$kind\"}[$__range]))) or vector(0)",
+          "legendFormat": "Out of memory",
+          "editorMode": "code",
+          "range": false,
+          "instant": true
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "refId": "C",
+          "expr": "count(max by (namespace, job_name) (max_over_time(canfar:job:failed{installation=~\"$installation\", user=~\"$user\", kind=~\"$kind\", reason=\"DeadlineExceeded\"}[$__range]))) or vector(0)",
+          "legendFormat": "Reached the time limit",
+          "editorMode": "code",
+          "range": false,
+          "instant": true
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "refId": "D",
+          "expr": "round(sum(increase(kueue_local_queue_evicted_workloads_total{exported_namespace=~\"$namespace\", reason=\"Preempted\"}[$__range]))) or vector(0)",
+          "legendFormat": "Pre-empted by Kueue",
+          "editorMode": "code",
+          "range": false,
+          "instant": true
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "refId": "E",
+          "expr": "count(\n  (max by (namespace, pod) (max_over_time(kube_pod_status_reason{namespace=~\"$namespace\", reason=\"Evicted\"}[$__range])) == 1)\n  and on (namespace, pod) max_over_time(canfar:session:phase{installation=~\"$installation\", user=~\"$user\", kind=~\"$kind\"}[$__range])\n) or vector(0)",
+          "legendFormat": "Evicted from the node",
+          "editorMode": "code",
+          "range": false,
+          "instant": true
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "refId": "F",
+          "expr": "count(max by (namespace, pod) (max_over_time(canfar:session:terminated{installation=~\"$installation\", user=~\"$user\", kind=~\"$kind\", reason!~\"Completed|Error|OOMKilled\"}[$__range]))) or vector(0)",
+          "legendFormat": "Other or unknown",
+          "editorMode": "code",
+          "range": false,
+          "instant": true
         }
       ],
       "options": {
-        "legend": {
-          "showLegend": true,
-          "displayMode": "table",
-          "placement": "bottom",
+        "displayMode": "basic",
+        "orientation": "horizontal",
+        "valueMode": "color",
+        "showUnfilled": true,
+        "namePlacement": "left",
+        "minVizHeight": 16,
+        "minVizWidth": 8,
+        "sizing": "auto",
+        "reduceOptions": {
           "calcs": [
-            "lastNotNull",
-            "max"
-          ]
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc",
-          "hideZeros": false
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
         }
       },
       "fieldConfig": {
         "defaults": {
           "unit": "short",
+          "decimals": 0,
           "min": 0,
           "color": {
-            "mode": "palette-classic"
+            "mode": "thresholds"
           },
           "thresholds": {
             "mode": "absolute",
@@ -684,95 +747,20 @@
               {
                 "color": "text",
                 "value": null
-              }
-            ]
-          },
-          "custom": {
-            "drawStyle": "line",
-            "lineInterpolation": "smooth",
-            "lineWidth": 2,
-            "fillOpacity": 45,
-            "gradientMode": "opacity",
-            "showPoints": "never",
-            "pointSize": 5,
-            "spanNulls": false,
-            "insertNulls": false,
-            "axisLabel": "",
-            "axisPlacement": "auto",
-            "axisColorMode": "text",
-            "axisBorderShow": false,
-            "axisCenteredZero": false,
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "stacking": {
-              "group": "A",
-              "mode": "normal"
-            },
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "thresholdsStyle": {
-              "mode": "off"
-            }
-          }
-        },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "OOMKilled"
-            },
-            "properties": [
+              },
               {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "red"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Error"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "orange"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Completed"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "green"
-                }
+                "color": "orange",
+                "value": 1
               }
             ]
           }
-        ]
+        },
+        "overrides": []
       },
       "gridPos": {
         "x": 0,
         "y": 14,
-        "w": 12,
+        "w": 8,
         "h": 8
       },
       "id": 14
@@ -871,110 +859,12 @@
         "overrides": []
       },
       "gridPos": {
-        "x": 12,
+        "x": 8,
         "y": 14,
-        "w": 12,
+        "w": 8,
         "h": 8
       },
       "id": 15
-    },
-    {
-      "type": "timeseries",
-      "title": "Evicted session pods",
-      "description": "Session pods the kubelet evicted (node pressure, often scratch), by kind.",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "__CANFAR_DS_UID__"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "sum by (label_canfar_net_kind) (\n  max by (namespace, pod) (kube_pod_status_reason{namespace=~\"$namespace\", reason=\"Evicted\"})\n  * on (namespace, pod) group_left (label_canfar_net_kind)\n  max by (namespace, pod, label_canfar_net_kind) (\n    kube_pod_labels{namespace=~\"$namespace\", label_canfar_net_username!=\"\", label_canfar_net_username=~\"$user\", label_canfar_net_kind=~\"$kind\"}\n  )\n)",
-          "legendFormat": "{{label_canfar_net_kind}}",
-          "editorMode": "code",
-          "range": true,
-          "datasource": {
-            "type": "prometheus",
-            "uid": "__CANFAR_DS_UID__"
-          }
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "color": {
-            "mode": "palette-classic"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "text",
-                "value": null
-              }
-            ]
-          },
-          "custom": {
-            "drawStyle": "line",
-            "lineInterpolation": "smooth",
-            "lineWidth": 2,
-            "fillOpacity": 8,
-            "gradientMode": "opacity",
-            "showPoints": "never",
-            "pointSize": 5,
-            "spanNulls": false,
-            "insertNulls": false,
-            "axisLabel": "",
-            "axisPlacement": "auto",
-            "axisColorMode": "text",
-            "axisBorderShow": false,
-            "axisCenteredZero": false,
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "stacking": {
-              "group": "A",
-              "mode": "none"
-            },
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "thresholdsStyle": {
-              "mode": "off"
-            }
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "showLegend": true,
-          "displayMode": "table",
-          "placement": "bottom",
-          "calcs": [
-            "lastNotNull",
-            "mean"
-          ],
-          "sortBy": "Mean",
-          "sortDesc": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc",
-          "hideZeros": false
-        }
-      },
-      "gridPos": {
-        "x": 0,
-        "y": 22,
-        "w": 12,
-        "h": 8
-      },
-      "id": 16
     },
     {
       "type": "timeseries",
@@ -1067,9 +957,9 @@
         }
       },
       "gridPos": {
-        "x": 12,
-        "y": 22,
-        "w": 12,
+        "x": 16,
+        "y": 14,
+        "w": 8,
         "h": 8
       },
       "id": 17
@@ -1085,142 +975,213 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 30,
+        "y": 22,
         "w": 24,
         "h": 1
       },
       "id": 18
     },
     {
-      "type": "timeseries",
-      "title": "Queue wait by requested cores (p90)",
-      "description": "90th percentile of how long running sessions waited in Kueue, by how many cores they asked for.",
+      "type": "table",
+      "title": "Queue wait by requested resources",
+      "description": "How long the sessions that ran in the time range waited, by what they requested. The wait is the time in Kueue plus the time until a node had room. Each session counts once under CPU, once under memory, and once under GPU when it asked for one. Sessions that are still waiting are not here. The panels at the top of this page count them.",
       "datasource": {
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
       },
       "targets": [
         {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
           "refId": "A",
-          "expr": "quantile(0.9, canfar:session:queue_wait_seconds{installation=~\"$installation\", user=~\"$user\", kind=~\"$kind\"} and on (namespace, pod) (canfar:session:cpu_requested_cores{installation=~\"$installation\", user=~\"$user\", kind=~\"$kind\"} <= 1))",
-          "legendFormat": "\u2264 1 core",
+          "expr": "count by (request) (\n  max by (namespace, pod) (max_over_time(canfar:session:queue_wait_seconds{installation=~\"$installation\", user=~\"$user\", kind=~\"$kind\"}[$__range]))\n    * on (namespace, pod) group_left (request) ((\n      label_replace(max by (namespace, pod) (max_over_time(canfar:session:cpu_requested_cores{installation=~\"$installation\", user=~\"$user\", kind=~\"$kind\"}[$__range])) <= 1, \"request\", \"1|CPU, up to 1 core\", \"\", \"\")\n      or label_replace(max by (namespace, pod) (max_over_time(canfar:session:cpu_requested_cores{installation=~\"$installation\", user=~\"$user\", kind=~\"$kind\"}[$__range])) > 1 <= 4, \"request\", \"2|CPU, over 1 to 4 cores\", \"\", \"\")\n      or label_replace(max by (namespace, pod) (max_over_time(canfar:session:cpu_requested_cores{installation=~\"$installation\", user=~\"$user\", kind=~\"$kind\"}[$__range])) > 4 <= 16, \"request\", \"3|CPU, over 4 to 16 cores\", \"\", \"\")\n      or label_replace(max by (namespace, pod) (max_over_time(canfar:session:cpu_requested_cores{installation=~\"$installation\", user=~\"$user\", kind=~\"$kind\"}[$__range])) > 16, \"request\", \"4|CPU, over 16 cores\", \"\", \"\")\n    ) > bool 0)\n  or\n  max by (namespace, pod) (max_over_time(canfar:session:queue_wait_seconds{installation=~\"$installation\", user=~\"$user\", kind=~\"$kind\"}[$__range]))\n    * on (namespace, pod) group_left (request) ((\n      label_replace(max by (namespace, pod) (max_over_time(canfar:session:memory_requested_bytes{installation=~\"$installation\", user=~\"$user\", kind=~\"$kind\"}[$__range])) <= 4 * 2^30, \"request\", \"5|Memory, up to 4 GiB\", \"\", \"\")\n      or label_replace(max by (namespace, pod) (max_over_time(canfar:session:memory_requested_bytes{installation=~\"$installation\", user=~\"$user\", kind=~\"$kind\"}[$__range])) > 4 * 2^30 <= 16 * 2^30, \"request\", \"6|Memory, over 4 to 16 GiB\", \"\", \"\")\n      or label_replace(max by (namespace, pod) (max_over_time(canfar:session:memory_requested_bytes{installation=~\"$installation\", user=~\"$user\", kind=~\"$kind\"}[$__range])) > 16 * 2^30 <= 64 * 2^30, \"request\", \"7|Memory, over 16 to 64 GiB\", \"\", \"\")\n      or label_replace(max by (namespace, pod) (max_over_time(canfar:session:memory_requested_bytes{installation=~\"$installation\", user=~\"$user\", kind=~\"$kind\"}[$__range])) > 64 * 2^30, \"request\", \"8|Memory, over 64 GiB\", \"\", \"\")\n    ) > bool 0)\n  or\n  max by (namespace, pod) (max_over_time(canfar:session:queue_wait_seconds{installation=~\"$installation\", user=~\"$user\", kind=~\"$kind\"}[$__range]))\n    * on (namespace, pod) group_left (request) ((\n      label_replace(max by (namespace, pod) (max_over_time(canfar:session:gpu_requested{installation=~\"$installation\", user=~\"$user\", kind=~\"$kind\"}[$__range])) > 0, \"request\", \"9|GPU, 1 or more\", \"\", \"\")\n    ) > bool 0)\n)",
+          "legendFormat": "__auto",
           "editorMode": "code",
-          "range": true,
+          "range": false,
+          "instant": true,
+          "format": "table"
+        },
+        {
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
-          }
-        },
-        {
+          },
           "refId": "B",
-          "expr": "quantile(0.9, canfar:session:queue_wait_seconds{installation=~\"$installation\", user=~\"$user\", kind=~\"$kind\"} and on (namespace, pod) (canfar:session:cpu_requested_cores{installation=~\"$installation\", user=~\"$user\", kind=~\"$kind\"} > 1 <= 4))",
-          "legendFormat": "1 to 4 cores",
+          "expr": "quantile by (request) (0.5,\n  max by (namespace, pod) (max_over_time(canfar:session:queue_wait_seconds{installation=~\"$installation\", user=~\"$user\", kind=~\"$kind\"}[$__range]))\n    * on (namespace, pod) group_left (request) ((\n      label_replace(max by (namespace, pod) (max_over_time(canfar:session:cpu_requested_cores{installation=~\"$installation\", user=~\"$user\", kind=~\"$kind\"}[$__range])) <= 1, \"request\", \"1|CPU, up to 1 core\", \"\", \"\")\n      or label_replace(max by (namespace, pod) (max_over_time(canfar:session:cpu_requested_cores{installation=~\"$installation\", user=~\"$user\", kind=~\"$kind\"}[$__range])) > 1 <= 4, \"request\", \"2|CPU, over 1 to 4 cores\", \"\", \"\")\n      or label_replace(max by (namespace, pod) (max_over_time(canfar:session:cpu_requested_cores{installation=~\"$installation\", user=~\"$user\", kind=~\"$kind\"}[$__range])) > 4 <= 16, \"request\", \"3|CPU, over 4 to 16 cores\", \"\", \"\")\n      or label_replace(max by (namespace, pod) (max_over_time(canfar:session:cpu_requested_cores{installation=~\"$installation\", user=~\"$user\", kind=~\"$kind\"}[$__range])) > 16, \"request\", \"4|CPU, over 16 cores\", \"\", \"\")\n    ) > bool 0)\n  or\n  max by (namespace, pod) (max_over_time(canfar:session:queue_wait_seconds{installation=~\"$installation\", user=~\"$user\", kind=~\"$kind\"}[$__range]))\n    * on (namespace, pod) group_left (request) ((\n      label_replace(max by (namespace, pod) (max_over_time(canfar:session:memory_requested_bytes{installation=~\"$installation\", user=~\"$user\", kind=~\"$kind\"}[$__range])) <= 4 * 2^30, \"request\", \"5|Memory, up to 4 GiB\", \"\", \"\")\n      or label_replace(max by (namespace, pod) (max_over_time(canfar:session:memory_requested_bytes{installation=~\"$installation\", user=~\"$user\", kind=~\"$kind\"}[$__range])) > 4 * 2^30 <= 16 * 2^30, \"request\", \"6|Memory, over 4 to 16 GiB\", \"\", \"\")\n      or label_replace(max by (namespace, pod) (max_over_time(canfar:session:memory_requested_bytes{installation=~\"$installation\", user=~\"$user\", kind=~\"$kind\"}[$__range])) > 16 * 2^30 <= 64 * 2^30, \"request\", \"7|Memory, over 16 to 64 GiB\", \"\", \"\")\n      or label_replace(max by (namespace, pod) (max_over_time(canfar:session:memory_requested_bytes{installation=~\"$installation\", user=~\"$user\", kind=~\"$kind\"}[$__range])) > 64 * 2^30, \"request\", \"8|Memory, over 64 GiB\", \"\", \"\")\n    ) > bool 0)\n  or\n  max by (namespace, pod) (max_over_time(canfar:session:queue_wait_seconds{installation=~\"$installation\", user=~\"$user\", kind=~\"$kind\"}[$__range]))\n    * on (namespace, pod) group_left (request) ((\n      label_replace(max by (namespace, pod) (max_over_time(canfar:session:gpu_requested{installation=~\"$installation\", user=~\"$user\", kind=~\"$kind\"}[$__range])) > 0, \"request\", \"9|GPU, 1 or more\", \"\", \"\")\n    ) > bool 0)\n)",
+          "legendFormat": "__auto",
           "editorMode": "code",
-          "range": true,
+          "range": false,
+          "instant": true,
+          "format": "table"
+        },
+        {
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
-          }
-        },
-        {
+          },
           "refId": "C",
-          "expr": "quantile(0.9, canfar:session:queue_wait_seconds{installation=~\"$installation\", user=~\"$user\", kind=~\"$kind\"} and on (namespace, pod) (canfar:session:cpu_requested_cores{installation=~\"$installation\", user=~\"$user\", kind=~\"$kind\"} > 4 <= 16))",
-          "legendFormat": "4 to 16 cores",
+          "expr": "quantile by (request) (0.9,\n  max by (namespace, pod) (max_over_time(canfar:session:queue_wait_seconds{installation=~\"$installation\", user=~\"$user\", kind=~\"$kind\"}[$__range]))\n    * on (namespace, pod) group_left (request) ((\n      label_replace(max by (namespace, pod) (max_over_time(canfar:session:cpu_requested_cores{installation=~\"$installation\", user=~\"$user\", kind=~\"$kind\"}[$__range])) <= 1, \"request\", \"1|CPU, up to 1 core\", \"\", \"\")\n      or label_replace(max by (namespace, pod) (max_over_time(canfar:session:cpu_requested_cores{installation=~\"$installation\", user=~\"$user\", kind=~\"$kind\"}[$__range])) > 1 <= 4, \"request\", \"2|CPU, over 1 to 4 cores\", \"\", \"\")\n      or label_replace(max by (namespace, pod) (max_over_time(canfar:session:cpu_requested_cores{installation=~\"$installation\", user=~\"$user\", kind=~\"$kind\"}[$__range])) > 4 <= 16, \"request\", \"3|CPU, over 4 to 16 cores\", \"\", \"\")\n      or label_replace(max by (namespace, pod) (max_over_time(canfar:session:cpu_requested_cores{installation=~\"$installation\", user=~\"$user\", kind=~\"$kind\"}[$__range])) > 16, \"request\", \"4|CPU, over 16 cores\", \"\", \"\")\n    ) > bool 0)\n  or\n  max by (namespace, pod) (max_over_time(canfar:session:queue_wait_seconds{installation=~\"$installation\", user=~\"$user\", kind=~\"$kind\"}[$__range]))\n    * on (namespace, pod) group_left (request) ((\n      label_replace(max by (namespace, pod) (max_over_time(canfar:session:memory_requested_bytes{installation=~\"$installation\", user=~\"$user\", kind=~\"$kind\"}[$__range])) <= 4 * 2^30, \"request\", \"5|Memory, up to 4 GiB\", \"\", \"\")\n      or label_replace(max by (namespace, pod) (max_over_time(canfar:session:memory_requested_bytes{installation=~\"$installation\", user=~\"$user\", kind=~\"$kind\"}[$__range])) > 4 * 2^30 <= 16 * 2^30, \"request\", \"6|Memory, over 4 to 16 GiB\", \"\", \"\")\n      or label_replace(max by (namespace, pod) (max_over_time(canfar:session:memory_requested_bytes{installation=~\"$installation\", user=~\"$user\", kind=~\"$kind\"}[$__range])) > 16 * 2^30 <= 64 * 2^30, \"request\", \"7|Memory, over 16 to 64 GiB\", \"\", \"\")\n      or label_replace(max by (namespace, pod) (max_over_time(canfar:session:memory_requested_bytes{installation=~\"$installation\", user=~\"$user\", kind=~\"$kind\"}[$__range])) > 64 * 2^30, \"request\", \"8|Memory, over 64 GiB\", \"\", \"\")\n    ) > bool 0)\n  or\n  max by (namespace, pod) (max_over_time(canfar:session:queue_wait_seconds{installation=~\"$installation\", user=~\"$user\", kind=~\"$kind\"}[$__range]))\n    * on (namespace, pod) group_left (request) ((\n      label_replace(max by (namespace, pod) (max_over_time(canfar:session:gpu_requested{installation=~\"$installation\", user=~\"$user\", kind=~\"$kind\"}[$__range])) > 0, \"request\", \"9|GPU, 1 or more\", \"\", \"\")\n    ) > bool 0)\n)",
+          "legendFormat": "__auto",
           "editorMode": "code",
-          "range": true,
-          "datasource": {
-            "type": "prometheus",
-            "uid": "__CANFAR_DS_UID__"
-          }
+          "range": false,
+          "instant": true,
+          "format": "table"
         },
         {
-          "refId": "D",
-          "expr": "quantile(0.9, canfar:session:queue_wait_seconds{installation=~\"$installation\", user=~\"$user\", kind=~\"$kind\"} and on (namespace, pod) (canfar:session:cpu_requested_cores{installation=~\"$installation\", user=~\"$user\", kind=~\"$kind\"} > 16))",
-          "legendFormat": "> 16 cores",
-          "editorMode": "code",
-          "range": true,
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
-          }
+          },
+          "refId": "D",
+          "expr": "max by (request) (\n  max by (namespace, pod) (max_over_time(canfar:session:queue_wait_seconds{installation=~\"$installation\", user=~\"$user\", kind=~\"$kind\"}[$__range]))\n    * on (namespace, pod) group_left (request) ((\n      label_replace(max by (namespace, pod) (max_over_time(canfar:session:cpu_requested_cores{installation=~\"$installation\", user=~\"$user\", kind=~\"$kind\"}[$__range])) <= 1, \"request\", \"1|CPU, up to 1 core\", \"\", \"\")\n      or label_replace(max by (namespace, pod) (max_over_time(canfar:session:cpu_requested_cores{installation=~\"$installation\", user=~\"$user\", kind=~\"$kind\"}[$__range])) > 1 <= 4, \"request\", \"2|CPU, over 1 to 4 cores\", \"\", \"\")\n      or label_replace(max by (namespace, pod) (max_over_time(canfar:session:cpu_requested_cores{installation=~\"$installation\", user=~\"$user\", kind=~\"$kind\"}[$__range])) > 4 <= 16, \"request\", \"3|CPU, over 4 to 16 cores\", \"\", \"\")\n      or label_replace(max by (namespace, pod) (max_over_time(canfar:session:cpu_requested_cores{installation=~\"$installation\", user=~\"$user\", kind=~\"$kind\"}[$__range])) > 16, \"request\", \"4|CPU, over 16 cores\", \"\", \"\")\n    ) > bool 0)\n  or\n  max by (namespace, pod) (max_over_time(canfar:session:queue_wait_seconds{installation=~\"$installation\", user=~\"$user\", kind=~\"$kind\"}[$__range]))\n    * on (namespace, pod) group_left (request) ((\n      label_replace(max by (namespace, pod) (max_over_time(canfar:session:memory_requested_bytes{installation=~\"$installation\", user=~\"$user\", kind=~\"$kind\"}[$__range])) <= 4 * 2^30, \"request\", \"5|Memory, up to 4 GiB\", \"\", \"\")\n      or label_replace(max by (namespace, pod) (max_over_time(canfar:session:memory_requested_bytes{installation=~\"$installation\", user=~\"$user\", kind=~\"$kind\"}[$__range])) > 4 * 2^30 <= 16 * 2^30, \"request\", \"6|Memory, over 4 to 16 GiB\", \"\", \"\")\n      or label_replace(max by (namespace, pod) (max_over_time(canfar:session:memory_requested_bytes{installation=~\"$installation\", user=~\"$user\", kind=~\"$kind\"}[$__range])) > 16 * 2^30 <= 64 * 2^30, \"request\", \"7|Memory, over 16 to 64 GiB\", \"\", \"\")\n      or label_replace(max by (namespace, pod) (max_over_time(canfar:session:memory_requested_bytes{installation=~\"$installation\", user=~\"$user\", kind=~\"$kind\"}[$__range])) > 64 * 2^30, \"request\", \"8|Memory, over 64 GiB\", \"\", \"\")\n    ) > bool 0)\n  or\n  max by (namespace, pod) (max_over_time(canfar:session:queue_wait_seconds{installation=~\"$installation\", user=~\"$user\", kind=~\"$kind\"}[$__range]))\n    * on (namespace, pod) group_left (request) ((\n      label_replace(max by (namespace, pod) (max_over_time(canfar:session:gpu_requested{installation=~\"$installation\", user=~\"$user\", kind=~\"$kind\"}[$__range])) > 0, \"request\", \"9|GPU, 1 or more\", \"\", \"\")\n    ) > bool 0)\n)",
+          "legendFormat": "__auto",
+          "editorMode": "code",
+          "range": false,
+          "instant": true,
+          "format": "table"
         }
       ],
       "fieldConfig": {
         "defaults": {
           "unit": "s",
+          "decimals": 0,
           "color": {
-            "mode": "palette-classic"
+            "mode": "thresholds"
           },
           "thresholds": {
             "mode": "absolute",
             "steps": [
               {
-                "color": "text",
+                "color": "green",
                 "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 600
+              },
+              {
+                "color": "red",
+                "value": 3600
               }
             ]
           },
           "custom": {
-            "drawStyle": "line",
-            "lineInterpolation": "smooth",
-            "lineWidth": 2,
-            "fillOpacity": 8,
-            "gradientMode": "opacity",
-            "showPoints": "never",
-            "pointSize": 5,
-            "spanNulls": false,
-            "insertNulls": false,
-            "axisLabel": "",
-            "axisPlacement": "auto",
-            "axisColorMode": "text",
-            "axisBorderShow": false,
-            "axisCenteredZero": false,
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "scaleDistribution": {
-              "type": "linear"
+            "align": "auto",
+            "cellOptions": {
+              "type": "color-text"
             },
-            "stacking": {
-              "group": "A",
-              "mode": "none"
-            },
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "thresholdsStyle": {
-              "mode": "off"
-            }
+            "inspect": false
           }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Requested"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "auto"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "regex",
+                    "options": {
+                      "pattern": "\\d\\|(.*)",
+                      "result": {
+                        "text": "$1",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Sessions"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "short"
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "auto"
+                }
+              }
+            ]
+          }
+        ]
       },
       "options": {
-        "legend": {
-          "showLegend": true,
-          "displayMode": "table",
-          "placement": "bottom",
-          "calcs": [
-            "lastNotNull",
-            "mean"
-          ],
-          "sortBy": "Mean",
-          "sortDesc": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc",
-          "hideZeros": false
-        }
+        "showHeader": true,
+        "cellHeight": "sm"
       },
       "gridPos": {
         "x": 0,
-        "y": 31,
+        "y": 23,
         "w": 24,
-        "h": 8
+        "h": 11
       },
-      "id": 19
+      "id": 19,
+      "transformations": [
+        {
+          "id": "joinByField",
+          "options": {
+            "byField": "request",
+            "mode": "outer"
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "Time 1": true,
+              "Time 2": true,
+              "Time 3": true,
+              "Time 4": true
+            },
+            "renameByName": {
+              "request": "Requested",
+              "Value #A": "Sessions",
+              "Value #B": "Median wait",
+              "Value #C": "90% started within",
+              "Value #D": "Longest wait"
+            },
+            "indexByName": {
+              "request": 0,
+              "Value #A": 1,
+              "Value #B": 2,
+              "Value #C": 3,
+              "Value #D": 4
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "fields": {},
+            "sort": [
+              {
+                "field": "Requested"
+              }
+            ]
+          }
+        }
+      ]
     },
     {
       "type": "row",
@@ -1233,7 +1194,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 39,
+        "y": 34,
         "w": 24,
         "h": 1
       },
@@ -1245,7 +1206,7 @@
       "title": "Sessions OOM-killed",
       "gridPos": {
         "x": 0,
-        "y": 40,
+        "y": 35,
         "w": 6,
         "h": 4
       },
@@ -1310,7 +1271,7 @@
       "title": "Users affected",
       "gridPos": {
         "x": 6,
-        "y": 40,
+        "y": 35,
         "w": 6,
         "h": 4
       },
@@ -1375,7 +1336,7 @@
       "title": "Fixed sessions killed",
       "gridPos": {
         "x": 12,
-        "y": 40,
+        "y": 35,
         "w": 6,
         "h": 4
       },
@@ -1440,7 +1401,7 @@
       "title": "Flexible sessions killed",
       "gridPos": {
         "x": 18,
-        "y": 40,
+        "y": 35,
         "w": 6,
         "h": 4
       },
@@ -1505,7 +1466,7 @@
       "title": "OOM-killed sessions by user",
       "gridPos": {
         "x": 0,
-        "y": 44,
+        "y": 39,
         "w": 8,
         "h": 9
       },
@@ -1606,7 +1567,7 @@
       "title": "OOM-killed sessions by flavour",
       "gridPos": {
         "x": 8,
-        "y": 44,
+        "y": 39,
         "w": 8,
         "h": 9
       },
@@ -1707,7 +1668,7 @@
       "title": "OOM-killed sessions by kind",
       "gridPos": {
         "x": 16,
-        "y": 44,
+        "y": 39,
         "w": 8,
         "h": 9
       },
@@ -1808,7 +1769,7 @@
       "title": "OOM-killed sessions by user, flavour and kind",
       "gridPos": {
         "x": 0,
-        "y": 53,
+        "y": 48,
         "w": 24,
         "h": 9
       },
@@ -2258,7 +2219,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 62,
+        "y": 57,
         "w": 24,
         "h": 1
       },
@@ -2275,7 +2236,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 63,
+        "y": 58,
         "w": 24,
         "h": 1
       },
@@ -2524,7 +2485,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 64,
+        "y": 59,
         "w": 24,
         "h": 8
       },

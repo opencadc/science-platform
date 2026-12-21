@@ -1770,8 +1770,8 @@
     },
     {
       "type": "timeseries",
-      "title": "/arc usage",
-      "description": "Bytes on user storage, total and under /home and /projects, from the arc-usage probe.",
+      "title": "/arc usage and files",
+      "description": "Bytes on user storage (left axis) and number of files (right axis, dashed) under /home and /projects, from the arc-usage probe.",
       "datasource": {
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
@@ -1814,6 +1814,28 @@
           "refId": "D",
           "expr": "last_over_time(arc_usage_projects_bytes{job=~\"${installation:regex}/perfpulse\"}[6h])",
           "legendFormat": "{{job}} projects",
+          "editorMode": "code",
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          }
+        },
+        {
+          "refId": "E",
+          "expr": "last_over_time(arc_usage_home_files{job=~\"${installation:regex}/perfpulse\"}[6h])",
+          "legendFormat": "{{job}} home files",
+          "editorMode": "code",
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          }
+        },
+        {
+          "refId": "F",
+          "expr": "last_over_time(arc_usage_projects_files{job=~\"${installation:regex}/perfpulse\"}[6h])",
+          "legendFormat": "{{job}} projects files",
           "editorMode": "code",
           "range": true,
           "datasource": {
@@ -1871,7 +1893,34 @@
             }
           }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".* files"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "short"
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    8,
+                    6
+                  ]
+                }
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "legend": {
@@ -1883,7 +1932,7 @@
             "mean"
           ],
           "sortBy": "Mean",
-          "sortDesc": true
+          "sortDesc": false
         },
         "tooltip": {
           "mode": "multi",
@@ -1895,7 +1944,7 @@
         "x": 0,
         "y": 43,
         "w": 12,
-        "h": 8
+        "h": 11
       },
       "id": 25
     },
@@ -1957,7 +2006,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 48,
+        "y": 51,
         "w": 12,
         "h": 3
       },
@@ -2082,7 +2131,7 @@
         "x": 12,
         "y": 43,
         "w": 12,
-        "h": 5
+        "h": 8
       },
       "transformations": [],
       "id": 27,

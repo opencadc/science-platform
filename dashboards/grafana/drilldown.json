@@ -647,13 +647,120 @@
       "description": "Usage stacked across the selected sessions, against the summed limit drawn as a dashed line. Stacked total meeting the line is the ceiling; a single session dominating the stack is the one to look at."
     },
     {
+      "id": 26,
+      "type": "stat",
+      "title": "CPU",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 18,
+        "w": 4,
+        "h": 10
+      },
+      "description": "The selected sessions together, over the time range. Idle time is how long they used less than 5% of what they requested.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "refId": "A",
+          "expr": "avg_over_time(sum(canfar:session:cpu_used_cores{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\", pod=~\"$pod\"})[$__range:1m])",
+          "legendFormat": "Average",
+          "editorMode": "code",
+          "range": false,
+          "instant": true
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "refId": "B",
+          "expr": "max_over_time(sum(canfar:session:cpu_used_cores{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\", pod=~\"$pod\"})[$__range:1m])",
+          "legendFormat": "Peak",
+          "editorMode": "code",
+          "range": false,
+          "instant": true
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "refId": "C",
+          "expr": "sum_over_time((sum(canfar:session:cpu_used_cores{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\", pod=~\"$pod\"}) < bool 0.05 * sum(canfar:session:cpu_requested_cores{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\", pod=~\"$pod\"}))[$__range:1m]) * 60",
+          "legendFormat": "Idle time",
+          "editorMode": "code",
+          "range": false,
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: cores",
+          "decimals": 2,
+          "noValue": "-",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Idle time"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "s"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "wideLayout": false,
+        "showPercentChange": false
+      }
+    },
+    {
       "id": 17,
       "type": "timeseries",
       "title": "CPU per session",
       "gridPos": {
-        "x": 0,
+        "x": 4,
         "y": 18,
-        "w": 24,
+        "w": 20,
         "h": 10
       },
       "datasource": {
@@ -763,13 +870,120 @@
       }
     },
     {
+      "id": 27,
+      "type": "stat",
+      "title": "Memory",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "__CANFAR_DS_UID__"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 28,
+        "w": 4,
+        "h": 10
+      },
+      "description": "The selected sessions together, over the time range. Idle time is how long they used less than 5% of what they requested.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "refId": "A",
+          "expr": "avg_over_time(sum(canfar:session:memory_used_bytes{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\", pod=~\"$pod\"})[$__range:1m])",
+          "legendFormat": "Average",
+          "editorMode": "code",
+          "range": false,
+          "instant": true
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "refId": "B",
+          "expr": "max_over_time(sum(canfar:session:memory_used_bytes{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\", pod=~\"$pod\"})[$__range:1m])",
+          "legendFormat": "Peak",
+          "editorMode": "code",
+          "range": false,
+          "instant": true
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "__CANFAR_DS_UID__"
+          },
+          "refId": "C",
+          "expr": "sum_over_time((sum(canfar:session:memory_used_bytes{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\", pod=~\"$pod\"}) < bool 0.05 * sum(canfar:session:memory_requested_bytes{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\", pod=~\"$pod\"}))[$__range:1m]) * 60",
+          "legendFormat": "Idle time",
+          "editorMode": "code",
+          "range": false,
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "decimals": 1,
+          "noValue": "-",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Idle time"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "s"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "wideLayout": false,
+        "showPercentChange": false
+      }
+    },
+    {
       "id": 18,
       "type": "timeseries",
       "title": "Memory per session",
       "gridPos": {
-        "x": 0,
+        "x": 4,
         "y": 28,
-        "w": 24,
+        "w": 20,
         "h": 10
       },
       "datasource": {

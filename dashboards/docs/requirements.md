@@ -37,7 +37,7 @@ when the Skaha chart installs the dashboards, and Argo CD never prints it.
 | `kubelet_volume_stats_*` | storage use on Health | Use a storage driver that reports volume statistics. |
 | Kueue | queues on Cluster | Scrape the Kueue controller. |
 | Kueue ClusterQueue resources | quota and use on Cluster | Set `metrics.enableClusterQueueResources: true` in the Kueue configuration. |
-| Kueue LocalQueue metrics | LocalQueues on Health | Kueue 0.17 and later reports them. For an older version, turn on the `LocalQueueMetrics` feature gate. |
+| Kueue LocalQueue metrics | LocalQueues and pre-emptions on Health | Kueue 0.17 and later reports them. For an older version, turn on the `LocalQueueMetrics` feature gate. |
 | NVIDIA DCGM exporter | GPU use and GPU memory | Scrape it with `honorLabels: false`, so that the session Pod is in `exported_pod`. |
 | Traefik | ingress traffic on Platform Services | Scrape Traefik with service labels on. The panels read no other ingress controller. |
 | Loki | the two log panels on Session Drilldown | Set `lokiDatasourceUid`. Each log line needs the labels `namespace` and `pod`. |

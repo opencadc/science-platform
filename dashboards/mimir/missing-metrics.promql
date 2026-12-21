@@ -8,7 +8,7 @@ or label_replace(absent({__name__="cluster:node_cpu:sum_rate5m"}), "missing", "k
 or label_replace(absent(kubelet_volume_stats_used_bytes), "missing", "kubelet volume stats: storage on Health", "", "")
 or label_replace(absent(kueue_admitted_active_workloads), "missing", "Kueue: queues on Cluster", "", "")
 or label_replace(absent(kueue_cluster_queue_nominal_quota), "missing", "Kueue ClusterQueue resources: quota on Cluster", "", "")
-or label_replace(absent(kueue_local_queue_admitted_active_workloads), "missing", "Kueue LocalQueue metrics: LocalQueues on Health", "", "")
+or label_replace(absent(kueue_local_queue_admitted_active_workloads), "missing", "Kueue LocalQueue metrics: LocalQueues and pre-emptions on Health", "", "")
 or label_replace(absent(DCGM_FI_PROF_GR_ENGINE_ACTIVE), "missing", "NVIDIA DCGM exporter: GPU use", "", "")
 or label_replace(absent(traefik_service_requests_total), "missing", "Traefik: ingress traffic on Platform Services", "", "")
 or label_replace(absent({"jvm.thread.count"}), "missing", "Skaha OpenTelemetry: Skaha on Platform Services, API 5xx on Home", "", "")
