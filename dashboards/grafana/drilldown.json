@@ -1180,7 +1180,7 @@
         "type": "loki",
         "uid": "__CANFAR_LOKI_UID__"
       },
-      "description": "Container logs for the selected session, newest first, from Loki. Empty until you pick a session. Level comes from the Jupyter [I]/[W]/[E] prefix or words like error and warning; anything else is info. Pick levels with Log level above; search, sort and toggle levels with the controls on the right. Bounded by Loki's retention, not Mimir's.",
+      "description": "Container logs for the selected session, newest first, from Loki. Empty until you pick a session. Level comes from the Jupyter [I]/[W]/[E] prefix or words like error and warning; anything else is info. Pick levels with Log level above; search, sort and toggle levels with the controls on the right. It reaches back only as far as Loki keeps logs.",
       "targets": [
         {
           "refId": "A",

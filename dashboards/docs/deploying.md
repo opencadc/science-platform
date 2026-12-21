@@ -1,6 +1,6 @@
 # Deploy the dashboards
 
-The `dashboards` chart in [`../helm`](../helm) installs the dashboards and the Mimir
+The `dashboards` chart in [`../helm`](../helm) installs the dashboards and their
 recording rules. Install it on its own, or through the Skaha chart, which pulls it in as a
 dependency under the `grafanaDashboards` key. The values are listed in the
 [chart README](../helm/README.md).
@@ -11,52 +11,91 @@ Dashboard uids are fixed strings and global to a Grafana organisation. Two insta
 write to one Grafana write ConfigMaps with the same uids, and the sidecar imports whichever
 it saw last. The `grafana_folder` annotation does not separate them.
 
-1. List every installation that shares the Grafana in one `installations` map. For
-   keel-prod, use [`../helm/keel-prod-values.yaml`](../helm/keel-prod-values.yaml):
+1. Read [What your cluster needs](requirements.md). Only the sources under
+   [Required](requirements.md#required) must exist before you install.
+2. Write a values file that lists every installation that shares the Grafana:
 
 	```yaml
 	installations:
-	  canfar-skaha-prod: {system: canfar-system-production, workloads: canfar-workloads,
-	                      skaha: "https://ws-uv.canfar.net/skaha/v1"}
+	  my-skaha:
+	    system: skaha-system
+	    workloads: skaha-workload
+	    skaha: https://skaha.example.org/skaha/v1
 	rules:
 	  enabled: true
-	  mimirAddress: http://mimir-distributed-gateway.monitoring.svc
 	```
 
-	`system` is the namespace where Skaha and the Metrics API run. `workloads` is the
-	namespace where sessions run. `skaha` is optional. Drilldown uses it to link each
-	session to its logs.
-2. Set `datasourceUid` to a Prometheus-type data source in that Grafana that reads Mimir.
-   The default is `mimir`.
-3. Set `namespace` to a namespace that the Grafana sidecar watches. The chart puts all the
-   dashboard ConfigMaps there. The default is the release namespace, or `canfar-dashboards`
-   through the Skaha chart. The rules Job stays in the release namespace. To let the chart
-   create the namespace, set `namespaceCreate=true`. If the sidecar does not watch the
-   namespace, the dashboards never appear and nothing reports an error.
-4. Install:
+	The key is the Skaha release name. `system` is the namespace where Skaha and the Metrics
+	API run. `workloads` is the namespace where sessions run. `skaha` is optional. Drilldown
+	uses it to link each session to its logs.
+3. Choose how to [load the recording rules](#load-the-recording-rules).
+4. Set `datasourceUid` to the uid of the Prometheus or Mimir data source that holds the
+   rules' output. The default, `prometheus`, is the one that kube-prometheus-stack creates.
+5. Set `namespace` to a namespace that the Grafana sidecar watches. The chart puts all the
+   dashboard ConfigMaps there. The default is the release namespace. To let the chart create
+   the namespace, set `namespaceCreate=true`. If the sidecar does not watch the namespace, the
+   dashboards never appear and nothing reports an error.
+6. Install:
 
 	```bash
-	helm upgrade --install canfar-dashboards dashboards/helm -n canfar-dashboards \
-	  --create-namespace -f dashboards/helm/keel-prod-values.yaml
+	helm upgrade --install canfar-dashboards oci://images.opencadc.org/platform/dashboards \
+	  --version <version> -n canfar-dashboards --create-namespace -f my-values.yaml
 	```
 
-	To install a released version instead of your checkout, replace `dashboards/helm` with
-	`oci://images.opencadc.org/platform/dashboards --version <version>`.
+	To install your checkout instead, replace the `oci://` address and `--version` with
+	`dashboards/helm`.
+7. Wait a few minutes, then run the query that Helm printed. It lists the metric sources that
+   your cluster does not have.
+
+On keel-prod, use [`../helm/keel-prod-values.yaml`](../helm/keel-prod-values.yaml) as the values
+file.
+
+The folder comes from the `grafana_folder` annotation. Grafana's sidecar reads it only when
+its `folderAnnotation` setting names it. Otherwise the dashboards go in the default folder.
 
 The render fails when two installations, or both roles of one installation, claim the same
-namespace. The render also fails for more than 10 installations, and for a setting that the
-chart does not know.
+namespace. The render also fails for a setting that the chart does not know.
 
-The rules Job runs after install and after each upgrade, as a Helm hook and an Argo CD
-PostSync hook. It syncs the rule groups to the Mimir ruler with
-`mimirtool rules sync --id=anonymous`. Sync deletes any group in its rule namespace that
-this release did not render, so only one release may write each rule namespace.
-PrometheusRule is forbidden on keel-prod, which is why the chart talks to the ruler
-directly.
+## Load the recording rules
+
+The chart loads the rules in one of two ways. `rules.mimirAddress` picks the way.
+
+**With the Prometheus Operator.** Leave `rules.mimirAddress` empty. The chart creates a
+PrometheusRule in the release namespace. By default, kube-prometheus-stack loads only the
+rules that carry its release label, so set that label:
+
+```yaml
+rules:
+  enabled: true
+  labels:
+    release: kube-prometheus-stack
+```
+
+**With the Mimir ruler.** Use it when Grafana reads Mimir, or when you may not create a
+PrometheusRule:
+
+```yaml
+rules:
+  enabled: true
+  mimirAddress: http://mimir-gateway.monitoring.svc
+```
+
+A Job runs `mimirtool rules sync` after install and after each upgrade, as a Helm hook and an
+Argo CD PostSync hook. Sync deletes any group in its rule namespace that this release did not
+render, so only one release may write each rule namespace. The render fails for more than 10
+installations, because a Mimir rule group holds 20 rules by default.
+
+- If Mimir has several tenants, set `rules.mimirTenant`. The default is `anonymous`.
+- If Mimir needs a login, create a Secret in the release namespace and name it in
+  `rules.mimirSecret`. Its keys are the environment variables of `mimirtool`, such as
+  `MIMIR_API_USER` and `MIMIR_API_KEY`.
+- If your cluster pulls images from a private registry, set `rules.image`. Set
+  `serviceAccount.create=false` and `serviceAccount.name` to a ServiceAccount that has the pull
+  secret.
 
 If you turn the rules off or uninstall the live set, the groups stay in Mimir and keep
 recording. To delete them, run `mimirtool rules delete-namespace canfar` against the same
-address.
+address and tenant. A PrometheusRule goes away with the release.
 
 ## Move an installation to Skaha chart 1.11.0
 
@@ -73,6 +112,15 @@ Metrics API reports as `canfar-metrics` until the upgrade, and its panels go bla
 The `grafanaDashboards` settings `datasourceName`, `lokiDatasourceName` and
 `scrapeIntervalSeconds` are gone. Remove them too.
 
+Three defaults changed, because the old ones matched only keel-prod. If you relied on them, set
+them yourself:
+
+| Setting under `grafanaDashboards` | Old default | New default |
+|---|---|---|
+| `namespace` | `canfar-dashboards` | the release namespace |
+| `datasourceUid` | `mimir` | `prometheus` |
+| `utf8MetricNames` | dots were always kept | `false`, so the queries use underscores |
+
 ## Run a dev set beside the live one
 
 To try dashboard changes on keel-prod without touching the live set, install with
@@ -84,7 +132,7 @@ helm upgrade --install canfar-dashboards-dev dashboards/helm -n canfar-dashboard
 ```
 
 The dev set goes in the **CANFAR Science Platform Dev** folder. It adds `-dev` to every
-uid, link and tag, and writes its rules to the `canfar-dev` rule namespace. `folder`,
+uid, link and tag. With the Mimir ruler, its rules go to the `canfar-dev` rule namespace. `folder`,
 `uidSuffix` and `rules.namespace` override each of these.
 
 Run the same command again after you edit, add or delete a file under `grafana/`. Helm
@@ -106,7 +154,7 @@ The session dashboards join usage to `kube_pod_labels`. kube-state-metrics drops
 labels unless `--metric-labels-allowlist` names them. [Metrics the dashboards
 read](metrics.md#session-labels) lists the entries.
 
-Run these queries in Grafana Explore against Mimir. Each must return a count above zero:
+Run these queries in Grafana Explore. Each must return a count above zero:
 
 ```promql
 count(kube_pod_labels{label_canfar_net_username!=""})

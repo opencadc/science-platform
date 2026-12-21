@@ -66,7 +66,7 @@ The chart installs every file in `grafana/`, so it needs no change.
 
 Find the first line that describes the measurement:
 
-- **Mimir already has the series.** Read it in the panel. If it describes sessions, add a
+- **The data source already has the series.** Read it in the panel. If it describes sessions, add a
   [recording rule](#add-a-recording-rule) and read the rule's output.
 - **Skaha or the Metrics API knows the value.** Add an OpenTelemetry metric to that service.
   A Metrics API metric must also pass `test_dashboard_contract.py`.
@@ -82,7 +82,7 @@ Then list the series in [Metrics the dashboards read](metrics.md).
 1. Add the rule to a group in [`../mimir/rules.yaml`](../mimir/rules.yaml). Join it to
    `canfar_installation_info`, or build it from a `canfar:session:*` series, so the output
    carries `installation`.
-2. Keep each group at 20 rules or fewer. The Mimir ruler on keel-prod rejects a larger
+2. Keep each group at 20 rules or fewer. The Mimir ruler rejects a larger
    group.
 3. Name it `canfar:<level>:<what>`. The level is `session`, `job`, `user`, `kind`,
    `community`, `cluster_queue` or `installation`.
@@ -109,7 +109,8 @@ any time before that.
 - Home, Sessions, Usage or User reads `kube_pod_labels`, a `container_*` series, or a Job's
   creation or completion time
 - a panel divides `gpu_used` by `gpu_requested`
-- a panel reads a data source other than Mimir, except the logs on Session Drilldown
+- a panel reads a data source other than `__CANFAR_DS_UID__`, except the logs on Session
+  Drilldown
 - an installation picker does not allow All and several values, or a link between dashboards
   passes several installations as one value
 - a dashboard's uid is not `canfar-` and its file name, or the dashboard lacks the `canfar`
@@ -127,7 +128,9 @@ series or label that the service does not export.
 `dashboards/helm/tests/test-render.sh` renders the live set and the dev set and checks
 their uids, folders, namespaces and object names. It fails when a dashboard is too large for
 `kubectl apply`. It also checks that the render fails for a namespace claimed twice, a
-missing `rules.mimirAddress`, rules without installations, and an unknown setting.
+installation without a namespace, rules without installations, and an unknown setting. It
+checks both ways to load the rules, both spellings of the OpenTelemetry names, and the notes
+that Helm prints.
 
 ## Release a change
 
@@ -163,8 +166,8 @@ through the Skaha chart sees your change after the next release of that chart.
   username is the label that every deployment allowlists first. An earlier version gated
   on the session id and emptied every session panel. Drilldown groups by `pod` for the same
   reason.
-- **Read only the Mimir data source.** There is no data source picker. The rollups exist only
-  in Mimir. The two log panels on Session Drilldown read Loki.
+- **Read only `__CANFAR_DS_UID__`.** There is no data source picker. The rollups exist only
+  in that data source. The two log panels on Session Drilldown read Loki.
 - **Count running Pods for usage and efficiency.** Pending and finished Pods hold no working
   set and pull every ratio toward zero. Requests on Cluster are also limited to Pending and
   Running Pods.
@@ -189,8 +192,12 @@ through the Skaha chart sees your change after the next release of that chart.
   range query to show one number.
 - **Prefer a recording rule to a `max_over_time(...[$__range:5m])` subquery.** Only User has
   these subqueries, and each one reads the series of a single user.
-- **Quote OTLP names that keep their dots:** `{"jvm.memory.used_bytes"}`,
-  `sum by ("http.route") (...)`. An unquoted name matches nothing and raises no error.
+- **Write OTLP names with dots and quotes:** `{"jvm.memory.used_bytes"}`,
+  `sum by ("http.route") (...)`. The chart rewrites them with underscores unless
+  `utf8MetricNames` is on. For a name with a new first word, such as `db.` or `jvm.`, add the
+  word to `canfar-dashboards.otlpNames` in `helm/templates/_helpers.tpl`.
+- **Read no metric that only one cluster has.** If a panel needs a new source, add the source
+  to [What your cluster needs](requirements.md) and to `mimir/missing-metrics.promql`.
 
 ## Rules for panels
 

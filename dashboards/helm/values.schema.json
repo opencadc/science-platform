@@ -15,14 +15,30 @@
     "datasourceUid": {"type": "string", "minLength": 1, "pattern": "^[A-Za-z0-9_-]+$"},
     "lokiDatasourceUid": {"type": "string", "minLength": 1, "pattern": "^[A-Za-z0-9_-]+$"},
     "annotations": {"type": "object"},
-    "installations": {"type": "object"},
+    "utf8MetricNames": {"type": "boolean"},
+    "installations": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["system", "workloads"],
+        "properties": {
+          "system": {"type": "string", "minLength": 1},
+          "workloads": {"type": "string", "minLength": 1},
+          "skaha": {"type": "string", "pattern": "^https?://[^\\s\"]+[^/]$"}
+        }
+      }
+    },
     "rules": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
         "enabled": {"type": "boolean"},
         "namespace": {"type": "string"},
+        "labels": {"type": "object"},
         "mimirAddress": {"type": "string", "pattern": "^(https?://.+)?$"},
+        "mimirTenant": {"type": "string", "minLength": 1},
+        "mimirSecret": {"type": "string"},
         "image": {"type": "string", "minLength": 1},
         "resources": {"type": "object"}
       }

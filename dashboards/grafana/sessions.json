@@ -7061,7 +7061,7 @@
         {
           "type": "table",
           "title": "Per-ClusterQueue footprint",
-          "description": "The same footprint grouped by the Kueue ClusterQueue a session was admitted through. CADC-15910 maps community onto this dimension, so until community is populated at launch this is the working substitute.",
+          "description": "The same footprint grouped by the Kueue ClusterQueue a session was admitted through. Skaha admits each community through its own ClusterQueue.",
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
@@ -7704,7 +7704,7 @@
         {
           "type": "timeseries",
           "title": "Active sessions by LocalQueue",
-          "description": "Running sessions per Kueue LocalQueue. CADC-15910 maps project onto this dimension.",
+          "description": "Running sessions per Kueue LocalQueue.",
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"

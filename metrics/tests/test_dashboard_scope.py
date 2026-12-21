@@ -294,9 +294,19 @@ def test_probe_series_are_range_reads(path: Path) -> None:
 
 
 def test_rule_groups_fit_the_ruler_limit() -> None:
-    """The Mimir ruler on keel-prod rejects a group of more than 20 rules."""
+    """The Mimir ruler by default rejects a group of more than 20 rules."""
     rules = yaml.safe_load((DASHBOARDS.parent / "mimir" / "rules.yaml").read_text(encoding="utf-8"))
     assert {g["name"]: len(g["rules"]) for g in rules["groups"] if len(g["rules"]) > 20} == {}
+
+
+def test_usage_integrates_one_minute_rollups() -> None:
+    """Usage turns a sum of samples into hours by dividing by 60, so its rollups run every minute."""
+    usage = (DASHBOARDS / "usage.json").read_text(encoding="utf-8")
+    read = set(re.findall(r"sum_over_time\((canfar:[a-z0-9_:]+)", usage))
+    rules = yaml.safe_load((DASHBOARDS.parent / "mimir" / "rules.yaml").read_text(encoding="utf-8"))
+    interval = {r["record"]: g["interval"] for g in rules["groups"] for r in g["rules"]}
+    assert read
+    assert {name: interval[name] for name in read if interval[name] != "1m"} == {}
 
 
 def test_gpu_efficiency_divides_by_measured_gpus() -> None:

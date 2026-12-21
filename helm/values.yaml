@@ -736,8 +736,8 @@ secrets:
 grafanaDashboards:
   # -- Install the dashboards chart with this release.
   enabled: false
-  # -- Namespace for the dashboard ConfigMaps; the Grafana sidecar on keel-prod watches `canfar-dashboards`.
-  namespace: canfar-dashboards
+  # -- Namespace for the dashboard ConfigMaps, which the Grafana sidecar must watch. Empty: the release namespace.
+  namespace: ""
 
 # For caching images from the Image Repository and for the writing the POSIX Users and Groups to be shared with Job files
 redis:

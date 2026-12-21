@@ -536,11 +536,11 @@ render_dashboards() {
         "$@"
 }
 assert_not_contains "$(render_dashboards)" 'grafana_folder:'
-dashboards_render="$(render_dashboards --set grafanaDashboards.enabled=true)"
+dashboards_render="$(render_dashboards --set grafanaDashboards.enabled=true --set grafanaDashboards.namespace=grafana)"
 assert_contains "${dashboards_render}" '# Source: skaha/charts/grafanaDashboards/templates/dashboards.yaml'
 assert_contains "${dashboards_render}" 'grafana_folder: "CANFAR Science Platform"'
 assert_contains "${dashboards_render}" 'name: dashboards-test-canfar-dashboards-home'
-assert_contains "${dashboards_render}" '  namespace: canfar-dashboards'
+assert_contains "${dashboards_render}" '  namespace: grafana'
 
 long_release="release-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
 long_name_render="$(

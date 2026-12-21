@@ -2284,7 +2284,7 @@
     {
       "type": "table",
       "title": "Coverage",
-      "description": "Each installation in grafanaDashboards.installations and what reports for it: Skaha and Metrics OTLP replicas, perfpulse probes seen in the last day, and session pods. A 0 means a dashboard row for it will be empty. Series outside the map are on Cluster.",
+      "description": "Each installation in the chart's installations value and what reports for it: Skaha and Metrics OTLP replicas, perfpulse probes seen in the last day, and session pods. A 0 means a dashboard row for it will be empty. Series outside the map are on Cluster.",
       "datasource": {
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"

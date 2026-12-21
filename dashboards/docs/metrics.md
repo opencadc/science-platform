@@ -2,10 +2,11 @@
 
 This page lists every series that the CANFAR dashboards read. It says where each series comes
 from, what labels it has, and which dashboard reads it. For why the pipeline has this shape, see
-[How the metrics reach a panel](how-it-works.md).
+[How the metrics reach a panel](how-it-works.md). For the sources that you must install, see
+[What your cluster needs](requirements.md).
 
-Every series comes from one Grafana data source, Mimir. `datasourceUid` sets its uid, and
-the default is `mimir`. Session logs are not a series. The two log panels on Session
+Every series comes from one Grafana data source, Prometheus or Mimir. `datasourceUid` sets its
+uid, and the default is `prometheus`. Session logs are not a series. The two log panels on Session
 Drilldown read them from Loki, and `lokiDatasourceUid` sets that uid.
 
 ## Sources
@@ -23,7 +24,7 @@ Drilldown read them from Loki, and `lokiDatasourceUid` sets that uid.
 | Metrics API (OpenTelemetry Python SDK) | `canfar.metrics.*`, `target_info` | OTLP push to Prometheus | one per Metrics replica |
 | perfpulse | `perfpulse_probe_*` and `<function>_<key>` | OTLP push to Prometheus | one sample per probe run |
 | Prometheus, running the rules of the monitoring stack | `cluster:*`, `instance:*`, `namespace_cpu:*`, `namespace_memory:*` | recording rules that this chart does not own, listed in [Recording rules of the monitoring stack](#recording-rules-of-the-monitoring-stack) | the cluster, a node or a namespace |
-| Mimir ruler | `canfar_installation_info`, `canfar:*` | recording rules in this chart, listed in [Rollups you can query](#rollups-you-can-query) | per installation |
+| the ruler of Prometheus or Mimir | `canfar_installation_info`, `canfar:*` | recording rules in this chart, listed in [Rollups you can query](#rollups-you-can-query) | per installation |
 
 Prometheus on keel-prod remote-writes everything to Mimir, which stamps
 `cluster="keel-prod"`. No dashboard selects on `cluster`.
@@ -132,8 +133,7 @@ means [`../mimir/rules.yaml`](../mimir/rules.yaml). Usage and User read no scrap
 ## Recording rules of the monitoring stack
 
 Cluster reads these rules instead of adding up every Pod. They come with the
-kube-prometheus-stack release in the `monitoring` namespace, not with this chart. If an
-administrator turns them off, the panels that read them go blank.
+kube-prometheus-stack, not with this chart. If your cluster does not run them, the panels that read them go blank.
 
 | Series | Value |
 |---|---|
@@ -150,8 +150,9 @@ Pod's working set includes file cache that the kernel can take back.
 
 ## OpenTelemetry series
 
-Skaha and the Metrics API push OTLP to Prometheus's OTLP receiver. Prometheus keeps the
-dots in metric and label names, so a query quotes them: `{"jvm.memory.used_bytes"}`.
+Skaha and the Metrics API push OTLP to Prometheus's OTLP receiver. This page writes the names
+with dots, as in `{"jvm.memory.used_bytes"}`. A Prometheus with default settings stores that
+series as `jvm_memory_used_bytes`. `utf8MetricNames` selects the form that the dashboards query.
 
 | Service | `job` | Series | Read by |
 |---|---|---|---|
@@ -215,10 +216,10 @@ schedule age in the Probes table.
 
 ## Rollups you can query
 
-A rollup is a series that the Mimir ruler calculates from other series and stores under a
+A rollup is a series that Prometheus or Mimir calculates from other series and stores under a
 new name. The rules are in [`../mimir/rules.yaml`](../mimir/rules.yaml). Every rollup in
 this section starts with `canfar:` and carries the `installation` label. Query one by name
-in Grafana, in Explore or in your own dashboard, with the Mimir data source. Always filter
+in Grafana, in Explore or in your own dashboard, with the data source that the dashboards read. Always filter
 on `installation`:
 
 ```promql
@@ -247,13 +248,13 @@ The tables below have these columns:
 A rollup has no samples from before its rule was first synced. If your window starts
 earlier, the query covers only the part after that.
 
-The rules Job sends all groups to the ruler with `mimirtool rules sync`. The rule namespace
-is `canfar`, or `canfar-dev` for a dev install. The chart adds one more group,
+The chart loads all groups as one PrometheusRule, or into one Mimir rule namespace. That
+namespace is `canfar`, or `canfar-dev` for a dev install. The chart adds one more group,
 `canfar-installations`, which records `canfar_installation_info` from the chart values.
 Rules in one group run in order, so a rule can read the output of an earlier one in the same
 run.
 
-The ruler on keel-prod allows 20 rules in a group. That limit is why CPU and memory have
+By default, the Mimir ruler allows 20 rules in a group. That limit is why CPU and memory have
 separate daily groups. It is also why the chart refuses more than 10 installations, because
 each installation needs two rules.
 
@@ -470,3 +471,5 @@ done
 | `__CANFAR_LOKI_UID__` | `lokiDatasourceUid` |
 
 The render fails when a `__CANFAR_*__` string is left over.
+
+Unless `utf8MetricNames` is on, the chart also rewrites each dotted OTLP name with underscores.

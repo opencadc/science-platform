@@ -8,6 +8,5 @@ maintainers:
   - name: Shiny Brar
     email: shiny.brar@nrc-cnrc.gc.ca
 type: application
-# Release Please sets both versions. The chart ships no container, so they are always equal.
 version: 0.1.0 # x-release-please-version
 appVersion: "0.1.0" # x-release-please-version

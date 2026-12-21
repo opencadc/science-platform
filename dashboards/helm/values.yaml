@@ -1,7 +1,3 @@
-# A dev install sits beside the live set in the same Grafana and Mimir without touching it.
-# It defaults `folder` to `CANFAR Science Platform Dev`, `uidSuffix` to `-dev` and
-# `rules.namespace` to `canfar-dev`, and `helm uninstall` also deletes its Mimir rules.
-# A value that you set for any of the three overrides the dev default.
 # -- Deploy the dev set beside the live one.
 dev: false
 
@@ -9,8 +5,6 @@ dev: false
 folder: ""
 
 # A dashboard uid is global to a Grafana organisation, so a second set needs its own uids.
-# The suffix goes on every dashboard uid, every /d/<uid> link between them, and their
-# `canfar` tag, so the second set links only to itself. Lowercase, starting with `-`.
 # -- Suffix for every dashboard uid, cross-link and `canfar` tag. Empty: none, or `-dev` when `dev`.
 uidSuffix: ""
 
@@ -26,43 +20,40 @@ sidecarLabel: grafana_dashboard
 # -- Value for `sidecarLabel`.
 sidecarLabelValue: "1"
 
-# Every panel reads this one data source, and there is no picker. It must be Mimir, or another
-# Prometheus API that holds the recording rules. If the uid does not exist in Grafana, every
-# panel is empty and nothing reports an error.
-# -- Uid of the Mimir data source every panel queries.
-datasourceUid: mimir
-# Only the two log panels on Session Drilldown read Loki. If the uid does not exist in
-# Grafana, only those two panels are empty.
+# It must hold the recording rules, and the metrics of one Kubernetes cluster.
+# -- Uid of the Prometheus or Mimir data source that every panel queries.
+datasourceUid: prometheus
 # -- Uid of the Loki data source that the Session Drilldown log panels query.
 lokiDatasourceUid: loki
+# -- Query OpenTelemetry names with their dots. Set it when Prometheus uses `translation_strategy: NoUTF8EscapingWithSuffixes`.
+utf8MetricNames: false
 
 # -- Extra annotations on every dashboard ConfigMap.
 annotations: {}
 
-# Every installation that shares this Grafana, keyed by installation id. The id is the Skaha
-# release name. Skaha sends it in OTLP as service.namespace, so job becomes
-# <id>/skaha-controller and <id>/skaha-metrics. `system` is the namespace of that release, and
-# `workloads` is its session namespace. The $installation picker reads
-# canfar_installation_info, which `rules` records from this map. The render fails when a
-# namespace belongs to two installations or two roles.
-# Example:
-#   canfar-skaha-prod: {system: canfar-system-production, workloads: canfar-workloads}
+# The id is the Skaha release name. `system` is the namespace of that release, and
+# `workloads` is its session namespace.
 # -- Installation id (Skaha release name) to its `{system, workloads}` namespaces, and optionally
-# `skaha`, the URL of its public Skaha API, such as https://ws-uv.canfar.net/skaha/v1. Drilldown uses
+# `skaha`, the URL of its public Skaha API, such as https://skaha.example.org/skaha/v1. Drilldown uses
 # the URL to link a session to its logs.
 installations: {}
 
 rules:
-  # After each install and upgrade, a Job runs `mimirtool rules sync` into the Mimir rule
-  # namespace. Sync deletes any group there that this chart did not render. A recorded series
-  # does not carry its rule namespace, so two rule namespaces write the same series. Run one
-  # at a time.
-  # -- Record `canfar_installation_info` from `installations`, plus `mimir/rules.yaml`, in the Mimir ruler.
+  # A recorded series does not carry its rule namespace, so two sets of rules write the same
+  # series. Run one at a time.
+  # -- Load the recording rules, with `canfar_installation_info` from `installations`. Empty `mimirAddress`: as a PrometheusRule, which needs the Prometheus Operator.
   enabled: false
+  # -- Extra labels on the PrometheusRule. kube-prometheus-stack loads only rules labelled `release: <its release name>` by default.
+  labels: {}
+  # `mimirtool rules sync` deletes any group in the rule namespace that this chart did not render.
+  # -- Mimir base URL for the ruler API, without a path. When set, a Job loads the rules into the Mimir ruler after each install and upgrade.
+  mimirAddress: ""
+  # -- Mimir tenant that receives the rules.
+  mimirTenant: anonymous
+  # -- Secret with `mimirtool` login settings, such as `MIMIR_API_USER` and `MIMIR_API_KEY`, or `MIMIR_AUTH_TOKEN`. Empty: no login.
+  mimirSecret: ""
   # -- Mimir rule namespace the Job syncs. Empty: `canfar`, or `canfar-dev` when `dev`.
   namespace: ""
-  # -- Mimir base URL for the ruler API, without a path. Required when enabled.
-  mimirAddress: ""
   # -- mimirtool image the rules Jobs run, pinned by digest.
   image: grafana/mimirtool:3.2.5@sha256:817b078c653c4d9705496cba281ff5596bf0d5c1d46129bced583e834090b18b
   # -- Resources for the rules Jobs.
@@ -73,8 +64,6 @@ rules:
     limits:
       memory: 128Mi
 
-# The rules Jobs only talk to Mimir over HTTP, so this ServiceAccount is bound to no Role
-# and its token is not mounted.
 serviceAccount:
   # -- Create a ServiceAccount for the rules Jobs.
   create: true

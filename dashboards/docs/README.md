@@ -1,7 +1,8 @@
 # CANFAR Science Platform dashboards
 
 Eight Grafana dashboards cover every CANFAR installation that shares one Grafana. Every
-panel reads Mimir, except the two log panels on Session Drilldown, which read Loki.
+panel reads one Prometheus or Mimir data source, except the two log panels on Session
+Drilldown, which read Loki.
 
 `dashboards/` sits beside `skaha/` and `metrics/` in this repository, and it has its own
 Helm chart:
@@ -10,7 +11,8 @@ Helm chart:
 |---|---|
 | [`../grafana`](../grafana) | the dashboards, as plain Grafana JSON |
 | [`../mimir/rules.yaml`](../mimir/rules.yaml) | the recording rules |
-| [`../helm`](../helm) | the `dashboards` chart. It turns each dashboard into a ConfigMap for the Grafana sidecar and syncs the rules to the Mimir ruler. |
+| [`../mimir/missing-metrics.promql`](../mimir/missing-metrics.promql) | a query that lists the metric sources your cluster lacks |
+| [`../helm`](../helm) | the `dashboards` chart. It turns each dashboard into a ConfigMap for the Grafana sidecar and loads the rules into Prometheus or Mimir. |
 | [`template.json`](template.json) | a small dashboard to copy when you add one |
 | [`models`](models) | the TLA+ models behind the charts in [How the metrics reach a panel](how-it-works.md) |
 
@@ -43,6 +45,7 @@ there instead of being repeated.
 |---|---|
 | filter and share a view, query the rollups yourself, make your own copy, or change the chart settings | [Fit the dashboards to your needs](customizing.md) |
 | add a panel, a dashboard, a rule or a measurement | [Add or change a dashboard](editing.md) |
+| check which metric sources your cluster needs, and what is blank without them | [What your cluster needs](requirements.md) |
 | install the chart, or run a dev set beside the live one | [Deploy the dashboards](deploying.md) |
 | look up a source, series, label, probe or recording rule | [Metrics the dashboards read](metrics.md) |
 | understand the pipeline and what the dashboards cannot show | [How the metrics reach a panel](how-it-works.md) |

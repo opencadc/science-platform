@@ -1,7 +1,7 @@
 {
   "uid": "canfar-cluster",
   "title": "CANFAR \u00b7 Cluster",
-  "description": "Is there room on the keel cluster, is Kueue admitting, and are the nodes healthy? Shared by every installation: nodes, ClusterQueues, node OOM and disks.",
+  "description": "Is there room on the cluster, is Kueue admitting, and are the nodes healthy? Shared by every installation: nodes, ClusterQueues, node OOM and disks.",
   "tags": [
     "canfar",
     "cluster",

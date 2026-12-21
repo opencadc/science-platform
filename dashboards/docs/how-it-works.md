@@ -23,6 +23,9 @@ flowchart LR
   M --> G[Grafana]
 ```
 
+The diagram shows keel-prod. On a cluster without Mimir, Prometheus runs the rules and Grafana
+reads Prometheus. The dashboards work the same way.
+
 - **Exporters** report on Pods, Jobs, containers, nodes, GPUs and queues. On keel-prod,
   Prometheus scrapes the container and GPU series every 15 seconds and the others in this
   list every 30 seconds.
@@ -31,9 +34,9 @@ flowchart LR
 - **Probes** measure what a user gets. perfpulse launches a session, copies files to
   `/arc` and times the storage API, then pushes one sample per run.
 
-The Mimir ruler then calculates the `canfar:*` series from the raw series, every minute or
-every hour. Panels read Mimir and not Prometheus, because the `canfar:*` series exist only in
-Mimir. The two log panels on Session Drilldown are the exception. They read Loki.
+The ruler then calculates the `canfar:*` series from the raw series, every minute or
+every hour. Panels read the store that runs the rules, because the `canfar:*` series exist only
+there. On keel-prod that is Mimir, because CANFAR may not create a PrometheusRule there. The two log panels on Session Drilldown are the exception. They read Loki.
 
 ## Every query is scoped by installation
 
@@ -336,9 +339,11 @@ a hundred kills. Check it before you rely on it.
 Skaha and the Metrics API describe requests in different ways, so Platform Services gives
 each its own rows.
 
-- Prometheus keeps the dots in OTLP names. A query must quote them:
+- The dashboards write OTLP names with dots, so a query must quote them:
   `sum by ("http.route") (rate({"http.server.request.duration_seconds_count"}[$__rate_interval]))`.
-  The unquoted spelling is not an error. It matches nothing.
+  The unquoted spelling is not an error. It matches nothing. By default, Prometheus replaces
+  the dots with underscores, so the chart rewrites the names in every query unless
+  `utf8MetricNames` is on.
 - The Java agent in Skaha emits the stable HTTP metrics with templated routes such as
   `/skaha/v1/session/*`. The Metrics API emits no HTTP metrics, because a raw path would
   put user and session names into labels. Its request metric is

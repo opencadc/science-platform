@@ -1,11 +1,6 @@
 {{/*
-One ConfigMap per dashboard in grafana/, labelled for the Grafana sidecar to collect and
-annotated with the folder to file it under.
-
-Nothing about one installation is baked into the JSON: the dashboards pick an installation
-from canfar_installation_info (templates/rules.yaml). The Mimir and Loki data source uids
-are substituted with `replace` rather than `tpl`: Grafana legend formats are
-written as {{ "{{" }}label{{ "}}" }} and Helm would try to evaluate them.
+The Mimir and Loki data source uids are substituted with `replace` rather than `tpl`:
+Grafana legend formats are written as {{ "{{" }}label{{ "}}" }} and Helm would try to evaluate them.
 */}}
 {{- $ctx := . -}}
 {{- $cfg := .Values -}}
@@ -29,6 +24,7 @@ metadata:
 {{- $body := $ctx.Files.Get $path
       | replace "__CANFAR_DS_UID__" $cfg.datasourceUid
       | replace "__CANFAR_LOKI_UID__" $cfg.lokiDatasourceUid }}
+{{- $body = include "canfar-dashboards.otlpNames" (dict "root" $ctx "json" $body) }}
 {{- with $suffix }}
 {{- $body = regexReplaceAll "\"uid\": \"(canfar-[a-z-]+)\"" $body (printf "\"uid\": \"${1}%s\"" .) }}
 {{- $body = regexReplaceAll "/d/(canfar-[a-z-]+)" $body (printf "/d/${1}%s" .) }}

@@ -1,22 +1,3 @@
-{{/*
-Installation identity for the dashboards.
-
-`installations` (installation id = Skaha release name -> {system, workloads} namespaces, and
-optionally its public Skaha API `skaha`) becomes the Mimir rule group recording
-canfar_installation_info{installation, role, namespace, skaha_url} 1. The dashboards'
-$installation picker and their hidden $namespace and $system_namespace variables read that
-series, and the static groups in mimir/rules.yaml join on it.
-
-The map is validated whenever it is set: a namespace belongs to one installation and one
-role, or the render fails. Two installations sharing a namespace would show each other's
-sessions.
-
-PrometheusRule is not allowed on keel-prod, so a post-install/PostSync Job pushes the groups
-to the Mimir ruler with `mimirtool rules sync`. sync deletes every group in its rule
-namespace that the file does not name, so exactly one release per rule namespace enables
-this. A dev install also gets a pre-delete Job that removes its rule namespace on
-`helm uninstall`; the live set never does, since Argo CD would not run it as a hook.
-*/}}
 {{- $inst := .Values.installations | default dict -}}
 {{- $rules := .Values.rules -}}
 {{- $seen := dict -}}
@@ -25,19 +6,8 @@ this. A dev install also gets a pre-delete Job that removes its rule namespace o
   {{- if not (regexMatch "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$" $id) }}
     {{- fail (printf "installations: id %q must be a Skaha release name (a DNS-1123 label)" $id) -}}
   {{- end }}
-  {{- range $key, $_ := $e }}
-    {{- if not (has $key (list "system" "workloads" "skaha")) }}
-      {{- fail (printf "installations.%s: unknown field %q (only system, workloads and skaha)" $id $key) -}}
-    {{- end }}
-  {{- end }}
-  {{- if and $e.skaha (not (regexMatch "^https://[^\\s\"]+[^/]$" (toString $e.skaha))) }}
-    {{- fail (printf "installations.%s.skaha must be an https URL without a trailing slash" $id) -}}
-  {{- end }}
   {{- range $role := list "system" "workloads" }}
-    {{- $ns := index $e $role | default "" | toString -}}
-    {{- if not $ns }}
-      {{- fail (printf "installations.%s.%s is required" $id $role) -}}
-    {{- end }}
+    {{- $ns := index $e $role -}}
     {{- if hasKey $seen $ns }}
       {{- fail (printf "installations: namespace %q is claimed by both %s and %s.%s" $ns (get $seen $ns) $id $role) -}}
     {{- end }}
@@ -48,12 +18,27 @@ this. A dev install also gets a pre-delete Job that removes its rule namespace o
 {{- if not $inst }}
   {{- fail "rules.enabled needs installations; an empty sync would delete every rule in the rule namespace" -}}
 {{- end }}
-{{- if gt (len $inst) 10 }}
+{{- if and $rules.mimirAddress (gt (len $inst) 10) }}
   {{- fail "installations: at most 10; canfar_installation_info records 2 rules each and the Mimir ruler allows 20 rules a group" -}}
 {{- end }}
-{{- $address := required "rules.mimirAddress is required when rules.enabled is true" $rules.mimirAddress }}
-{{- $ruleNamespace := include "canfar-dashboards.ruleNamespace" . }}
 {{- $name := printf "%s-rules" (include "canfar-dashboards.fullname" . | trunc 50 | trimSuffix "-") }}
+{{- if not $rules.mimirAddress }}
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: {{ $name }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "canfar-dashboards.labels" . | nindent 4 }}
+    {{- with $rules.labels }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+spec:
+  groups:
+    {{- include "canfar-dashboards.ruleGroups" . | nindent 4 }}
+{{- else }}
+{{- $ruleNamespace := include "canfar-dashboards.ruleNamespace" . }}
 ---
 apiVersion: v1
 kind: ConfigMap
@@ -66,25 +51,7 @@ data:
   canfar.yaml: |
     namespace: {{ $ruleNamespace }}
     groups:
-      - name: canfar-installations
-        interval: 1m
-        rules:
-        {{- range $id := keys $inst | sortAlpha }}
-        {{- $e := index $inst $id }}
-        {{- range $role := list "system" "workloads" }}
-          - record: canfar_installation_info
-            expr: vector(1)
-            labels:
-              installation: {{ $id | quote }}
-              role: {{ $role | quote }}
-              namespace: {{ index $e $role | quote }}
-              {{- with $e.skaha }}
-              skaha_url: {{ . | quote }}
-              {{- end }}
-        {{- end }}
-        {{- end }}
-    {{- /* Static session, rollup and daily groups. They join on the series above. */}}
-    {{- toYaml (.Files.Get "mimir/rules.yaml" | fromYaml).groups | nindent 6 }}
+      {{- include "canfar-dashboards.ruleGroups" . | nindent 6 }}
 ---
 apiVersion: batch/v1
 kind: Job
@@ -103,15 +70,7 @@ spec:
   activeDeadlineSeconds: 300
   template:
     spec:
-      {{- include "canfar-dashboards.mimirtoolPod" (list . (list "rules" "sync" (printf "--address=%s" $address) "--id=anonymous" (printf "--namespaces=%s" $ruleNamespace) "/rules/canfar.yaml")) | nindent 6 }}
-          volumeMounts:
-            - name: rules
-              mountPath: /rules
-              readOnly: true
-      volumes:
-        - name: rules
-          configMap:
-            name: {{ $name }}
+      {{- include "canfar-dashboards.mimirtoolPod" (dict "root" . "configMap" $name "args" (list "rules" "sync" (printf "--namespaces=%s" $ruleNamespace) "/rules/canfar.yaml")) | nindent 6 }}
 {{- if .Values.dev }}
 ---
 apiVersion: batch/v1
@@ -129,6 +88,7 @@ spec:
   activeDeadlineSeconds: 300
   template:
     spec:
-      {{- include "canfar-dashboards.mimirtoolPod" (list . (list "rules" "delete-namespace" (printf "--address=%s" $address) "--id=anonymous" $ruleNamespace)) | nindent 6 }}
+      {{- include "canfar-dashboards.mimirtoolPod" (dict "root" . "args" (list "rules" "delete-namespace" $ruleNamespace)) | nindent 6 }}
+{{- end }}
 {{- end }}
 {{- end }}
