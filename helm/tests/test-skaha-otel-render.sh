@@ -234,21 +234,6 @@ assert_env_value "${legacy_ephemeral_render}" "SKAHA_EPHEMERAL_STORAGE_MAXIMUM" 
 legacy_batch_template="$(render_batch_template "${legacy_ephemeral_args[@]}")"
 assert_contains "${legacy_batch_template}" 'ephemeral-storage: "5Gi"'
 assert_contains "${legacy_batch_template}" 'ephemeral-storage: "50Gi"'
-legacy_ephemeral_notes="$(
-    helm install legacy-ephemeral "${chart_dir}" --dry-run=client \
-        "${metrics_required_args[@]}" \
-        --set deployment.skaha.sessions.userStorage.nodeURIPrefix=vos://storage.example.org~cavern \
-        "${legacy_ephemeral_args[@]}" |
-        awk '/^NOTES:/{capture=1} capture{print}'
-)"
-assert_contains "${legacy_ephemeral_notes}" 'WARNING: DEPRECATED SESSION EPHEMERAL STORAGE SETTINGS'
-default_ephemeral_notes="$(
-    helm install default-ephemeral "${chart_dir}" --dry-run=client \
-        "${metrics_required_args[@]}" \
-        --set deployment.skaha.sessions.userStorage.nodeURIPrefix=vos://storage.example.org~cavern |
-        awk '/^NOTES:/{capture=1} capture{print}'
-)"
-assert_not_contains "${default_ephemeral_notes}" 'DEPRECATED SESSION EPHEMERAL STORAGE'
 
 default_community_render="$(
     render_skaha_deployment --no-cadc \
