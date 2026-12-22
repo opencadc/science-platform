@@ -218,6 +218,38 @@ assert_contains "${default_batch_template}" 'restartPolicy: Never'
 assert_contains "${default_batch_template}" '- type: DisruptionTarget'
 assert_not_contains "${default_batch_template}" 'backoffLimit:'
 
+default_ephemeral_render="$(render_skaha_deployment)"
+assert_env_value "${default_ephemeral_render}" "SKAHA_EPHEMERAL_STORAGE_DEFAULT_REQUEST" "20Gi"
+assert_env_value "${default_ephemeral_render}" "SKAHA_EPHEMERAL_STORAGE_DEFAULT_LIMIT" "200Gi"
+assert_env_value "${default_ephemeral_render}" "SKAHA_EPHEMERAL_STORAGE_MAXIMUM" "200Gi"
+
+legacy_ephemeral_args=(
+    --set deployment.skaha.sessions.minEphemeralStorage=5Gi
+    --set deployment.skaha.sessions.maxEphemeralStorage=50Gi
+)
+legacy_ephemeral_render="$(render_skaha_deployment "${legacy_ephemeral_args[@]}")"
+assert_env_value "${legacy_ephemeral_render}" "SKAHA_EPHEMERAL_STORAGE_DEFAULT_REQUEST" "5Gi"
+assert_env_value "${legacy_ephemeral_render}" "SKAHA_EPHEMERAL_STORAGE_DEFAULT_LIMIT" "50Gi"
+assert_env_value "${legacy_ephemeral_render}" "SKAHA_EPHEMERAL_STORAGE_MAXIMUM" "50Gi"
+legacy_batch_template="$(render_batch_template "${legacy_ephemeral_args[@]}")"
+assert_contains "${legacy_batch_template}" 'ephemeral-storage: "5Gi"'
+assert_contains "${legacy_batch_template}" 'ephemeral-storage: "50Gi"'
+legacy_ephemeral_notes="$(
+    helm install legacy-ephemeral "${chart_dir}" --dry-run=client \
+        "${metrics_required_args[@]}" \
+        --set deployment.skaha.sessions.userStorage.nodeURIPrefix=vos://storage.example.org~cavern \
+        "${legacy_ephemeral_args[@]}" |
+        awk '/^NOTES:/{capture=1} capture{print}'
+)"
+assert_contains "${legacy_ephemeral_notes}" 'WARNING: DEPRECATED SESSION EPHEMERAL STORAGE SETTINGS'
+default_ephemeral_notes="$(
+    helm install default-ephemeral "${chart_dir}" --dry-run=client \
+        "${metrics_required_args[@]}" \
+        --set deployment.skaha.sessions.userStorage.nodeURIPrefix=vos://storage.example.org~cavern |
+        awk '/^NOTES:/{capture=1} capture{print}'
+)"
+assert_not_contains "${default_ephemeral_notes}" 'DEPRECATED SESSION EPHEMERAL STORAGE'
+
 default_community_render="$(
     render_skaha_deployment --no-cadc \
         --set deployment.skaha.sessions.communities.default.default=true \

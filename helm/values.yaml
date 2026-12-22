@@ -146,7 +146,7 @@ deployment:
       # -- Maximum number of active sessions allowed per user.
       maxCount: "5"
       # Session ephemeral storage. Defaults apply when scratch is omitted. Does NOT apply to Desktop sessions.
-      # -- Session ephemeral storage defaults and the maximum a user may request.
+      # -- Session ephemeral storage defaults and the maximum a user may request. Deprecated `minEphemeralStorage` and `maxEphemeralStorage` still override `default.request` and `default.limit`/`maximum` when set; the chart prints a warning in NOTES.
       ephemeralStorage:
         # Default request and limit used when the user omits scratch. Does NOT apply to Desktop sessions.
         # -- Default ephemeral storage used when scratch is omitted (non-desktop).
