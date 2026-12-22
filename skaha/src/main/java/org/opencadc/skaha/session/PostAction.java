@@ -196,6 +196,7 @@ public class PostAction extends SessionAction {
 
                 final BatchSpec batch = BatchSpec.fromRequest(
                         validatedType, syncInput.getParameter("replicas"), syncInput.getParameter("maxfail"));
+                final String scratch = SessionJobBuilder.scratchFromRequest(syncInput.getParameter("scratch"));
                 final List<String> env = syncInput.getParameters("env");
                 requireNoReservedEnv(env);
                 final SessionJobBuilder.HeadlessCommand command = validatedType.isInteractive()
@@ -230,7 +231,7 @@ public class PostAction extends SessionAction {
 
                 this.userStorageClient.ensureUserBase(getUsername());
 
-                createSession(validatedType, image, name, resourceSpecification, gpus, command, batch);
+                createSession(validatedType, image, name, resourceSpecification, gpus, command, batch, scratch);
                 // return the session id
                 syncOutput.setHeader("Content-Type", "text/plain");
                 syncOutput.getOutputStream().write((sessionID + "\n").getBytes());
@@ -351,7 +352,8 @@ public class PostAction extends SessionAction {
             ResourceSpecification resourceSpecification,
             Integer gpus,
             SessionJobBuilder.HeadlessCommand command,
-            BatchSpec batch)
+            BatchSpec batch,
+            String scratch)
             throws Exception {
 
         String supplementalGroups = getSupplementalGroupsList();
@@ -396,7 +398,8 @@ public class PostAction extends SessionAction {
                         PostAction.SKAHA_SUPPLEMENTALGROUPS,
                         StringUtil.hasText(supplementalGroups) ? supplementalGroups : "")
                 .withHeadlessCommand(command)
-                .withBatch(batch);
+                .withBatch(batch)
+                .withScratch(scratch);
 
         // The headless PriorityClass lets a group's headless Pods preempt; a batch stays preemptible.
         if (type.isHeadless()) {
@@ -558,7 +561,8 @@ public class PostAction extends SessionAction {
                         PostAction.SKAHA_SUPPLEMENTALGROUPS,
                         StringUtil.hasText(supplementalGroups) ? supplementalGroups : "")
                 .withParameter(PostAction.SKAHA_JOBUID, ownerJob.getMetadata().getUid())
-                .withParameter(PostAction.SKAHA_JOBNAME, ownerJob.getMetadata().getName());
+                .withParameter(PostAction.SKAHA_JOBNAME, ownerJob.getMetadata().getName())
+                .withScratch(SessionJobBuilder.scratchFromRequest(syncInput.getParameter("scratch")));
 
         final SessionJobBuilder.LaunchArtifacts app = sessionJobBuilder.buildLaunch();
         SessionDAO.created(new SessionLauncher(SkahaKubernetesClient.get()).launch(app, List.of()));
