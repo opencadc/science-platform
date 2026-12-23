@@ -63,11 +63,11 @@ spec:
           requests:
             memory: "${software.requests.ram}"
             cpu: "${software.requests.cores}"
-            ephemeral-storage: "{{ .Values.deployment.skaha.sessions.minEphemeralStorage }}"
+            ephemeral-storage: "{{ include "skaha.session.ephemeralStorageRequest" . }}"
           limits:
             memory: "${software.limits.ram}"
             cpu: "${software.limits.cores}"
-            ephemeral-storage: "{{ .Values.deployment.skaha.sessions.maxEphemeralStorage }}"
+            ephemeral-storage: "{{ include "skaha.session.ephemeralStorageLimit" . }}"
         ports:
         - containerPort: 6000
           protocol: TCP
