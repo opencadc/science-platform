@@ -21,7 +21,7 @@ type: application
 # This is the chart version. This version number should be incremented each time you make changes
 # to the chart and its templates, including the app version.
 # Versions are expected to follow Semantic Versioning (https://semver.org/)
-version: 1.10.4
+version: 1.11.0
 
 # This is the version number of the application being deployed. This version number should be
 # incremented each time you make changes to the application. Versions are not expected to
@@ -31,5 +31,12 @@ appVersion: "1.6.1"
 
 dependencies:
   - name: "redis"
-    version: "^18.19.0"
+    version: "18.19.4"
     repository: "oci://registry-1.docker.io/bitnamicharts"
+  # Grafana dashboards and Mimir rules (dashboards/helm), configured under grafanaDashboards.
+  # The chart comes from this checkout, so any version of it is the right one.
+  - name: dashboards
+    version: ">=0.1.0"
+    repository: "file://../dashboards/helm"
+    alias: grafanaDashboards
+    condition: grafanaDashboards.enabled

@@ -1,6 +1,7 @@
-# Release Please (Skaha + Metrics). Image workflows: Skaha is started via
+# Release Please (Skaha, Metrics and dashboards). Image workflows: Skaha is started via
 # repository_dispatch (GITHUB_TOKEN cannot chain push.tag workflows) and/or tag
-# push when a PAT is used; Metrics uses metrics-v* tag pushes the same way.
+# push when a PAT is used; Metrics uses metrics-v* tag pushes the same way. The dashboards
+# have no image, so the last job here publishes their Helm chart.
 name: "CD: Science Platform Release Please"
 
 on:
@@ -17,6 +18,9 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
+    outputs:
+      dashboards_released: ${{ steps['release-please'].outputs['dashboards--release_created'] }}
+      dashboards_sha: ${{ steps['release-please'].outputs['dashboards--sha'] }}
     if: github.repository == 'opencadc/science-platform'
     steps:
       - name: Harden Runner
@@ -71,3 +75,33 @@ jobs:
               "tag_name": "${{ steps['release-please'].outputs['metrics--tag_name'] }}",
               "sha": "${{ steps['release-please'].outputs['metrics--sha'] }}"
             }
+
+  dashboards-chart:
+    needs: release-please
+    if: needs.release-please.outputs.dashboards_released == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@8d3c67de8e2fe68ef647c8db1e6a09f647780f40 # v2.19.0
+        with:
+          egress-policy: audit
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.release-please.outputs.dashboards_sha }}
+      - name: Setup Helm
+        uses: azure/setup-helm@v5
+        with:
+          version: v3.21.0
+      - name: Publish the dashboards chart
+        env:
+          REGISTRY_USERNAME: ${{ secrets.SKAHA_REGISTRY_USERNAME }}
+          REGISTRY_TOKEN: ${{ secrets.SKAHA_REGISTRY_TOKEN }}
+        run: |
+          set -euo pipefail
+          helm package dashboards/helm --destination "${RUNNER_TEMP}/chart"
+          printf '%s' "${REGISTRY_TOKEN}" \
+            | helm registry login images.opencadc.org --username "${REGISTRY_USERNAME}" --password-stdin
+          helm push "${RUNNER_TEMP}"/chart/dashboards-*.tgz oci://images.opencadc.org/platform

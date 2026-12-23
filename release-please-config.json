@@ -18,7 +18,8 @@
                 "deployment",
                 "image-cache",
                 "integration-test",
-                "metrics"
+                "metrics",
+                "dashboards"
             ]
         },
         "metrics": {
@@ -57,6 +58,38 @@
                     "type": "yaml",
                     "path": "helm/metrics-api/Chart.yaml",
                     "jsonpath": "$.appVersion"
+                }
+            ]
+        },
+        "dashboards": {
+            "package-name": "dashboards",
+            "component": "dashboards",
+            "changelog-path": "CHANGELOG.md",
+            "release-type": "simple",
+            "exclude-paths": [
+                "dashboards/docs",
+                "dashboards/helm/tests"
+            ],
+            "changelog-sections": [
+                {"type": "feat", "section": "Features"},
+                {"type": "fix", "section": "Bug Fixes"},
+                {"type": "perf", "section": "Performance Improvements"},
+                {"type": "revert", "section": "Reverts"},
+                {"type": "deps", "section": "Dependencies"},
+                {"type": "docs", "section": "Panel Text and Documentation"},
+                {"type": "refactor", "section": "Code Refactoring"},
+                {"type": "style", "section": "Styles"}
+            ],
+            "bump-minor-pre-major": true,
+            "bump-patch-for-minor-pre-major": true,
+            "draft": false,
+            "prerelease": false,
+            "include-component-in-tag": true,
+            "include-v-in-tag": true,
+            "extra-files": [
+                {
+                    "type": "generic",
+                    "path": "helm/Chart.yaml"
                 }
             ]
         }

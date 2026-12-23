@@ -1,0 +1,34 @@
+{{ template "chart.header" . }}
+
+{{ template "chart.description" . }}
+
+The dashboards are in [`../grafana`](../grafana), the recording rules in
+[`../mimir`](../mimir), and the docs in [`../docs`](../docs/README.md). This chart reads
+the first two through the `grafana` and `mimir` links in this directory.
+
+Install it on its own, or through the Skaha chart, which imports it under the
+`grafanaDashboards` key. The smallest useful install, for a cluster that runs
+kube-prometheus-stack:
+
+```bash
+helm upgrade --install canfar-dashboards oci://images.opencadc.org/platform/dashboards \
+  -n monitoring --set rules.enabled=true --set rules.labels.release=kube-prometheus-stack \
+  --set installations.my-skaha.system=skaha-system \
+  --set installations.my-skaha.workloads=skaha-workload
+```
+
+[What your cluster needs](../docs/requirements.md) lists the metric sources and the panels that
+stay blank without each one. The notes that Helm prints include a query that finds the missing
+sources.
+
+A dev set beside the live one on keel-prod, from the repository root:
+
+```bash
+helm upgrade --install canfar-dashboards-dev dashboards/helm -n canfar-dashboards-dev \
+  --create-namespace -f dashboards/helm/keel-prod-values.yaml --set dev=true
+```
+
+`helm uninstall canfar-dashboards-dev -n canfar-dashboards-dev` removes it, including its
+Mimir rules.
+
+{{ template "chart.valuesSection" . }}
