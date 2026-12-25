@@ -66,8 +66,8 @@ The chart installs every file in `grafana/`, so it needs no change.
 
 Find the first line that describes the measurement:
 
-- **The data source already has the series.** Read it in the panel. If it describes sessions, add a
-  [recording rule](#add-a-recording-rule) and read the rule's output.
+- **The data source already has the series.** Read it in the panel. If it describes sessions,
+  add a [recording rule](#add-a-recording-rule) and read the rule's output.
 - **Skaha or the Metrics API knows the value.** Add an OpenTelemetry metric to that service.
   A Metrics API metric must also pass `test_dashboard_contract.py`.
 - **A user would notice the value, such as how long a copy to `/arc` takes.** Write a probe
@@ -82,8 +82,7 @@ Then list the series in [Metrics the dashboards read](metrics.md).
 1. Add the rule to a group in [`../mimir/rules.yaml`](../mimir/rules.yaml). Join it to
    `canfar_installation_info`, or build it from a `canfar:session:*` series, so the output
    carries `installation`.
-2. Keep each group at 20 rules or fewer. The Mimir ruler rejects a larger
-   group.
+2. Keep each group at 20 rules or fewer. The Mimir ruler rejects a larger group.
 3. Name it `canfar:<level>:<what>`. The level is `session`, `job`, `user`, `kind`,
    `community`, `cluster_queue` or `installation`.
 4. List it in [Rollups you can query](metrics.md#rollups-you-can-query) with its source,
@@ -99,7 +98,7 @@ any time before that.
 - two dashboards share a uid
 - a selector on an installation-scoped dashboard has no scope, or a dashboard is both
   scoped and tagged `shared`
-- a probe series is read without a range function
+- a query reads a probe series without a range function
 - a query uses a variable that its dashboard does not define
 - a query in Home's repeated installation row uses a variable other than `$installation`
 - a dashboard reads a `canfar:*` series that `mimir/rules.yaml` does not record
@@ -127,7 +126,7 @@ series or label that the service does not export.
 
 `dashboards/helm/tests/test-render.sh` renders the live set and the dev set and checks
 their uids, folders, namespaces and object names. It fails when a dashboard is too large for
-`kubectl apply`. It also checks that the render fails for a namespace claimed twice, a
+`kubectl apply`. It also checks that the render fails for a namespace claimed twice, an
 installation without a namespace, rules without installations, and an unknown setting. It
 checks both ways to load the rules, both spellings of the OpenTelemetry names, and the notes
 that Helm prints.

@@ -255,7 +255,7 @@
     {
       "type": "stat",
       "title": "Nodes unschedulable",
-      "description": "Cordoned nodes. Their capacity is invisible to the scheduler.",
+      "description": "Cordoned nodes. The scheduler places no new Pods on them.",
       "datasource": {
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
@@ -617,7 +617,7 @@
     {
       "type": "timeseries",
       "title": "Cluster CPU: allocatable vs requested vs used",
-      "description": "Allocatable is the ceiling. Requested is what the scheduler has already promised away. Used is what the nodes report, the operating system included. A wide Requested-to-Used gap is capacity you paid for and nobody burned.",
+      "description": "Allocatable is the ceiling. Requested is what the scheduler has committed to Pods. Used is what the nodes report, the operating system included. A wide Requested-to-Used gap is capacity that Pods hold and do not use.",
       "datasource": {
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
@@ -825,7 +825,7 @@
     {
       "type": "timeseries",
       "title": "Cluster memory: allocatable vs requested vs used",
-      "description": "Allocatable is the ceiling. Requested is what the scheduler has already promised away. Used is what the nodes report, the operating system included. A wide Requested-to-Used gap is capacity you paid for and nobody burned.",
+      "description": "Allocatable is the ceiling. Requested is what the scheduler has committed to Pods. Used is what the nodes report, the operating system included. A wide Requested-to-Used gap is capacity that Pods hold and do not use.",
       "datasource": {
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
@@ -2219,7 +2219,7 @@
     },
     {
       "type": "row",
-      "title": "The pulse: is the factory moving?",
+      "title": "Kueue admission",
       "collapsed": false,
       "panels": [],
       "datasource": {
@@ -2237,7 +2237,7 @@
     {
       "type": "stat",
       "title": "Admission attempts/s",
-      "description": "Rate at which Kueue tries to admit workloads. The cluster speedometer.",
+      "description": "Rate at which Kueue tries to admit workloads.",
       "datasource": {
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
@@ -2366,7 +2366,7 @@
     {
       "type": "stat",
       "title": "Pending workloads",
-      "description": "Head-of-line backlog. High and flat alongside a flat admission rate means the scheduler is stalled, not busy.",
+      "description": "Workloads that wait for admission. If this stays high while the admission rate stays flat, the scheduler has stalled.",
       "datasource": {
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
@@ -2511,7 +2511,7 @@
     {
       "type": "stat",
       "title": "Queue wait p90",
-      "description": "Median time a workload spends queued before it starts. The user-facing SLA number.",
+      "description": "90th percentile of the time a workload spends queued before it starts. This is the wait that users see.",
       "datasource": {
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
@@ -2774,7 +2774,7 @@
     {
       "type": "timeseries",
       "title": "Admitted active workloads per ClusterQueue",
-      "description": "Work in flight per queue.",
+      "description": "Admitted work per queue.",
       "datasource": {
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
@@ -2874,7 +2874,7 @@
     {
       "type": "timeseries",
       "title": "Queue wait time percentiles",
-      "description": "Are users waiting seconds, minutes, or days? Tune borrowing limits against this.",
+      "description": "Median, 90th and 99th percentile of the time a workload spends queued before Kueue admits it. Use it to tune the borrowing limits.",
       "datasource": {
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
@@ -2994,7 +2994,7 @@
     {
       "type": "timeseries",
       "title": "Evictions by reason",
-      "description": "Preemption pressure. Above roughly 5% of the admission rate the policy is too aggressive and is destroying more work than it unblocks. Stacked: each band adds to the one below, so the top edge is the total.",
+      "description": "Evictions per second, by reason. Above roughly 5% of the admission rate, the preemption policy is too aggressive and destroys more work than it unblocks. The bands are stacked, so the top edge is the total.",
       "datasource": {
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
@@ -3113,7 +3113,7 @@
     {
       "type": "bargauge",
       "title": "Quota saturation by ClusterQueue and resource",
-      "description": "Reserved quota over nominal quota. Above 1.0 the queue is borrowing from its cohort; persistently below 0.5 the guarantee is oversized.",
+      "description": "Reserved quota over nominal quota. Above 100%, the queue borrows from its cohort. If it stays below 50%, the nominal quota is larger than the queue needs.",
       "datasource": {
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
@@ -3194,7 +3194,7 @@
     {
       "type": "table",
       "title": "Quota per ClusterQueue",
-      "description": "Each ClusterQueue's position at a glance. The CPU and RAM columns show usage as a share of the queue's own nominal quota. A full red bar above 100% means that the queue uses more than its quota. Borrowing is the absolute amount carried above nominal. Kueue publishes no borrowed metric, so borrowing is derived as usage minus nominal. Note neither queue currently sets a borrowing limit, which in Kueue means unbounded borrowing within a cohort.",
+      "description": "One row per ClusterQueue. The CPU and RAM columns show usage as a share of the queue's own nominal quota. A full red bar above 100% means that the queue uses more than its quota. Borrowing is the absolute amount above nominal. Kueue publishes no borrowed metric, so the panel derives borrowing as usage minus nominal. Neither queue currently sets a borrowing limit, which in Kueue means unbounded borrowing within a cohort.",
       "datasource": {
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
@@ -3818,7 +3818,7 @@
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
       },
-      "description": "One cell per node per hour, coloured green through yellow to red by kill count. The scale is pinned from 0 to 10 so a colour means the same thing on every refresh: green is a clean hour, yellow around 5, red at 10 or more. Hover for the exact count. Hours above 10 stay full red and do not rescale the panel. Read it for shape: colour scattered across several hours means a node is looping and wants draining or a memory-limit review, a single coloured cell was one bad hour. Rows are alphabetical and the prefix carries the role: c compute, g GPU, s services, k control plane. Nodes with no node-exporter do not appear. `node_vmstat_oom_kill` counts **processes** the kernel OOM killer terminated, not containers. One container hitting its memory limit can have many child processes reaped, and a worker killed inside a container whose main process survives never marks that container OOMKilled. This number is therefore much larger than Sessions OOM-killed on Health, and the two do not add up to the same total.",
+      "description": "One cell per node per hour, coloured green through yellow to red by kill count. The scale is pinned from 0 to 10 so a colour means the same thing on every refresh: green is a clean hour, yellow around 5, red at 10 or more. Hover for the exact count. Hours above 10 stay full red and do not rescale the panel. Look for repeats. A node coloured in several hours keeps killing processes, so drain it or review its memory limits. A single coloured cell was one bad hour. Rows are alphabetical and the prefix names the role: c compute, g GPU, s services, k control plane. Nodes with no node-exporter do not appear. `node_vmstat_oom_kill` counts **processes** the kernel OOM killer terminated, not containers. One container hitting its memory limit can have many child processes reaped, and a worker killed inside a container whose main process survives never marks that container OOMKilled. This number is therefore much larger than Sessions OOM-killed on Health, and the two do not add up to the same total.",
       "targets": [
         {
           "refId": "A",
@@ -4200,7 +4200,7 @@
         {
           "type": "timeseries",
           "title": "Average I/O latency",
-          "description": "Service time per completed operation. A device with no completed operations in the window drops out of the series rather than being divided by a floor, so the line gaps instead of reporting a fabricated near-zero latency.",
+          "description": "Service time per completed operation. A device that completed no operations in the window has no value, so its line shows a gap instead of a false latency near zero.",
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"

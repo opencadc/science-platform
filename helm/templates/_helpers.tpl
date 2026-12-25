@@ -375,13 +375,8 @@ app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{- end -}}
 {{- end }}
 
-{{/*
-Installation id: the Skaha release name. Sent as OTLP service.namespace by Skaha and
-Metrics, so their job label is <id>/skaha-controller and <id>/skaha-metrics, and keyed in
-grafanaDashboards.installations.
-*/}}
-{{- define "skaha.installation" -}}
-{{- .Release.Name -}}
+{{- define "skaha.otelResourceAttributes" -}}
+service.namespace={{ .Release.Name }}
 {{- end }}
 
 {{- define "skaha.metrics.env" -}}
@@ -439,7 +434,7 @@ grafanaDashboards.installations.
 - name: METRICS_OTEL__KUBERNETES_NAMESPACE
   value: {{ .Release.Namespace | quote }}
 - name: OTEL_RESOURCE_ATTRIBUTES
-  value: {{ printf "service.namespace=%s" (include "skaha.installation" .) | quote }}
+  value: {{ include "skaha.otelResourceAttributes" . | quote }}
 - name: METRICS_REDIS_URL
   value: {{ include "skaha.metrics.redisURL" . | quote }}
 - name: METRICS_CACHE__KEY_SECRET

@@ -24,7 +24,7 @@
         "name": "installation",
         "type": "query",
         "label": "Installation",
-        "description": "CANFAR installation(s) to show: the Skaha release names in canfar_installation_info, recorded in Mimir from grafanaDashboards.installations. An empty list means that rule group is not loaded.",
+        "description": "CANFAR installation(s) to show: the Skaha release names in canfar_installation_info, recorded from grafanaDashboards.installations. An empty list means that rule group is not loaded.",
         "datasource": {
           "type": "prometheus",
           "uid": "__CANFAR_DS_UID__"
@@ -190,7 +190,7 @@
     {
       "type": "stat",
       "title": "Launch probe",
-      "description": "Share of synthetic session launches (the session-launch probes) that completed in the last day.",
+      "description": "Whether the latest synthetic session launch (the session-launch probes) completed. One failed probe makes it failing.",
       "datasource": {
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
@@ -281,7 +281,7 @@
     {
       "type": "stat",
       "title": "Launch time",
-      "description": "Create call until the launch probe's session started its process (admission, scheduling, image pull), latest run.",
+      "description": "Time from the create call until the launch probe's session starts its process, in the latest run. It includes admission, scheduling and the image pull.",
       "datasource": {
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
@@ -775,7 +775,7 @@
     {
       "type": "stat",
       "title": "Queued",
-      "description": "Session Jobs created but not yet started: waiting in Kueue.",
+      "description": "Session Jobs that wait in Kueue and have not started.",
       "datasource": {
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"

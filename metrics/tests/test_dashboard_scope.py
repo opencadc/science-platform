@@ -1,30 +1,3 @@
-"""Every dashboard query is scoped to the installations the viewer picked.
-
-All CANFAR installations share one Prometheus, Mimir and Grafana, so a selector that
-names no installation silently sums them all. Each dashboard is exactly one of:
-
-- installation-scoped: it has the ``$installation`` variable, and every selector carries
-  ``namespace=~"$namespace"`` / ``"$system_namespace"``, ``job=~"$installation/<service>"``,
-  ``installation=~"$installation"``, the Metrics API's ``"k8s.namespace.name"`` or Traefik's
-  ``service=~"($system_namespace)-..."``. Skaha's OpenTelemetry series carry no namespace, so
-  a ``job=~"(.+/)?<service>"`` selector counts as scoped when its query joins target_info's
-  pod to ``kube_pod_info{namespace=~"$system_namespace"}``;
-- tagged ``shared``: cluster-wide, and it references none of those variables.
-
-Probe series are pushed once per run, so they are read only through a range function.
-
-Selectors come from a regex scan, not a PromQL parser:
-
-- ``${var}`` and ``${var:fmt}`` are normalised to ``$var`` first;
-- ``by``/``without``/``on``/``ignoring``/``group_left``/``group_right`` lists, offsets,
-  ``@`` modifiers and ``[..]`` ranges are blanked, as are strings outside braces, so a
-  metric named only inside a ``label_replace`` argument is invisible;
-- any other identifier not followed by ``(`` is a selector;
-- "ranged" means directly followed by ``[``, so a selector inside a subquery
-  ``( ... )[5m:1m]`` is not ranged;
-- for ``label_values(X, label)`` only ``X`` is scanned.
-"""
-
 from __future__ import annotations
 
 import json
@@ -32,22 +5,23 @@ import re
 from collections import Counter
 from collections.abc import Iterator
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 
 import pytest
 import yaml
 
 DASHBOARDS = Path(__file__).parents[2] / "dashboards" / "grafana"
 PATHS = sorted(DASHBOARDS.glob("*.json"))
-TEMPLATE = DASHBOARDS.parent / "docs" / "template.json"  # the file a new dashboard starts from
+TEMPLATE = DASHBOARDS.parent / "docs" / "template.json"
 SCOPE_VARIABLES = re.compile(r"\$\{?(installation|namespace|system_namespace)\b")
-SCOPE = re.compile(
-    r'(?<![a-z_])(?:exported_)?namespace=~"\$(?:system_)?namespace"'
-    r'|(?<![a-z_])job=~"\$installation/[a-z0-9-]+"'
-    r'|(?<![a-z_])installation=~"\$installation"'
-    r'|"k8s\.namespace\.name"=~"\$system_namespace"'
-    r'|(?<![a-z_])service=~"\(\$system_namespace\)-[^"]*"'
-)
+SCOPES = {
+    "scraped": r'(?<![a-z_])(?:exported_)?namespace=~"\$(?:system_)?namespace"',
+    "pushed": r'(?<![a-z_])job=~"\$installation/[a-z0-9-]+"',
+    "recorded": r'(?<![a-z_])installation=~"\$installation"',
+    "metrics_api": r'"k8s\.namespace\.name"=~"\$system_namespace"',
+    "traefik": r'(?<![a-z_])service=~"\(\$system_namespace\)-[^"]*"',
+}
+SCOPE = re.compile("|".join(SCOPES.values()))
 OTLP_JOB = re.compile(r'job=~"\(\.\+/\)\?[a-z0-9-]+"')
 POD_JOIN = re.compile(
     r'on \(pod\) group_left \(\) max by \(pod\) \(kube_pod_info\{namespace=~"\$system_namespace"\}\)'
@@ -61,6 +35,16 @@ KEYWORDS = {
 _TOKEN = re.compile(
     r"(\$\{[^}]*\}|\$\w+)|([A-Za-z_:][\w:]*)?\s*(\{[^}]*\})|([A-Za-z_:][\w:]*)|(\d[\w.]*)"
 )
+
+
+class Selector(NamedTuple):
+    metric: str
+    matchers: str
+    ranged: bool
+
+
+def unbraced_variables(expr: str) -> str:
+    return re.sub(r"\$\{(\w+)(?::\w+)?\}", r"$\1", expr)
 
 
 def _blank(match: re.Match[str]) -> str:
@@ -82,14 +66,13 @@ def _blank_strings_outside_braces(expr: str) -> str:
     return "".join(out)
 
 
-def selectors(expr: str) -> Iterator[tuple[str, str, bool]]:
-    """Yield (metric, matchers, ranged) for every vector selector in expr."""
-    expr = re.sub(r"\$\{(\w+)(?::\w+)?\}", r"$\1", expr)
+def selectors(expr: str) -> Iterator[Selector]:
+    expr = unbraced_variables(expr)
     label_values = re.fullmatch(r"\s*label_values\((.*)\)\s*", expr, re.S)
     if label_values:
         series = re.match(r"(.*),\s*[A-Za-z_][\w.]*\s*$", label_values.group(1), re.S)
         if not series:
-            yield ("<label_values>", "", False)
+            yield Selector("<label_values>", "", False)
             return
         expr = series.group(1)
     s = re.sub(r"\[[^\]]*\]", lambda m: "[" + " " * (len(m.group(0)) - 1), expr)
@@ -106,9 +89,9 @@ def selectors(expr: str) -> Iterator[tuple[str, str, bool]]:
             if not name or name in KEYWORDS:
                 quoted = re.match(r'\{\s*"([^"]+)"', body) or re.search(r'__name__="([^"]+)"', body)
                 name = quoted.group(1) if quoted else "<anonymous>"
-            yield (name, body, ranged)
+            yield Selector(name, body, ranged)
         elif m.group(4) not in KEYWORDS and not s[m.end() :].lstrip().startswith("("):
-            yield (m.group(4), "", ranged)
+            yield Selector(m.group(4), "", ranged)
 
 
 def _panels(items: list[dict[str, Any]]) -> Iterator[dict[str, Any]]:
@@ -117,21 +100,19 @@ def _panels(items: list[dict[str, Any]]) -> Iterator[dict[str, Any]]:
         yield from _panels(item.get("panels", []))
 
 
-def queries(dashboard: dict[str, Any]) -> Iterator[tuple[int | None, str, str]]:
-    """Yield (panel id or None, where, PromQL) for every Prometheus target and variable."""
+def queries(dashboard: dict[str, Any]) -> Iterator[tuple[str, str]]:
     for panel in _panels(dashboard.get("panels", [])):
         for target in panel.get("targets", []):
             if (target.get("datasource") or {}).get("type") == "loki":
                 continue
             if target.get("expr"):
-                where = f"panel {panel.get('id')} {target.get('refId')}"
-                yield panel.get("id"), where, target["expr"]
+                yield f"panel {panel.get('id')} {target.get('refId')}", target["expr"]
     for variable in dashboard.get("templating", {}).get("list", []):
         query = variable.get("query") if variable.get("type") == "query" else None
         if isinstance(query, dict):
             query = query.get("query")
         if isinstance(query, str) and query:
-            yield None, f"variable {variable['name']}", query
+            yield f"variable {variable['name']}", query
 
 
 def _load(path: Path) -> dict[str, Any]:
@@ -142,10 +123,10 @@ def _is_shared(dashboard: dict[str, Any]) -> bool:
     return "shared" in (dashboard.get("tags") or [])
 
 
-def _unscoped(path: Path) -> list[tuple[int | None, str, str]]:
+def _unscoped(path: Path) -> list[tuple[str, str]]:
     return [
-        (panel, where, f"{metric}{body[:90]}")
-        for panel, where, expr in queries(_load(path))
+        (where, f"{metric}{body[:90]}")
+        for where, expr in queries(_load(path))
         for metric, body, _ in selectors(expr)
         if metric not in UNSCOPED_OK
         and not SCOPE.search(body)
@@ -176,6 +157,8 @@ def _unscoped(path: Path) -> list[tuple[int | None, str, str]]:
         ("label_values(kube_pod_info, namespace)", [("kube_pod_info", "", False)]),
         ("label_values(namespace)", [("<label_values>", "", False)]),
         ("sum(x offset 1d) / 1e3 * $scrape", [("x", "", False)]),
+        ("max_over_time((x)[5m:1m])", [("x", "", False)]),
+        ("rate(x[5m] @ end())", [("x", "", True)]),
     ],
 )
 def test_selector_scan(expr: str, expected: list[tuple[str, str, bool]]) -> None:
@@ -202,7 +185,7 @@ def test_dashboard_is_scoped_or_shared(path: Path) -> None:
         f"{path.name}: tag it shared or give it the $installation variable, not both"
     )
     if shared:
-        used = [where for _, where, expr in queries(dashboard) if SCOPE_VARIABLES.search(expr)]
+        used = [where for where, expr in queries(dashboard) if SCOPE_VARIABLES.search(expr)]
         assert not used, f"{path.name}: shared dashboard uses a scope variable in {used}"
 
 
@@ -210,18 +193,17 @@ def test_dashboard_is_scoped_or_shared(path: Path) -> None:
     "path", [p for p in PATHS if not _is_shared(_load(p))], ids=lambda p: p.name
 )
 def test_selectors_are_scoped(path: Path) -> None:
-    unscoped = [(where, sel) for _, where, sel in _unscoped(path)]
+    unscoped = _unscoped(path)
     assert not unscoped, f"{path.name}: unscoped selectors {unscoped}"
 
 
 @pytest.mark.parametrize("path", PATHS, ids=[p.name for p in PATHS])
 def test_every_panel_reads_mimir(path: Path) -> None:
-    # The Mimir uid that the chart substitutes, or Grafana's own annotations.
     found: set[str] = set()
 
     def walk(node: Any) -> None:
         if isinstance(node, dict):
-            if "datasource" in node:  # a string or null would slip past a dict-only check
+            if "datasource" in node:
                 found.add(json.dumps(node["datasource"], sort_keys=True))
             for value in node.values():
                 walk(value)
@@ -230,7 +212,7 @@ def test_every_panel_reads_mimir(path: Path) -> None:
                 walk(value)
 
     walk(_load(path))
-    if path.name == "drilldown.json":  # the session logs panel
+    if path.name == "drilldown.json":
         found.discard(json.dumps({"type": "loki", "uid": "__CANFAR_LOKI_UID__"}, sort_keys=True))
     assert found <= {
         json.dumps({"type": "prometheus", "uid": "__CANFAR_DS_UID__"}, sort_keys=True),
@@ -239,7 +221,6 @@ def test_every_panel_reads_mimir(path: Path) -> None:
 
 
 def test_home_reads_only_installation() -> None:
-    # Home's first row repeats per installation, so its queries may use no other variable.
     used: set[str] = set()
     repeated = False
     for panel in _load(DASHBOARDS / "home.json")["panels"]:
@@ -261,7 +242,7 @@ def test_variables_are_defined(path: Path) -> None:
     defined = {v["name"] for v in dashboard.get("templating", {}).get("list", [])}
     used = {
         name
-        for _, _, expr in queries(dashboard)
+        for _, expr in queries(dashboard)
         for name in re.findall(r"\$\{?(\w+)", expr)
         if not name.startswith("__") and not name.isdigit()
     }
@@ -274,7 +255,7 @@ def test_dashboards_read_recorded_series() -> None:
     read = {
         (path.name, metric)
         for path in PATHS
-        for _, _, expr in queries(_load(path))
+        for _, expr in queries(_load(path))
         for metric, _, _ in selectors(expr)
         if metric.startswith("canfar:")
     }
@@ -286,7 +267,7 @@ def test_dashboards_read_recorded_series() -> None:
 def test_probe_series_are_range_reads(path: Path) -> None:
     bare = [
         f"{where}: {metric}"
-        for _, where, expr in queries(_load(path))
+        for where, expr in queries(_load(path))
         for metric, body, ranged in selectors(expr)
         if PROBE.search(body) and not ranged
     ]
@@ -300,7 +281,6 @@ def test_rule_groups_fit_the_ruler_limit() -> None:
 
 
 def test_usage_integrates_one_minute_rollups() -> None:
-    """Usage turns a sum of samples into hours by dividing by 60, so its rollups run every minute."""
     usage = (DASHBOARDS / "usage.json").read_text(encoding="utf-8")
     read = set(re.findall(r"sum_over_time\((canfar:[a-z0-9_:]+)", usage))
     rules = yaml.safe_load((DASHBOARDS.parent / "mimir" / "rules.yaml").read_text(encoding="utf-8"))
@@ -310,23 +290,19 @@ def test_usage_integrates_one_minute_rollups() -> None:
 
 
 def test_gpu_efficiency_divides_by_measured_gpus() -> None:
-    """gpu_requested has older history than gpu_used, so dividing by it understates use."""
     wrong = [
         f"{path.name} {where}"
         for path in PATHS
-        for _, where, expr in queries(_load(path))
+        for where, expr in queries(_load(path))
         if re.search(r"gpu_used\b[^/]*/[^/]*gpu_requested", expr.split(" topk(")[0])
     ]
     assert not wrong, f"divide by gpu_measured: {wrong}"
 
 
-# Dashboards that aggregate sessions read only recorded series: the per-Pod join to Pod
-# labels runs once a minute in the ruler, not on every panel load. Job times are banned too:
-# a finished Job is deleted within a day, so counting them misses most sessions.
 ROLLUP_ONLY = {"home.json", "sessions.json", "usage.json", "user.json"}
-RAW_SESSION_SERIES = re.compile(
-    r"^(kube_pod_labels|container_\w+|kube_job_created|kube_job_status_completion_time)$"
-)
+PER_POD_SERIES = r"kube_pod_labels|container_\w+"
+SHORT_LIVED_JOB_SERIES = r"kube_job_created|kube_job_status_completion_time"
+RAW_SESSION_SERIES = re.compile(rf"^({PER_POD_SERIES}|{SHORT_LIVED_JOB_SERIES})$")
 
 
 @pytest.mark.parametrize("name", sorted(ROLLUP_ONLY))
@@ -334,7 +310,7 @@ def test_session_dashboards_read_rollups(name: str) -> None:
     raw = sorted(
         {
             f"{where}: {metric}"
-            for _, where, expr in queries(_load(DASHBOARDS / name))
+            for where, expr in queries(_load(DASHBOARDS / name))
             for metric, _, _ in selectors(expr)
             if RAW_SESSION_SERIES.match(metric)
         }
@@ -344,7 +320,6 @@ def test_session_dashboards_read_rollups(name: str) -> None:
 
 @pytest.mark.parametrize("path", PATHS, ids=[p.name for p in PATHS])
 def test_installation_picker_accepts_all(path: Path) -> None:
-    """Links pass ``var-installation=$__all``; a picker without All then matches nothing."""
     picker = [v for v in _load(path)["templating"]["list"] if v["name"] == "installation"]
     if picker:
         assert picker[0].get("includeAll") and picker[0].get("multi"), (
@@ -370,7 +345,6 @@ def _strings(node: object, key: str) -> list[str]:
 
 
 def test_docs_list_every_rollup() -> None:
-    """``docs/metrics.md`` names exactly the ``canfar:*`` series that the rules record."""
     root = DASHBOARDS.parent
     rules = yaml.safe_load((root / "mimir" / "rules.yaml").read_text(encoding="utf-8"))
     recorded = {rule["record"] for group in rules["groups"] for rule in group["rules"]}
@@ -386,10 +360,10 @@ def test_docs_list_every_rollup() -> None:
 
 @pytest.mark.parametrize("path", [*PATHS, TEMPLATE], ids=lambda p: p.name)
 def test_dashboard_follows_the_conventions(path: Path) -> None:
-    """The chart's dev suffix, the links between dashboards and the docs rely on these."""
     dashboard = _load(path)
-    # The chart adds the dev suffix to uids of this form only, so no digits.
-    assert re.fullmatch(r"[a-z]+(-[a-z]+)*", path.stem)
+    assert re.fullmatch(r"[a-z]+(-[a-z]+)*", path.stem), (
+        f"{path.name}: the chart adds the dev suffix only to lowercase letters and hyphens"
+    )
     assert dashboard["uid"] == f"canfar-{path.stem}"
     assert "canfar" in dashboard["tags"], "the CANFAR menu lists dashboards by this tag"
     assert {link["title"] for link in dashboard["links"]} >= {"Home", "CANFAR"}

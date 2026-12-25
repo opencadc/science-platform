@@ -26,7 +26,7 @@
         "name": "installation",
         "type": "query",
         "label": "Installation",
-        "description": "CANFAR installation(s) to show: the Skaha release names in canfar_installation_info, recorded in Mimir from grafanaDashboards.installations. An empty list means that rule group is not loaded.",
+        "description": "CANFAR installation(s) to show: the Skaha release names in canfar_installation_info, recorded from grafanaDashboards.installations. An empty list means that rule group is not loaded.",
         "datasource": {
           "type": "prometheus",
           "uid": "__CANFAR_DS_UID__"
@@ -259,7 +259,7 @@
     {
       "type": "stat",
       "title": "Pending sessions",
-      "description": "Sessions accepted but not yet running: unscheduled, queued, or pulling an image.",
+      "description": "Sessions accepted but not yet running: unscheduled or pulling an image.",
       "datasource": {
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
@@ -501,7 +501,7 @@
     {
       "type": "timeseries",
       "title": "LocalQueue backlog",
-      "description": "Workloads per state in the selected installations' LocalQueues (one per user and community).",
+      "description": "Workloads per state in the selected installations' LocalQueues, by namespace.",
       "datasource": {
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
@@ -869,7 +869,7 @@
     {
       "type": "timeseries",
       "title": "Requested scratch by kind",
-      "description": "Ephemeral storage requested by running sessions, by kind. Usage itself is not observable without an ops exporter.",
+      "description": "Ephemeral storage requested by running sessions, by kind. Prometheus does not collect how much of it sessions use.",
       "datasource": {
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
@@ -1564,7 +1564,7 @@
     {
       "id": 26,
       "type": "barchart",
-      "title": "OOM-killed sessions by flavour",
+      "title": "OOM-killed sessions by flavor",
       "gridPos": {
         "x": 8,
         "y": 39,
@@ -1575,7 +1575,7 @@
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
       },
-      "description": "`canfar.net/flavor`: fixed means memory request equals limit, flexible means the limit sits above the request. Comparing the two says whether OOM is under-requesting or over-growing. Counts session Pods with a kill in the range, once each, so it is lower than the kernel kill count on Cluster, which includes repeat kills and other workloads. Recorded when it happens, so it covers only the time since the recording rules were deployed.",
+      "description": "`canfar.net/flavor` is fixed when the memory request equals the limit, otherwise flexible. Compare the two to see whether sessions request too little or grow past their request. Counts session Pods with a kill in the range, once each, so it is lower than the kernel kill count on Cluster, which includes repeat kills and other workloads. Recorded when it happens, so it covers only the time since the recording rules were deployed.",
       "targets": [
         {
           "expr": "count by (flavor) (max_over_time(canfar:session:oom_killed{installation=~\"$installation\", user=~\"$user\", kind=~\"$kind\"}[$__range]))",
@@ -1766,7 +1766,7 @@
     {
       "id": 28,
       "type": "table",
-      "title": "OOM-killed sessions by user, flavour and kind",
+      "title": "OOM-killed sessions by user, flavor and kind",
       "gridPos": {
         "x": 0,
         "y": 48,
@@ -1800,7 +1800,7 @@
             },
             "renameByName": {
               "user": "User",
-              "flavor": "Flavour",
+              "flavor": "Flavor",
               "kind": "Kind",
               "Value": "Sessions"
             }
@@ -2109,7 +2109,7 @@
         {
           "type": "timeseries",
           "title": "Volume fill over time",
-          "description": "Trend matters more than the instantaneous number: a volume climbing steadily will page someone at 3am.",
+          "description": "Used share of each volume. Watch the trend, because a volume that climbs steadily will fill up.",
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"

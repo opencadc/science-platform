@@ -194,7 +194,7 @@ spec:
         - name: OTEL_SERVICE_NAME
           value: "skaha-controller"
         - name: OTEL_RESOURCE_ATTRIBUTES
-          value: {{ printf "service.namespace=%s" (include "skaha.installation" .) | quote }}
+          value: {{ include "skaha.otelResourceAttributes" . | quote }}
         - name: OTEL_METRICS_EXPORTER
           value: "otlp"
         - name: OTEL_EXPORTER_OTLP_ENDPOINT

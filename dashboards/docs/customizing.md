@@ -19,15 +19,15 @@ it.
 4. Copy the address from the browser. It holds the pickers and the time range, so whoever
    opens it sees the same view.
 
-The menu carries your installations to the next dashboard. It carries the time range too,
-except from Usage and User.
+The menu keeps your installations when it opens the next dashboard. It keeps the time range
+too, except when you leave Usage or User.
 
 ## Ask your own question
 
 1. Open **Explore** and pick the data source that the dashboards read.
 2. Find the series in [Rollups you can query](metrics.md#rollups-you-can-query). The middle
-   part of a name says what the numbers are added up by. `canfar:user:cpu_used_cores` has one
-   series for each user.
+   part of a name is the level at which the rule adds up the numbers.
+   `canfar:user:cpu_used_cores` has one series for each user.
 3. Filter on `installation`. Without the filter, the query adds up all installations:
 
 	```promql
@@ -69,5 +69,5 @@ These values change the dashboards for everyone. Set them on the chart, or under
 | load the recording rules | `rules.enabled`, then `rules.labels` for the Prometheus Operator or `rules.mimirAddress` for Mimir |
 | match how your Prometheus names OpenTelemetry metrics | `utf8MetricNames` |
 
-The render fails on a value that the chart does not know, so a misspelled name does not pass
-unnoticed. To apply a change, follow [Deploy the dashboards](deploying.md).
+The render fails on a value that the chart does not know, such as a misspelled name. To apply
+a change, follow [Deploy the dashboards](deploying.md).

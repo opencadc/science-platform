@@ -64,7 +64,7 @@
         "name": "installation",
         "type": "query",
         "label": "Installation",
-        "description": "CANFAR installation(s) to show: the Skaha release names in canfar_installation_info, recorded in Mimir from grafanaDashboards.installations. An empty list means that rule group is not loaded.",
+        "description": "CANFAR installation(s) to show: the Skaha release names in canfar_installation_info, recorded from grafanaDashboards.installations. An empty list means that rule group is not loaded.",
         "datasource": {
           "type": "prometheus",
           "uid": "__CANFAR_DS_UID__"

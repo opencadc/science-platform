@@ -1,6 +1,5 @@
 {{/*
-The Mimir and Loki data source uids are substituted with `replace` rather than `tpl`:
-Grafana legend formats are written as {{ "{{" }}label{{ "}}" }} and Helm would try to evaluate them.
+This template uses `replace`, not `tpl`, because `tpl` evaluates Grafana legend formats such as {{label}}.
 */}}
 {{- $ctx := . -}}
 {{- $cfg := .Values -}}
@@ -50,7 +49,5 @@ metadata:
 data:
   {{/* Prefixed so the key is unique in the sidecar's shared dashboard directory. */}}
   canfar-{{ $stem }}{{ $suffix }}.json: |-
-    {{- /* Without the indentation. kubectl apply and Argo CD copy a ConfigMap into an annotation
-         of at most 256 KiB, and Sessions does not fit with it. */}}
-    {{- $body | mustFromJson | mustToRawJson | nindent 4 }}
+    {{- include "canfar-dashboards.minifiedJson" $body | nindent 4 }}
 {{- end }}

@@ -1,11 +1,9 @@
 name: "CD: Skaha Release Build"
 
-# - Tag push: builds when a non-Metrics tag is created (PAT or manual push; GITHUB_TOKEN
+# - Tag push: builds every tag except metrics-v* and dashboards-v* (PAT or manual push; GITHUB_TOKEN
 #   cannot trigger downstream push workflows, see GitHub docs "triggering a workflow").
 # - repository_dispatch: used by CD: Science Platform Release Please so automated
 #   release-please tags still start this workflow when using the default GITHUB_TOKEN.
-# Metrics (metrics-v*) and dashboards (dashboards-v*) tags are excluded; see
-# cd.metrics.release.build.yml and cd.platform.release.yml
 #
 # Helm (Harbor classic chartrepo, not OCI helm push): packaged chart is POSTed to
 # {HARBOR_HELM_BASE_URL}/chartrepo/{HARBOR_HELM_REPO_PROJECT}/charts so it appears

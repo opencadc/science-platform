@@ -54,7 +54,6 @@ jobs:
         run: uv run ruff format --check src tests
       - name: Type check
         run: uv run ty check
-      # The Mimir ruler rejects a bad rule only at deploy time.
       - name: Check the dashboard recording rules
         run: >-
           docker run --rm --entrypoint promtool

@@ -7,9 +7,9 @@ pipeline has this shape, and where it loses data. For the full list of series, s
 ## One store, many installations
 
 keel-prod runs four CANFAR installations. They are CANFAR prod, CANFAR staging, SRC prod and
-SRC staging. All four share one Prometheus, one Mimir and one Grafana. So the dashboards are
-not installed once per installation. One install of the `dashboards` chart serves
-all four, and the `$installation` picker selects among them.
+SRC staging. All four share one Prometheus, one Mimir and one Grafana. So you do not install
+the dashboards once per installation. One install of the `dashboards` chart serves all four,
+and the `$installation` picker selects among them.
 
 The measurements come from three kinds of source:
 
@@ -36,16 +36,18 @@ reads Prometheus. The dashboards work the same way.
 
 The ruler then calculates the `canfar:*` series from the raw series, every minute or
 every hour. Panels read the store that runs the rules, because the `canfar:*` series exist only
-there. On keel-prod that is Mimir, because CANFAR may not create a PrometheusRule there. The two log panels on Session Drilldown are the exception. They read Loki.
+there. On keel-prod that is Mimir, because CANFAR may not create a PrometheusRule there. The
+two log panels on Session Drilldown are the exception. They read Loki.
 
 ## Every query is scoped by installation
 
 Nothing in a raw series says which installation it belongs to. A session Pod has a
-namespace, and only the `installations` map in the chart values knows that
+namespace, and only the `installations` map in the chart values says that
 `canfar-workloads` belongs to `canfar-skaha-prod`. The chart turns that map into
-`canfar_installation_info`, one series per installation and role. Each dashboard derives
-hidden `$namespace` and `$system_namespace` variables from it, and each recording rule
-uses it to add the `installation` label to its output.
+`canfar_installation_info`, one series per installation and role. From that series, a
+dashboard that scopes raw series by namespace derives the hidden variables that it needs,
+`$namespace`, `$system_namespace` or both. Each recording rule uses the series to add the
+`installation` label to its output.
 
 The OTLP services carry the identity themselves. The Skaha chart sets the
 `service.namespace` resource attribute to the installation id. Prometheus stores the id in
@@ -71,7 +73,7 @@ while it counts all four installations.
 
 ## Why panels read rollups, not raw series
 
-A session's usage and its identity live in different series. CPU and memory come from
+A session's usage and its identity are in different series. CPU and memory come from
 cAdvisor's `container_*` series. The user, kind, community and project come from
 `kube_pod_labels`. A panel that shows "CPU by community" has to join the two on
 `namespace` and `pod`. In a panel, that join reads every container series and every Pod-label
@@ -197,9 +199,9 @@ The model checks five rules. Four hold:
 
 The fifth rule breaks: **a session Pod that is deleted before the next rule evaluation has
 no `canfar:session:*` series.** The ruler evaluates once a minute. If a user deletes a
-session seconds after Kueue admits it, `canfar:session:phase` never sees the Pod. The use of
-that Pod is missing from the totals, but it ran for less than a minute. The session itself is
-still counted, because `canfar:job:created` looks back two minutes for Jobs that Prometheus
+session seconds after Kueue admits it, `canfar:session:phase` never records the Pod. The use
+of that Pod is missing from the totals, but it ran for less than a minute. `canfar:job:created`
+still counts the session itself, because it looks back two minutes for Jobs that Prometheus
 scraped.
 
 ## A probe run
@@ -254,11 +256,11 @@ The model checks four rules. Three hold:
 - At most one probe session exists at any time, counting leftovers.
 - A run reports success only when its session completed and its log held the inner
   probe's success line.
-- No session of this run is still running when the run ends.
+- When a run ends, the probe has deleted its session or the session counts as a leftover.
 
 The fourth rule breaks: **not every run reports a result.** Two paths end in "Nothing
-reported". The probe pod can be killed by the kernel or by node loss, and then no code runs
-to push. Or Prometheus can reject the push. Home therefore does not rely only on the
+reported". The kernel can kill the probe pod, or the pod can lose its node, and then no code
+runs to push. Or Prometheus can reject the push. Home therefore does not rely only on the
 probe's own series. Its Probes table also reads `kube_cronjob_status_last_schedule_time` and
 `kube_cronjob_status_last_successful_time`, which kube-state-metrics reports whether or not
 the probe pushed. A probe that stopped reporting still shows its age.
@@ -349,10 +351,11 @@ each its own rows.
   put user and session names into labels. Its request metric is
   `canfar.metrics.compute.duration_seconds`, labelled by `metrics.scope` and `result.status`.
 - The Java agent sets `service.instance.id` to a random UUID per JVM, so a restart looks
-  like a new instance. JVM panels therefore cannot be joined to a Pod. The Metrics API sets it to
-  its Pod UID.
+  like a new instance. The id does not name a Pod, so the JVM panels join each series to its
+  Pod through `target_info`'s `host.name`. The Metrics API sets `service.instance.id` to its
+  Pod UID.
 - Client metrics carry no URL. OpenTelemetry leaves `url.full` to spans to bound
-  cardinality, and no traces are exported here. An outbound panel names a peer by
+  cardinality, and neither service exports traces. An outbound panel names a peer by
   `server.address` and port.
 - A readiness probe can be almost all of a service's requests. Skaha's rate and latency
   panels exclude `/skaha/availability`. The Metrics API never records probes.
@@ -370,7 +373,7 @@ when a dashboard queries a series or label that the service does not export.
   Pod's `eth0`.
 - **How well a busy GPU is used.** A GPU counts as busy whenever its compute engine is
   working. The job may use only a small part of the chip.
-- **Anything older than the rollup.** How far back a rollup reaches is the Mimir tenant's
+- **Anything older than the rollup.** A rollup reaches back as far as the Mimir tenant's
   retention, and never before its rule was first synced.
 - **Login latency, token issuance, group lookups and authentication uptime.** Nothing emits
   them yet. An empty panel looks the same as a broken one, so the dashboards have no panel

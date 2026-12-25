@@ -1,7 +1,6 @@
-# Release Please (Skaha, Metrics and dashboards). Image workflows: Skaha is started via
-# repository_dispatch (GITHUB_TOKEN cannot chain push.tag workflows) and/or tag
-# push when a PAT is used; Metrics uses metrics-v* tag pushes the same way. The dashboards
-# have no image, so the last job here publishes their Helm chart.
+# Image workflows: Skaha is started via repository_dispatch (GITHUB_TOKEN cannot chain
+# push.tag workflows) and/or tag push when a PAT is used; Metrics uses metrics-v* tag
+# pushes the same way.
 name: "CD: Science Platform Release Please"
 
 on:

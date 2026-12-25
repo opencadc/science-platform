@@ -12,8 +12,8 @@ missing source, with the panels that stay blank. An empty result means that ever
 reports.
 
 `helm install` and `helm upgrade` print the same query with your settings applied. Copy that
-one if your Prometheus replaces the dots in OpenTelemetry names, which is its default. Helm does not print it
-when the Skaha chart installs the dashboards, and Argo CD never prints it.
+one if your Prometheus replaces the dots in OpenTelemetry names, which is its default. Helm
+does not print it when the Skaha chart installs the dashboards, and Argo CD never prints it.
 
 ## Required
 

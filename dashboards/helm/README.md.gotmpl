@@ -7,8 +7,8 @@ The dashboards are in [`../grafana`](../grafana), the recording rules in
 the first two through the `grafana` and `mimir` links in this directory.
 
 Install it on its own, or through the Skaha chart, which imports it under the
-`grafanaDashboards` key. The smallest useful install, for a cluster that runs
-kube-prometheus-stack:
+`grafanaDashboards` key. On a cluster that runs kube-prometheus-stack, this is the smallest
+useful install:
 
 ```bash
 helm upgrade --install canfar-dashboards oci://images.opencadc.org/platform/dashboards \
@@ -21,7 +21,7 @@ helm upgrade --install canfar-dashboards oci://images.opencadc.org/platform/dash
 stay blank without each one. The notes that Helm prints include a query that finds the missing
 sources.
 
-A dev set beside the live one on keel-prod, from the repository root:
+To install a dev set beside the live one on keel-prod, run this from the repository root:
 
 ```bash
 helm upgrade --install canfar-dashboards-dev dashboards/helm -n canfar-dashboards-dev \

@@ -74,8 +74,8 @@ A Helm chart to install the Skaha web service of the CANFAR Science Platform
 | deployment.skaha.sessions.userStorage.projectsDirectory | string | `"projects"` | Relative path under topLevelDirectory for shared projects storage. |
 | deployment.skaha.sessions.userStorage.topLevelDirectory | string | `"/cavern"` | Absolute mount path containing user home and projects directories. |
 | experimentalFeatures.enabled | bool | `false` | Enable processing of experimental feature gates. |
-| grafanaDashboards.enabled | bool | `false` | Install the dashboards chart with this release. |
-| grafanaDashboards.namespace | string | `""` | Namespace for the dashboard ConfigMaps, which the Grafana sidecar must watch. Empty: the release namespace. |
+| grafanaDashboards.enabled | bool | `false` | Install the dashboards chart (`dashboards/helm`) with this release. Enable it on one release per Grafana. Every setting of that chart goes under `grafanaDashboards`. |
+| grafanaDashboards.namespace | string | `""` | Namespace for the dashboard ConfigMaps, which the Grafana sidecar must watch. Empty uses the release namespace. |
 | ingress.enabled | bool | `true` | Enable ingress routing for the Skaha API. |
 | ingress.path | string | `"/skaha"` | Ingress path prefix routed to the Skaha API Service. |
 | kubernetesClusterDomain | string | `"cluster.local"` | Kubernetes DNS domain used when building internal service hostnames. |

@@ -1,18 +1,15 @@
 ---- MODULE Session ----
-\* One CANFAR session as the dashboards see it. `stage` is what Kubernetes holds; the r*
-\* variables are what the last recording-rule evaluation wrote to Mimir. The ruler
-\* evaluates every minute, so between two Evaluate steps the session can move freely.
-VARIABLES stage, everPod, seen, rInfo, rQueued, rTerminated, rQueueWait
-vars == <<stage, everPod, seen, rInfo, rQueued, rTerminated, rQueueWait>>
+VARIABLES stage, everPod, seen, recordedInfo, recordedQueued, recordedTerminated, recordedQueueWait
+vars == <<stage, everPod, seen, recordedInfo, recordedQueued, recordedTerminated, recordedQueueWait>>
 
 Stages == {"queued", "pending", "running", "succeeded", "failed", "gone"}
 HasPod == {"pending", "running", "succeeded", "failed"}
 
 Init == /\ stage = "queued" /\ everPod = FALSE /\ seen = FALSE
-        /\ rInfo = FALSE /\ rQueued = FALSE /\ rTerminated = "none" /\ rQueueWait = FALSE
+        /\ recordedInfo = FALSE /\ recordedQueued = FALSE /\ recordedTerminated = "none" /\ recordedQueueWait = FALSE
 
 Move(to) == stage' = to /\ everPod' = (everPod \/ to \in HasPod)
-            /\ UNCHANGED <<seen, rInfo, rQueued, rTerminated, rQueueWait>>
+            /\ UNCHANGED <<seen, recordedInfo, recordedQueued, recordedTerminated, recordedQueueWait>>
 
 KueueAdmits   == stage = "queued"  /\ Move("pending")
 PodStarts     == stage = "pending" /\ Move("running")
@@ -22,23 +19,21 @@ OOMKilled     == stage = "running" /\ Move("failed")
 UserDeletes   == stage \in {"queued", "pending", "running"} /\ Move("gone")
 TTLDeletes    == stage \in {"succeeded", "failed"} /\ Move("gone")
 
-\* One ruler evaluation: copy what Kubernetes holds now into the recorded series.
 Evaluate ==
     /\ seen' = (seen \/ stage \in HasPod)
-    /\ rInfo' = (stage = "running")
-    /\ rQueued' = (stage = "queued")
-    /\ rTerminated' = IF stage \in {"succeeded", "failed"} THEN stage ELSE "none"
-    /\ rQueueWait' = (stage = "running")
+    /\ recordedInfo' = (stage = "running")
+    /\ recordedQueued' = (stage = "queued")
+    /\ recordedTerminated' = IF stage \in {"succeeded", "failed"} THEN stage ELSE "none"
+    /\ recordedQueueWait' = (stage = "running")
     /\ UNCHANGED <<stage, everPod>>
 
 Next == KueueAdmits \/ PodStarts \/ ExitsZero \/ ExitsNonZero \/ OOMKilled
         \/ UserDeletes \/ TTLDeletes \/ Evaluate
 
 TypeOK == stage \in Stages
-\* Rules the reader agrees to.
-InfoNeverQueued       == rInfo => stage # "queued"
-QueuedNeverInInfo     == ~(rInfo /\ rQueued)
-TerminatedAfterExit   == rTerminated # "none" => stage \in {"succeeded", "failed", "gone"}
-QueueWaitOnlyIfStarted == rQueueWait => stage # "queued" /\ stage # "pending"
+InfoNeverQueued       == recordedInfo => stage # "queued"
+QueuedNeverInInfo     == ~(recordedInfo /\ recordedQueued)
+TerminatedAfterExit   == recordedTerminated # "none" => stage \in {"succeeded", "failed", "gone"}
+QueueWaitOnlyIfStarted == recordedQueueWait => stage # "queued" /\ stage # "pending"
 GoneSessionWasSeen    == (stage = "gone" /\ everPod) => seen
 ====

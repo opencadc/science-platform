@@ -1,4 +1,3 @@
-# Rules in one group run in order, so later rules may read earlier ones.
 groups:
   - name: canfar-sessions
     interval: 1m
@@ -49,8 +48,7 @@ groups:
         expr: |
           sum by (namespace, pod) (kube_pod_container_resource_requests{resource="nvidia_com_gpu"})
             * on (namespace, pod) group_left (installation, session, user, kind, flavor, community, project, accelerator, cluster_queue, local_queue) canfar:session:info
-      # Kueue's wait plus the Pod's wait for a node. The Job controller resets startTime when
-      # Kueue unsuspends a Job.
+      # The Job controller resets startTime when Kueue unsuspends a Job.
       - record: canfar:session:queue_wait_seconds
         expr: |
           (
@@ -118,8 +116,6 @@ groups:
             (kube_job_status_failed{reason!=""} == 1)
               unless on (namespace, job_name) (kube_job_status_failed{reason!=""} offset 5m == 1)
           )
-      # A container that restarted carries the kill as its last termination, so its timestamp
-      # decides whether the kill is new.
       - record: canfar:session:oom_killed
         expr: |
           max by (namespace, pod) (
@@ -268,7 +264,6 @@ groups:
             ) * on (namespace) group_left (installation) canfar_installation_info{role="workloads"}
           )
 
-  # Their own group: canfar-rollups is near the ruler's 20-rule limit.
   - name: canfar-rollups-queue
     interval: 1m
     rules:
@@ -347,7 +342,6 @@ groups:
         expr: max by (installation, kind) (max_over_time(canfar:session:cpu_used_cores[1d]))
         labels: {quantile: "1"}
 
-  # The memory half of the daily summary: the Mimir ruler allows 20 rules a group.
   - name: canfar-daily-memory
     interval: 1h
     rules:

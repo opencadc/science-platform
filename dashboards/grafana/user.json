@@ -127,7 +127,7 @@
     {
       "type": "stat",
       "title": "Core-hours used",
-      "description": "CPU actually used by those sessions, integrated over the range.",
+      "description": "CPU used by those sessions, integrated over the range.",
       "targets": [
         {
           "refId": "A",

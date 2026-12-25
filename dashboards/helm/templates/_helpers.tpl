@@ -87,24 +87,27 @@ volumes:
 {{- end }}
 {{- end }}
 
-{{/*
-Prometheus replaces the dots in OTLP names with underscores by default. The JSON is written
-with dots, so this rewrites it unless `utf8MetricNames`. host.name stays quoted: it is a
-label_replace argument. The %-codes match queries inside Explore links.
-*/}}
 {{- define "canfar-dashboards.otlpNames" -}}
 {{- $body := .json -}}
 {{- if not .root.Values.utf8MetricNames -}}
 {{- $label := "(?:http|jvm|k8s|server|result|cache|metrics|provider|lease|db)(?:\\.[a-z0-9_]+)+" -}}
+{{- $metric := printf `(?:canfar\.)?%s` $label -}}
+{{- $open := `(?:\{|%7B)` -}}
 {{- $quote := `(?:\\"|%5C%22)` -}}
-{{- $body = regexReplaceAll (printf `(\{|%%7B)%s((?:canfar\.)?%s)%s(?:,|%%2C)(?:\s|%%20)*` $quote $label $quote) $body "${2}${1}" -}}
-{{- $body = regexReplaceAll (printf `(?:\{|%%7B)%s((?:canfar\.)?%s)%s(?:\}|%%7D)` $quote $label $quote) $body "${1}" -}}
+{{- $comma := `(?:,|%2C)(?:\s|%20)*` -}}
+{{- $close := `(?:\}|%7D)` -}}
+{{- $body = regexReplaceAll (printf `(%s)%s(%s)%s%s` $open $quote $metric $quote $comma) $body "${2}${1}" -}}
+{{- $body = regexReplaceAll (printf `%s%s(%s)%s%s` $open $quote $metric $quote $close) $body "${1}" -}}
 {{- $body = regexReplaceAll (printf `%s(%s)%s` $quote $label $quote) $body "${1}" -}}
-{{- range regexFindAll (printf `\b(?:(?:canfar\.)?%s|host\.name)\b` $label) $body -1 | uniq -}}
+{{- range regexFindAll (printf `\b(?:%s|host\.name)\b` $metric) $body -1 | uniq -}}
 {{- $body = replace . (. | replace "." "_") $body -}}
 {{- end -}}
 {{- end -}}
 {{- $body -}}
+{{- end }}
+
+{{- define "canfar-dashboards.minifiedJson" -}}
+{{- . | mustFromJson | mustToRawJson -}}
 {{- end }}
 
 {{- define "canfar-dashboards.ruleGroups" -}}

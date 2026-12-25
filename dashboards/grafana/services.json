@@ -25,7 +25,7 @@
         "name": "installation",
         "type": "query",
         "label": "Installation",
-        "description": "CANFAR installation(s) to show: the Skaha release names in canfar_installation_info, recorded in Mimir from grafanaDashboards.installations. An empty list means that rule group is not loaded.",
+        "description": "CANFAR installation(s) to show: the Skaha release names in canfar_installation_info, recorded from grafanaDashboards.installations. An empty list means that rule group is not loaded.",
         "datasource": {
           "type": "prometheus",
           "uid": "__CANFAR_DS_UID__"
@@ -2991,7 +2991,7 @@
         "h": 1
       },
       "id": 33,
-      "description": "Diagnostic depth for when the API is slow or restarting. A collapsed row runs no queries.",
+      "description": "JVM detail for when the API is slow or restarting. A collapsed row runs no queries.",
       "panels": [
         {
           "type": "stat",
@@ -5043,7 +5043,7 @@
         {
           "type": "timeseries",
           "title": "HorizontalPodAutoscaler replicas",
-          "description": "If current sits pinned at max, the API tier is the bottleneck.",
+          "description": "If current stays at max, the API tier is the bottleneck.",
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"

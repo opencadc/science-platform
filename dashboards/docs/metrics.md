@@ -6,8 +6,8 @@ from, what labels it has, and which dashboard reads it. For why the pipeline has
 [What your cluster needs](requirements.md).
 
 Every series comes from one Grafana data source, Prometheus or Mimir. `datasourceUid` sets its
-uid, and the default is `prometheus`. Session logs are not a series. The two log panels on Session
-Drilldown read them from Loki, and `lokiDatasourceUid` sets that uid.
+uid, and the default is `prometheus`. Session logs are not a series. The two log panels on
+Session Drilldown read them from Loki, and `lokiDatasourceUid` sets that uid.
 
 ## Sources
 
@@ -78,10 +78,12 @@ A session is any Pod or Job with a non-empty `label_canfar_net_username`. The GP
 the `nvidia_com_gpu` resource request, not a label. `canfar.net/accelerator` is only `gpu`
 or `none`.
 
-`project` is the Kueue LocalQueue dimension and `community` the ClusterQueue dimension
-([CADC-15910](https://herzberg.atlassian.net/browse/CADC-15910)). Skaha sets both to
-`default` when a launch names neither, so a large `default` bucket means that the launch
-did not set them. The dashboards do not read `canfar.net/cluster` or `canfar.net/site`.
+`project` is planned as the Kueue LocalQueue dimension and `community` as the ClusterQueue
+dimension ([CADC-15910](https://herzberg.atlassian.net/browse/CADC-15910)). That routing is
+not live. Skaha picks the LocalQueue by session kind, from the chart values, and neither label
+changes it. Skaha sets both labels to `default` when a launch names neither, so a large
+`default` bucket means that the launch did not set them. The dashboards do not read
+`canfar.net/cluster` or `canfar.net/site`.
 
 ## Scraped series
 
@@ -135,7 +137,8 @@ means [`../mimir/rules.yaml`](../mimir/rules.yaml). Usage and User read no scrap
 ## Recording rules of the monitoring stack
 
 Cluster reads these rules instead of adding up every Pod. They come with the
-kube-prometheus-stack, not with this chart. If your cluster does not run them, the panels that read them go blank.
+kube-prometheus-stack, not with this chart. If your cluster does not run them, the panels that
+read them go blank.
 
 | Series | Value |
 |---|---|
@@ -207,9 +210,10 @@ that runs in a session. If `arc_usage` ran as a session probe, it would also pus
 `arc_usage_create_seconds`. The keel-prod schedule is the hand-installed `perfpulse`
 release in `canfar-perfpulse`.
 
-Home reads every probe series through a range function such as
-`last_over_time(...[1h])`, because no sample exists between two runs. Home draws every
-probe series. Health reads `perfpulse_probe_success` too, for its Coverage table.
+Home draws every probe series in this section except `session_launch_swept_sessions` and the
+`swarp_coadd` series. It reads each one through a range function such as
+`last_over_time(...[1h])`, because no sample exists between two runs. Health reads
+`perfpulse_probe_success` too, for its Coverage table.
 
 Home matches a CronJob to its probe by name, because the perfpulse chart names each CronJob
 `<release>-<probe key>`. The release name must be `perfpulse` or end in `-perfpulse`, and the
@@ -221,8 +225,8 @@ schedule age in the Probes table.
 A rollup is a series that Prometheus or Mimir calculates from other series and stores under a
 new name. The rules are in [`../mimir/rules.yaml`](../mimir/rules.yaml). Every rollup in
 this section starts with `canfar:` and carries the `installation` label. Query one by name
-in Grafana, in Explore or in your own dashboard, with the data source that the dashboards read. Always filter
-on `installation`:
+in Grafana, in Explore or in your own dashboard, with the data source that the dashboards
+read. Always filter on `installation`:
 
 ```promql
 sum by (kind) (canfar:kind:cpu_used_cores{installation="canfar-skaha-prod"})
@@ -257,8 +261,8 @@ Rules in one group run in order, so a rule can read the output of an earlier one
 run.
 
 By default, the Mimir ruler allows 20 rules in a group. That limit is why CPU and memory have
-separate daily groups. It is also why the chart refuses more than 10 installations, because
-each installation needs two rules.
+separate daily groups. It is also why the chart refuses more than 10 installations when it
+loads the rules into Mimir, because each installation needs two rules.
 
 To count the rules, run this command from the repository root:
 

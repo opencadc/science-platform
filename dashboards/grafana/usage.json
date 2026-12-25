@@ -51,7 +51,7 @@
         "name": "installation",
         "type": "query",
         "label": "Installation",
-        "description": "CANFAR installation(s) to show: the Skaha release names in canfar_installation_info, recorded in Mimir from grafanaDashboards.installations. An empty list means that rule group is not loaded.",
+        "description": "CANFAR installation(s) to show: the Skaha release names in canfar_installation_info, recorded from grafanaDashboards.installations. An empty list means that rule group is not loaded.",
         "datasource": {
           "type": "prometheus",
           "uid": "__CANFAR_DS_UID__"
@@ -85,7 +85,7 @@
         "name": "window",
         "type": "custom",
         "label": "Window",
-        "description": "How far back to accumulate. This replaces the time picker, which is hidden. All time is bounded by how long the backend retains these series.",
+        "description": "How far back to accumulate. This replaces the time picker, which is hidden. All time looks back 365 days, or as far as the backend keeps these series.",
         "query": "1 day : 1d, 1 week : 7d, 1 month : 30d, All time : 365d",
         "current": {
           "text": "1 week",
@@ -133,7 +133,7 @@
         "h": 1
       },
       "panels": [],
-      "description": "Everything on this dashboard is cumulative over the window chosen above, not a reading of what is running now. There is no time picker: the window is the only time control."
+      "description": "Every panel covers the window chosen above, except the two last-day tables. None shows what is running now. The time picker is hidden, so the window is the only time control."
     },
     {
       "id": 2,
@@ -149,7 +149,7 @@
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
       },
-      "description": "Total CPU actually consumed, from the container CPU counter, so this is measured usage rather than what was requested. Exact: a counter needs no sampling assumption. From the canfar:* rollups (one sample a minute), so it covers only the time since the recording rules were deployed.",
+      "description": "Total CPU that sessions used, not what they requested. Each sample is the rate of the container CPU counter over 5 minutes, and it counts as one minute. From the canfar:* rollups (one sample a minute), so it covers only the time since the recording rules were deployed.",
       "targets": [
         {
           "expr": "sum(sum_over_time(canfar:kind:cpu_used_cores{installation=~\"$installation\"}[$window])) / 60",
@@ -206,7 +206,7 @@
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
       },
-      "description": "Working set integrated over the window. Memory has no counter, so this is a Riemann sum of the gauge multiplied by the scrape interval; a step with no sample contributes zero, which is correct because the session did not exist. From the canfar:* rollups (one sample a minute), so it covers only the time since the recording rules were deployed.",
+      "description": "Working set integrated over the window. Memory has no counter, so each sample of the working set counts as one minute. A minute with no sample adds nothing, which is correct because no session was running. From the canfar:* rollups (one sample a minute), so it covers only the time since the recording rules were deployed.",
       "targets": [
         {
           "expr": "sum(sum_over_time(canfar:kind:memory_used_bytes{installation=~\"$installation\"}[$window])) / 60 / 1024^3",
@@ -263,7 +263,7 @@
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
       },
-      "description": "GPU time held, from the nvidia.com/gpu resource request. A held GPU may be idle: GPU-hours used says how much of it did work.",
+      "description": "GPU time held, from the nvidia.com/gpu resource request. A held GPU may be idle. GPU-hours used says how much of it did work.",
       "targets": [
         {
           "expr": "sum(sum_over_time(canfar:kind:gpu_requested{installation=~\"$installation\"}[$window])) / 60",
@@ -432,7 +432,7 @@
         "h": 1
       },
       "panels": [],
-      "description": "Ranked highest first. Capped to the top 25 so one busy period cannot render thousands of bars."
+      "description": "Each chart shows at most 25 users, so a busy window does not draw thousands of bars."
     },
     {
       "id": 8,
@@ -448,7 +448,7 @@
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
       },
-      "description": "CPU core-hours consumed per user over the window, largest first. Ranked highest first and capped at the top 25; on a busy window far more users than that will have usage, so read this as the leaderboard rather than the whole population. From the canfar:* rollups (one sample a minute), so it covers only the time since the recording rules were deployed.",
+      "description": "CPU core-hours consumed per user over the window, largest first. The chart shows only the top 25 users, so in a busy window it leaves out the users below them. From the canfar:* rollups (one sample a minute), so it covers only the time since the recording rules were deployed.",
       "targets": [
         {
           "expr": "topk(25,\n  sum by (user) (sum_over_time(canfar:user:cpu_used_cores{installation=~\"$installation\"}[$window])) / 60\n  > 0\n)",
@@ -549,7 +549,7 @@
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
       },
-      "description": "Memory GiB-hours consumed per user over the window, largest first. Ranked highest first and capped at the top 25; on a busy window far more users than that will have usage, so read this as the leaderboard rather than the whole population. From the canfar:* rollups (one sample a minute), so it covers only the time since the recording rules were deployed.",
+      "description": "Memory GiB-hours consumed per user over the window, largest first. The chart shows only the top 25 users, so in a busy window it leaves out the users below them. From the canfar:* rollups (one sample a minute), so it covers only the time since the recording rules were deployed.",
       "targets": [
         {
           "expr": "topk(25,\n  sum by (user) (sum_over_time(canfar:user:memory_used_bytes{installation=~\"$installation\"}[$window])) / 60 / 1024^3\n  > 0\n)",
@@ -650,7 +650,7 @@
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
       },
-      "description": "GPU-hours held per user over the window, largest first. Ranked highest first and capped at the top 25; on a busy window far more users than that will have usage, so read this as the leaderboard rather than the whole population.",
+      "description": "GPU-hours held per user over the window, largest first. The chart shows only the top 25 users, so in a busy window it leaves out the users below them.",
       "targets": [
         {
           "expr": "topk(25, sum by (user) (sum_over_time(canfar:user:gpu_requested{installation=~\"$installation\"}[$window])) / 60 > 0)",
@@ -751,7 +751,7 @@
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
       },
-      "description": "Session-hours consumed per user over the window, largest first. Ranked highest first and capped at the top 25; on a busy window far more users than that will have usage, so read this as the leaderboard rather than the whole population. From the canfar:* rollups (one sample a minute), so it covers only the time since the recording rules were deployed.",
+      "description": "Session-hours consumed per user over the window, largest first. The chart shows only the top 25 users, so in a busy window it leaves out the users below them. From the canfar:* rollups (one sample a minute), so it covers only the time since the recording rules were deployed.",
       "targets": [
         {
           "expr": "topk(25,\n  sum by (user) (sum_over_time(canfar:user:sessions{installation=~\"$installation\"}[$window])) / 60\n  > 0\n)",
@@ -850,7 +850,7 @@
         "h": 1
       },
       "panels": [],
-      "description": "Two attributions side by side because they disagree today. `canfar.net/community` is the label Skaha writes and is the one to steer by long term, but every session currently launches with `default`, so it renders a single bar. Kueue's ClusterQueue is the dimension that actually carries a split right now."
+      "description": "Usage by community beside usage by ClusterQueue. `canfar.net/community` is the label that Skaha writes and the one to use in the long term, but every session currently launches with `default`, so it shows a single bar. The ClusterQueue charts show one bar per queue, so an installation with one queue shows one bar."
     },
     {
       "id": 13,
@@ -866,7 +866,7 @@
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
       },
-      "description": "CPU core-hours per community, largest first. A single `default` bar means attribution is not being set at launch, not that the dimension is unused.",
+      "description": "CPU core-hours per community, largest first. A single `default` bar means that launches set no community, not that communities are unused.",
       "targets": [
         {
           "expr": "topk(25,\n  sum by (community) (sum_over_time(canfar:community:cpu_used_cores{installation=~\"$installation\"}[$window])) / 60\n  > 0\n)",
@@ -967,7 +967,7 @@
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
       },
-      "description": "CPU core-hours per ClusterQueue, largest first. Kueue adds this label to the pod at admission; it is not written by Skaha.",
+      "description": "CPU core-hours per ClusterQueue, largest first. Kueue, not Skaha, adds this label to the pod at admission.",
       "targets": [
         {
           "expr": "topk(25,\n  sum by (cluster_queue) (sum_over_time(canfar:cluster_queue:cpu_used_cores{installation=~\"$installation\"}[$window])) / 60\n  > 0\n)",
@@ -1068,7 +1068,7 @@
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
       },
-      "description": "Memory GiB-hours per community, largest first. A single `default` bar means attribution is not being set at launch, not that the dimension is unused.",
+      "description": "Memory GiB-hours per community, largest first. A single `default` bar means that launches set no community, not that communities are unused.",
       "targets": [
         {
           "expr": "topk(25,\n  sum by (community) (sum_over_time(canfar:community:memory_used_bytes{installation=~\"$installation\"}[$window])) / 60 / 1024^3\n  > 0\n)",
@@ -1169,7 +1169,7 @@
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
       },
-      "description": "Memory GiB-hours per ClusterQueue, largest first. Kueue adds this label to the pod at admission; it is not written by Skaha.",
+      "description": "Memory GiB-hours per ClusterQueue, largest first. Kueue, not Skaha, adds this label to the pod at admission.",
       "targets": [
         {
           "expr": "topk(25,\n  sum by (cluster_queue) (sum_over_time(canfar:cluster_queue:memory_used_bytes{installation=~\"$installation\"}[$window])) / 60 / 1024^3\n  > 0\n)",
@@ -1268,7 +1268,7 @@
         "h": 1
       },
       "panels": [],
-      "description": "The same four measures split by session type, which is the dimension that usually explains a change in the other two."
+      "description": "The same measures split by session kind, which usually explains a change in the By user and By community rows."
     },
     {
       "id": 18,
@@ -1908,7 +1908,7 @@
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
       },
-      "description": "Requested CPU integrated over the window, minus what was actually consumed. Computed from the request gauge and the usage counter directly rather than from an average, so an idle period counts as idle instead of being skipped. From the canfar:* rollups (one sample a minute), so it covers only the time since the recording rules were deployed.",
+      "description": "Requested CPU integrated over the window, minus the CPU used. The panel subtracts the totals and uses no average, so an idle period counts as idle instead of being skipped. From the canfar:* rollups (one sample a minute), so it covers only the time since the recording rules were deployed.",
       "targets": [
         {
           "expr": "(sum(sum_over_time(canfar:kind:cpu_requested_cores{installation=~\"$installation\"}[$window])) / 60)\n-\n(sum(sum_over_time(canfar:kind:cpu_used_cores{installation=~\"$installation\"}[$window])) / 60)",
@@ -1965,7 +1965,7 @@
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
       },
-      "description": "Requested memory integrated over the window, minus the working set actually held. From the canfar:* rollups (one sample a minute), so it covers only the time since the recording rules were deployed.",
+      "description": "Requested memory integrated over the window, minus the working set held. From the canfar:* rollups (one sample a minute), so it covers only the time since the recording rules were deployed.",
       "targets": [
         {
           "expr": "(sum(sum_over_time(canfar:kind:memory_requested_bytes{installation=~\"$installation\"}[$window])) / 60 / 1024^3)\n-\n(sum(sum_over_time(canfar:kind:memory_used_bytes{installation=~\"$installation\"}[$window])) / 60 / 1024^3)",
@@ -2022,7 +2022,7 @@
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
       },
-      "description": "Session-hours divided by distinct sessions launched. A platform of many short sessions behaves very differently from one of few long ones, and the two totals beside this cannot show which you have. From the canfar:* rollups (one sample a minute), so it covers only the time since the recording rules were deployed.",
+      "description": "Session-hours divided by the session Pods that ran in the window. It tells many short sessions from few long ones, which the two totals beside it cannot. From the canfar:* rollups (one sample a minute), so it covers only the time since the recording rules were deployed.",
       "targets": [
         {
           "expr": "sum(sum_over_time(canfar:kind:sessions{installation=~\"$installation\"}[$window])) * 60\n/ (count(count by (installation, namespace, pod) (max_over_time(canfar:session:info{installation=~\"$installation\"}[$window]))) > 0)",
@@ -2077,7 +2077,7 @@
         "h": 1
       },
       "panels": [],
-      "description": "What fraction of the resource reserved for sessions was actually used. This is the ratio the totals above and the waste figures below imply but never state. Low is bad here, so unlike the volume counters these are coloured."
+      "description": "What fraction of the resource reserved for sessions was used. The totals above and the waste figures beside these imply this ratio but never state it. Low is bad here, so these panels are coloured and the totals are not."
     },
     {
       "id": 30,
@@ -2093,7 +2093,7 @@
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
       },
-      "description": "CPU consumed divided by CPU requested, over the window. Sessions reserve cores at launch and are charged for them whether or not they burn them; this says how much of that reservation did any work. From the canfar:* rollups (one sample a minute), so it covers only the time since the recording rules were deployed.",
+      "description": "CPU consumed divided by CPU requested, over the window. Sessions reserve cores at launch and hold them whether or not they use them. This is the share of that reservation that did work. From the canfar:* rollups (one sample a minute), so it covers only the time since the recording rules were deployed.",
       "targets": [
         {
           "expr": "sum(sum_over_time(canfar:kind:cpu_used_cores{installation=~\"$installation\"}[$window]))\n/ (sum(sum_over_time(canfar:kind:cpu_requested_cores{installation=~\"$installation\"}[$window])) > 0)",
@@ -2245,7 +2245,7 @@
     {
       "type": "table",
       "title": "Session usage summary statistics (last day)",
-      "description": "Each pod of the last 24 hours collapsed to its own peak, then P10 to P90 and the max across pods of each kind. Recomputed hourly by the canfar-daily rules.",
+      "description": "Each pod's peak over the last 24 hours, then P10 to P90 and the max of the peaks across pods of each kind. The canfar-daily rules recompute it hourly.",
       "datasource": {
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
@@ -2621,7 +2621,7 @@
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
       },
-      "description": "CPU used over cpu requested per session kind, over the window. A low bar is a kind that reserves far more than it uses. From the canfar:* rollups.",
+      "description": "CPU used over CPU requested per session kind, over the window. A low bar is a kind that reserves far more than it uses. From the canfar:* rollups.",
       "targets": [
         {
           "expr": "sum by (kind) (sum_over_time(canfar:kind:cpu_used_cores{installation=~\"$installation\"}[$window]))\n/ (sum by (kind) (sum_over_time(canfar:kind:cpu_requested_cores{installation=~\"$installation\"}[$window])) > 0)",
@@ -3266,7 +3266,7 @@
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
       },
-      "description": "Busy share of the GPUs each user held, least busy first. The 25 users who held the most GPU time. From the canfar:* rollups (one sample a minute), so it covers only the time since the GPU rules were deployed.",
+      "description": "Busy share of the GPUs each user held, least busy first. The chart shows only the 25 users who held the most GPU time. From the canfar:* rollups (one sample a minute), so it covers only the time since the GPU rules were deployed.",
       "targets": [
         {
           "expr": "sum by (user) (sum_over_time(canfar:user:gpu_used{installation=~\"$installation\"}[$window])) / (sum by (user) (sum_over_time(canfar:user:gpu_measured{installation=~\"$installation\"}[$window])) > 0)\n  and on (user) topk(25, sum by (user) (sum_over_time(canfar:user:gpu_measured{installation=~\"$installation\"}[$window])))",

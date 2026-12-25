@@ -25,7 +25,7 @@
         "name": "installation",
         "type": "query",
         "label": "Installation",
-        "description": "CANFAR installation(s) to show: the Skaha release names in canfar_installation_info, recorded in Mimir from grafanaDashboards.installations. An empty list means that rule group is not loaded.",
+        "description": "CANFAR installation(s) to show: the Skaha release names in canfar_installation_info, recorded from grafanaDashboards.installations. An empty list means that rule group is not loaded.",
         "datasource": {
           "type": "prometheus",
           "uid": "__CANFAR_DS_UID__"
@@ -93,7 +93,7 @@
         "name": "community",
         "type": "query",
         "label": "Community",
-        "description": "CANFAR `canfar.net/community` pod label. Kueue ClusterQueue / fair-share grouping dimension. Defaults to `default` when a session supplies none.",
+        "description": "CANFAR `canfar.net/community` pod label. Defaults to `default` when a session supplies none.",
         "datasource": {
           "type": "prometheus",
           "uid": "__CANFAR_DS_UID__"
@@ -127,7 +127,7 @@
         "name": "project",
         "type": "query",
         "label": "Project",
-        "description": "CANFAR `canfar.net/project` pod label. Kueue LocalQueue dimension. Defaults to `default` when a session supplies none.",
+        "description": "CANFAR `canfar.net/project` pod label. Defaults to `default` when a session supplies none.",
         "datasource": {
           "type": "prometheus",
           "uid": "__CANFAR_DS_UID__"
@@ -805,7 +805,7 @@
     {
       "type": "timeseries",
       "title": "Active sessions by kind",
-      "description": "Running sessions over time, split by session type.",
+      "description": "Running sessions over time, split by session kind.",
       "datasource": {
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
@@ -1105,7 +1105,7 @@
     {
       "type": "timeseries",
       "title": "Session lifecycle",
-      "description": "Job-level view of session state. Sessions are Kubernetes Jobs, so this is the authoritative lifecycle signal.",
+      "description": "Job-level view of session state. Sessions are Kubernetes Jobs, so the Job state is the session's state.",
       "datasource": {
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
@@ -3169,7 +3169,7 @@
     {
       "type": "table",
       "title": "Per-kind session summary",
-      "description": "Same breakdown grouped by session type, for capacity planning per workload class. Click a kind to open it in Session Drilldown.",
+      "description": "Same breakdown grouped by session kind, for capacity planning per kind. Click a kind to open it in Session Drilldown.",
       "datasource": {
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
@@ -3744,7 +3744,7 @@
     {
       "type": "bargauge",
       "title": "Sessions by kind",
-      "description": "Share of running sessions by type.",
+      "description": "Share of running sessions by kind.",
       "datasource": {
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
@@ -3960,7 +3960,7 @@
     {
       "type": "bargauge",
       "title": "Sessions by accelerator",
-      "description": "GPU-attached versus CPU-only sessions. This is the canfar.net/accelerator label, which is gpu or none; for the number of GPUs held see the GPU columns and the Platform Overview GPU row, which come from the nvidia.com/gpu resource request.",
+      "description": "GPU-attached versus CPU-only sessions. This is the canfar.net/accelerator label, which is gpu or none. For the number of GPUs held, see GPUs requested in the tables above and in the GPU row below. It comes from the nvidia.com/gpu resource request.",
       "datasource": {
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
@@ -4020,7 +4020,7 @@
         {
           "type": "stat",
           "title": "GPUs requested",
-          "description": "GPUs held by running CANFAR sessions. A held GPU may be idle: GPUs used shows how many were busy.",
+          "description": "GPUs held by running CANFAR sessions. A held GPU may be idle. GPUs used shows how many were busy.",
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
@@ -4496,7 +4496,7 @@
         {
           "type": "barchart",
           "title": "Sessions by requested CPU",
-          "description": "How many running sessions sit in each whole-core request bucket. A long tail on the right with poor efficiency is the over-requesting problem. Buckets are sorted numerically.",
+          "description": "How many running sessions are in each whole-core request bucket. A long tail on the right with poor efficiency means over-requesting. Buckets are sorted numerically.",
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
@@ -5096,7 +5096,7 @@
         {
           "type": "stat",
           "title": "ClusterQueues in use",
-          "description": "Distinct Kueue ClusterQueues actually carrying sessions. Today this is where real segmentation lives, while community is still default.",
+          "description": "Distinct Kueue ClusterQueues with running sessions. Skaha picks the queue by session kind, not by community.",
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
@@ -5162,7 +5162,7 @@
         {
           "type": "stat",
           "title": "LocalQueues in use",
-          "description": "Distinct Kueue LocalQueues actually carrying sessions.",
+          "description": "Distinct Kueue LocalQueues with running sessions.",
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
@@ -6550,7 +6550,7 @@
         {
           "type": "table",
           "title": "Per-ClusterQueue footprint",
-          "description": "The same footprint grouped by the Kueue ClusterQueue a session was admitted through. Skaha admits each community through its own ClusterQueue.",
+          "description": "The same footprint grouped by the Kueue ClusterQueue that admitted the session. Skaha picks the queue by session kind, not by community.",
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"

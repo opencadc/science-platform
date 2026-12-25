@@ -1,7 +1,7 @@
 {
   "uid": "canfar-drilldown",
   "title": "CANFAR \u00b7 Session Drilldown",
-  "description": "Per-session forensics: pick a user, kind, or pod and see exactly what that workload did.",
+  "description": "What did one session do? Pick a user, then a session, to see its usage and logs.",
   "tags": [
     "canfar",
     "drilldown"
@@ -25,7 +25,7 @@
         "name": "installation",
         "type": "query",
         "label": "Installation",
-        "description": "CANFAR installation(s) to show: the Skaha release names in canfar_installation_info, recorded in Mimir from grafanaDashboards.installations. An empty list means that rule group is not loaded.",
+        "description": "CANFAR installation(s) to show: the Skaha release names in canfar_installation_info, recorded from grafanaDashboards.installations. An empty list means that rule group is not loaded.",
         "datasource": {
           "type": "prometheus",
           "uid": "__CANFAR_DS_UID__"
@@ -93,7 +93,7 @@
         "name": "user",
         "type": "query",
         "label": "User",
-        "description": "Which user's sessions to inspect. Nothing is queried until you choose one: the default All resolves to a sentinel that matches no username, because loading every session at once is neither useful here nor cheap.",
+        "description": "Which user's sessions to inspect. Every panel stays empty until you choose one, because the default All matches no username. Loading every session at once is costly and not useful here.",
         "datasource": {
           "type": "prometheus",
           "uid": "__CANFAR_DS_UID__"
@@ -127,7 +127,7 @@
         "name": "pod",
         "type": "query",
         "label": "Session",
-        "description": "Which of the selected users' sessions to inspect. Nothing below the inventory is queried until at least one is chosen.",
+        "description": "Which of the selected users' sessions to inspect. The panels below the inventory stay empty until you choose one.",
         "datasource": {
           "type": "prometheus",
           "uid": "__CANFAR_DS_UID__"
@@ -229,7 +229,7 @@
         "name": "community",
         "type": "query",
         "label": "Community",
-        "description": "CANFAR `canfar.net/community` pod label. Kueue ClusterQueue / fair-share grouping dimension. Defaults to `default` when a session supplies none. Hidden from the variable bar to keep the selection simple; still applied, and still settable from a URL.",
+        "description": "CANFAR `canfar.net/community` pod label. Defaults to `default` when a session supplies none. Hidden from the variable bar to keep the selection simple; still applied, and still settable from a URL.",
         "datasource": {
           "type": "prometheus",
           "uid": "__CANFAR_DS_UID__"
@@ -263,7 +263,7 @@
         "name": "project",
         "type": "query",
         "label": "Project",
-        "description": "CANFAR `canfar.net/project` pod label. Kueue LocalQueue dimension. Defaults to `default` when a session supplies none. Hidden from the variable bar to keep the selection simple; still applied, and still settable from a URL.",
+        "description": "CANFAR `canfar.net/project` pod label. Defaults to `default` when a session supplies none. Hidden from the variable bar to keep the selection simple; still applied, and still settable from a URL.",
         "datasource": {
           "type": "prometheus",
           "uid": "__CANFAR_DS_UID__"
@@ -436,7 +436,7 @@
     {
       "type": "table",
       "title": "Session inventory",
-      "description": "Every session belonging to the selected user. This table ignores the Session picker, so you can always choose another session here. Click a **User** to show only that user and clear the session choice. Click a **Pod** or **Session name** to open that session. The pickers above do the same thing. Click a Session ID to open that session's logs from Skaha (signed in to CANFAR in this browser).",
+      "description": "Every session belonging to the selected user. This table ignores the Session picker, so you can always choose another session here. Click a **User** to show only that user and clear the session choice. Click a **Pod** or **Session name** to open that session. The pickers above do the same thing. Click a Session ID to open its logs from Skaha. Sign in to CANFAR in this browser first.",
       "datasource": {
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
@@ -644,7 +644,7 @@
         "h": 1
       },
       "panels": [],
-      "description": "Usage stacked across the selected sessions, against the summed limit drawn as a dashed line. Stacked total meeting the line is the ceiling; a single session dominating the stack is the one to look at."
+      "description": "Usage stacked across the selected sessions, against the summed limit drawn as a dashed line. A stack that reaches the line is at the limit. If one session fills most of the stack, look at that one."
     },
     {
       "id": 26,
@@ -767,7 +767,7 @@
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
       },
-      "description": "Cores actually burned. The dashed line is the sum of CPU limits across the selected sessions, so the gap between stack and line is unused entitlement.",
+      "description": "Cores in use. The dashed line is the sum of CPU limits across the selected sessions, so the gap between stack and line is the limit left unused.",
       "targets": [
         {
           "expr": "sum by (pod) (canfar:session:cpu_used_cores{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\", pod=~\"$pod\"})",
@@ -990,7 +990,7 @@
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
       },
-      "description": "Working set held. The dashed line is the sum of memory limits; a session that touches it is the one that will be OOM-killed.",
+      "description": "Working set held. The dashed line is the sum of memory limits. A session that reaches its limit will be OOM-killed.",
       "targets": [
         {
           "expr": "sum by (pod) (canfar:session:memory_used_bytes{installation=~\"$installation\", community=~\"$community\", project=~\"$project\", user=~\"$user\", kind=~\"$kind\", flavor=~\"$flavor\", accelerator=~\"$accelerator\", pod=~\"$pod\"})",
@@ -1104,7 +1104,7 @@
         "h": 1
       },
       "panels": [],
-      "description": "Direction carried on the sign: out and writes above the axis, in and reads below, so both directions read as one shape."
+      "description": "Outbound and writes are above the axis, inbound and reads below, so one chart shows both directions."
     },
     {
       "id": 19,

@@ -2,8 +2,6 @@
 set -euo pipefail
 
 chart_dir="${1:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
-# Chart.lock is not committed. One left from an older checkout can pin a dashboards version that is gone.
-rm -f "${chart_dir}/Chart.lock"
 
 metrics_required_args=(
     --set metrics.clusterName=prod-cluster
@@ -11,7 +9,7 @@ metrics_required_args=(
     --set-string 'metrics.env.METRICS_PROVIDERS__KUEUE__CLUSTER_QUEUES=["cq-test"]'
 )
 
-helm dependency build "${chart_dir}" >/dev/null
+helm dependency update "${chart_dir}" >/dev/null
 
 if helm show values "${chart_dir}" | grep -Eq '^[[:space:]]*cacheBackend:'; then
     printf 'Expected root chart values to omit obsolete cacheBackend selector\n' >&2
@@ -51,7 +49,6 @@ render_metrics_networkpolicy() {
         "$@"
 }
 
-# assert_fails <render function> <expected error> [helm args...]
 assert_fails() {
     local render="$1"
     local expected="$2"
@@ -527,8 +524,6 @@ for key in OTEL_RESOURCE_ATTRIBUTES METRICS_OTEL__SERVICE_NAME METRICS_OTEL__KUB
         --set "metrics.env.${key}=typed"
 done
 
-# The dashboards chart (dashboards/helm, with its own tests) renders through the
-# grafanaDashboards alias only when enabled, into the configured namespace.
 render_dashboards() {
     helm template dashboards-test "${chart_dir}" \
         "${metrics_required_args[@]}" \

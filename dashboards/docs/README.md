@@ -33,11 +33,11 @@ under the `grafanaDashboards` key, off by default. The chart also installs on it
 | **Cluster** | `canfar-cluster` | shared | Is there room on the cluster, is Kueue admitting, and are the nodes healthy? |
 
 An installation-scoped dashboard filters every query by the `$installation` picker.
-Cluster describes the nodes and queues that all installations share, so it has no picker.
-Every dashboard links to Home and to the others, and the links keep the installations that you
-picked. They keep the time range too, except the menu on Usage and User.
-Each dashboard answers its own question. A number that belongs to another dashboard links
-there instead of being repeated.
+Cluster describes the nodes and queues that all installations share, so it has no
+installation picker. Every dashboard links to Home and to the others, and the links keep
+the installations that you picked. They keep the time range too, except the menu on Usage
+and User. Each dashboard answers its own question. A dashboard links to a number that
+belongs to another dashboard instead of repeating it.
 
 ## Read more
 

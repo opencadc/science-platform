@@ -2,8 +2,8 @@
 
 The `dashboards` chart in [`../helm`](../helm) installs the dashboards and their
 recording rules. Install it on its own, or through the Skaha chart, which pulls it in as a
-dependency under the `grafanaDashboards` key. The values are listed in the
-[chart README](../helm/README.md).
+dependency under the `grafanaDashboards` key. The [chart README](../helm/README.md)
+lists the values.
 
 ## Install once per Grafana
 
@@ -132,8 +132,9 @@ helm upgrade --install canfar-dashboards-dev dashboards/helm -n canfar-dashboard
 ```
 
 The dev set goes in the **CANFAR Science Platform Dev** folder. It adds `-dev` to every
-uid, link and tag. With the Mimir ruler, its rules go to the `canfar-dev` rule namespace. `folder`,
-`uidSuffix` and `rules.namespace` override each of these.
+dashboard uid, to every link between dashboards and to the `canfar` tag. With the Mimir
+ruler, its rules go to the `canfar-dev` rule namespace. `folder`, `uidSuffix` and
+`rules.namespace` override each of these.
 
 Run the same command again after you edit, add or delete a file under `grafana/`. Helm
 updates the ConfigMaps and the rules Job syncs again.
@@ -163,7 +164,9 @@ count(kube_pod_labels{label_kueue_x_k8s_io_cluster_queue_name!=""})
 ```
 
 If Cluster and Platform Services have data but the session dashboards are empty, the
-allowlist is the cause. Those two dashboards read no session labels.
+allowlist is the cause. Those two dashboards do not need the session labels, except for two
+panels on Cluster: **Session pods outside the map** and the Sessions column of **Node
+inventory**.
 
 ## Check that the rules run
 
@@ -178,10 +181,10 @@ Job in the release namespace.
 
 ## Add the probes
 
-The probe panels on Home fill only when perfpulse runs in that installation.
-Install one perfpulse release per installation, in its system namespace. The perfpulse
-chart README in `opencadc/perfpulse` lists the values. The probes that the dashboards read
-are listed in [Metrics the dashboards read](metrics.md#probe-series).
+The probe panels on Home fill only when perfpulse runs in that installation. Install one
+perfpulse release per installation, in its system namespace. The perfpulse chart README in
+`opencadc/perfpulse` lists the values. [Metrics the dashboards read](metrics.md#probe-series)
+lists the probes that the dashboards read.
 
 ## Remove the dashboards that were merged
 
