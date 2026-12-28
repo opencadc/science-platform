@@ -39,9 +39,9 @@ def skahaChart = file('../helm')
 def renderedSkahaConfig = layout.buildDirectory.file('session-templates/skaha-config.yaml')
 
 def helmDependencyBuild = tasks.register('helmDependencyBuild', Exec) {
-    // helm template needs the chart's Redis subchart; fetched once into helm/charts/.
-    onlyIf { !new File(skahaChart, 'charts').directory }
-    commandLine 'helm', 'dependency', 'build', skahaChart.path
+    // helm template needs the chart's subcharts; fetched once into helm/charts/.
+    onlyIf { fileTree(new File(skahaChart, 'charts')) { include 'dashboards-*.tgz' }.empty }
+    commandLine 'helm', 'dependency', 'update', skahaChart.path
 }
 
 def renderSessionTemplates = tasks.register('renderSessionTemplates', Exec) {
