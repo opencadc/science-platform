@@ -93,7 +93,7 @@
         "name": "community",
         "type": "query",
         "label": "Community",
-        "description": "CANFAR `canfar.net/community` pod label. Defaults to `default` when a session supplies none.",
+        "description": "CANFAR `canfar.net/community` pod label. Skaha sets it to the name of the default community of the installation. Skaha 1.7.0 and earlier always set it to `default`.",
         "datasource": {
           "type": "prometheus",
           "uid": "__CANFAR_DS_UID__"
@@ -127,7 +127,7 @@
         "name": "project",
         "type": "query",
         "label": "Project",
-        "description": "CANFAR `canfar.net/project` pod label. Defaults to `default` when a session supplies none.",
+        "description": "CANFAR `canfar.net/project` pod label. Skaha sets it to `default` for every session.",
         "datasource": {
           "type": "prometheus",
           "uid": "__CANFAR_DS_UID__"
@@ -4964,7 +4964,7 @@
         {
           "type": "stat",
           "title": "Communities",
-          "description": "Distinct canfar.net/community values on running sessions. Skaha labels a session `default` when its launch request gives no value.",
+          "description": "Distinct canfar.net/community values on running sessions. Skaha puts every session in the default community of its installation.",
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
@@ -5030,7 +5030,7 @@
         {
           "type": "stat",
           "title": "Projects",
-          "description": "Distinct canfar.net/project values on running sessions. Skaha labels a session `default` when its launch request gives no value.",
+          "description": "Distinct canfar.net/project values on running sessions. Skaha labels every session `default`.",
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
@@ -5096,7 +5096,7 @@
         {
           "type": "stat",
           "title": "ClusterQueues in use",
-          "description": "Distinct Kueue ClusterQueues with running sessions. Skaha picks the queue by session kind, not by community.",
+          "description": "Distinct Kueue ClusterQueues with running sessions.",
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
@@ -5162,7 +5162,7 @@
         {
           "type": "stat",
           "title": "LocalQueues in use",
-          "description": "Distinct Kueue LocalQueues with running sessions.",
+          "description": "Distinct Kueue LocalQueues with running sessions. Skaha releases after 1.7.0 give each user one LocalQueue in each community.",
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
@@ -5228,7 +5228,7 @@
         {
           "type": "table",
           "title": "Per-community footprint",
-          "description": "Resource footprint and efficiency per community, over sessions running now. Skaha labels a session `default` when its launch request gives no value.",
+          "description": "Resource footprint and efficiency per community, over sessions running now. Skaha puts every session in the default community of its installation.",
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
@@ -5771,7 +5771,7 @@
         {
           "type": "timeseries",
           "title": "Active sessions by community",
-          "description": "Running sessions per community. Skaha labels a session `default` when its launch request gives no value.",
+          "description": "Running sessions per community. Skaha puts every session in the default community of its installation.",
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
@@ -5889,7 +5889,7 @@
         {
           "type": "table",
           "title": "Per-project footprint",
-          "description": "Resource footprint and efficiency per project, over sessions running now. Skaha labels a session `default` when its launch request gives no value.",
+          "description": "Resource footprint and efficiency per project, over sessions running now. Skaha labels every session `default`.",
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
@@ -6432,7 +6432,7 @@
         {
           "type": "timeseries",
           "title": "Active sessions by project",
-          "description": "Running sessions per project. Skaha labels a session `default` when its launch request gives no value.",
+          "description": "Running sessions per project. Skaha labels every session `default`.",
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
@@ -6550,7 +6550,7 @@
         {
           "type": "table",
           "title": "Per-ClusterQueue footprint",
-          "description": "The same footprint grouped by the Kueue ClusterQueue that admitted the session. Skaha picks the queue by session kind, not by community.",
+          "description": "The same footprint grouped by the Kueue ClusterQueue that admitted the session.",
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"
@@ -7193,7 +7193,7 @@
         {
           "type": "timeseries",
           "title": "Active sessions by LocalQueue",
-          "description": "Running sessions per Kueue LocalQueue.",
+          "description": "Running sessions per Kueue LocalQueue. Skaha releases after 1.7.0 give each user one LocalQueue in each community, so each line is one user in one community.",
           "datasource": {
             "type": "prometheus",
             "uid": "__CANFAR_DS_UID__"

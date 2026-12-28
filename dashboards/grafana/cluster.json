@@ -3194,7 +3194,7 @@
     {
       "type": "table",
       "title": "Quota per ClusterQueue",
-      "description": "One row per ClusterQueue. The CPU and RAM columns show usage as a share of the queue's own nominal quota. A full red bar above 100% means that the queue uses more than its quota. Borrowing is the absolute amount above nominal. Kueue publishes no borrowed metric, so the panel derives borrowing as usage minus nominal. Neither queue currently sets a borrowing limit, which in Kueue means unbounded borrowing within a cohort.",
+      "description": "One row per ClusterQueue. The CPU and RAM columns show usage as a share of the queue's own nominal quota. A full red bar above 100% means that the queue uses more than its quota. Borrowing is the absolute amount above nominal. Kueue publishes no borrowed metric, so the panel derives borrowing as usage minus nominal. A queue without a borrowing limit can borrow all the unused quota that its cohort lends.",
       "datasource": {
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"

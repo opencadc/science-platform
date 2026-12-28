@@ -78,12 +78,18 @@ A session is any Pod or Job with a non-empty `label_canfar_net_username`. The GP
 the `nvidia_com_gpu` resource request, not a label. `canfar.net/accelerator` is only `gpu`
 or `none`.
 
-`project` is planned as the Kueue LocalQueue dimension and `community` as the ClusterQueue
-dimension ([CADC-15910](https://herzberg.atlassian.net/browse/CADC-15910)). That routing is
-not live. Skaha picks the LocalQueue by session kind, from the chart values, and neither label
-changes it. Skaha sets both labels to `default` when a launch names neither, so a large
-`default` bucket means that the launch did not set them. The dashboards do not read
-`canfar.net/cluster` or `canfar.net/site`.
+The Skaha version decides the queue and the `community` label:
+
+| Skaha | LocalQueue | ClusterQueue | `community` |
+|---|---|---|---|
+| 1.7.0 and earlier | the one that the chart values set for the session kind or for `default`, if any | the one that the LocalQueue points to | always `default` |
+| later | one for each user, named `<user>-<community>-lq` | the one of the default community | the name of the default community in the chart values |
+
+An installation that upgrades can have series with both community names. [About per-user LocalQueue
+routing](../../docs/design/local-queue-job-routing.md) explains the later versions.
+
+Skaha sets `project` to `default` for every session, and `project` does not affect the queue.
+The dashboards do not read `canfar.net/cluster` or `canfar.net/site`.
 
 ## Scraped series
 

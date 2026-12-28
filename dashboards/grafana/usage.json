@@ -850,7 +850,7 @@
         "h": 1
       },
       "panels": [],
-      "description": "Usage by community beside usage by ClusterQueue. `canfar.net/community` is the label that Skaha writes and the one to use in the long term, but every session currently launches with `default`, so it shows a single bar. The ClusterQueue charts show one bar per queue, so an installation with one queue shows one bar."
+      "description": "Usage by community beside usage by ClusterQueue. Skaha puts every session in the default community of its installation, so the community charts show one bar for each default community. Skaha 1.7.0 and earlier always named it `default`, so a window that includes an upgrade can show two bars for one installation. The ClusterQueue charts show one bar per queue."
     },
     {
       "id": 13,
@@ -866,7 +866,7 @@
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
       },
-      "description": "CPU core-hours per community, largest first. A single `default` bar means that launches set no community, not that communities are unused.",
+      "description": "CPU core-hours per community, largest first. Skaha 1.7.0 and earlier put every session in `default`.",
       "targets": [
         {
           "expr": "topk(25,\n  sum by (community) (sum_over_time(canfar:community:cpu_used_cores{installation=~\"$installation\"}[$window])) / 60\n  > 0\n)",
@@ -1068,7 +1068,7 @@
         "type": "prometheus",
         "uid": "__CANFAR_DS_UID__"
       },
-      "description": "Memory GiB-hours per community, largest first. A single `default` bar means that launches set no community, not that communities are unused.",
+      "description": "Memory GiB-hours per community, largest first. Skaha 1.7.0 and earlier put every session in `default`.",
       "targets": [
         {
           "expr": "topk(25,\n  sum by (community) (sum_over_time(canfar:community:memory_used_bytes{installation=~\"$installation\"}[$window])) / 60 / 1024^3\n  > 0\n)",

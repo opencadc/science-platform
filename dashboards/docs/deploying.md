@@ -109,8 +109,30 @@ render fails if your values still set any of these:
 Remove them in the commit that raises the chart version. If you remove them earlier, the
 Metrics API reports as `canfar-metrics` until the upgrade, and its panels go blank.
 
+From 1.11.0, the Skaha chart also sends every session through a LocalQueue for its user. In the
+same commit:
+
+- Set `deployment.skaha.sessions.communities`, with one entry that has `default: true` and a
+  `clusterQueue`. Remove `queueName` and `rbac` under `deployment.skaha.sessions.kueue`. The
+  render fails if you skip this.
+- Give that entry the same name as the `canfar.net/community` label of its ClusterQueue. If they
+  differ, or the label is missing, every launch returns 503.
+- Set `deployment.skaha.image` to a Skaha release after 1.7.0. An older image ignores
+  `communities`, and starts every session without a queue.
+- If `metrics.rbac.enabled` is false, let the Skaha ServiceAccount `get` the ClusterQueue. If
+  `rbac.create` is false, let it `create`, `get` and `patch` LocalQueues in the session
+  namespace. Without this access, every launch returns 503.
+
+The render does not check the last three.
+[About per-user LocalQueue routing](../../docs/design/local-queue-job-routing.md) explains the
+queues.
+
 The `grafanaDashboards` settings `datasourceName`, `lokiDatasourceName` and
 `scrapeIntervalSeconds` are gone. Remove them too.
+
+If this release has the dashboards enabled, set `installations` and `rules` under
+`grafanaDashboards`, as in [Install once per Grafana](#install-once-per-grafana). The render
+passes without them, but every dashboard except Cluster stays blank.
 
 Three defaults changed, because the old ones matched only keel-prod. If you relied on them, set
 them yourself:

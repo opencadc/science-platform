@@ -143,8 +143,10 @@ total. Do not join raw series in a panel.
 ## A session as the dashboards see it
 
 Skaha launches every session as a Kubernetes Job. Kueue holds the Job suspended until the
-session's ClusterQueue has room, then lets the Job create its Pod. The chart below shows
-the stages that the metrics can tell apart. It comes from a TLA+ model that TLC checked.
+session's ClusterQueue has room, then lets the Job create its Pod. With Skaha 1.7.0 and
+earlier, a session that has no queue in the chart values does not wait in Kueue. The chart
+below shows the stages that the metrics can tell apart. It comes from a TLA+ model that TLC
+checked.
 
 ```mermaid
 ---

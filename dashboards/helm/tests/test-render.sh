@@ -3,7 +3,8 @@ set -euo pipefail
 
 chart_dir="${1:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 
-render() { helm template dashboards-test "${chart_dir}" "$@" 2>/dev/null; }
+render_chart() { helm template dashboards-test "$@" 2> >(grep -v 'symbolic link' >&2); }
+render() { render_chart "${chart_dir}" "$@"; }
 
 assert_contains() {
     if ! grep -Fq -- "$2" <<<"$1"; then
@@ -33,7 +34,8 @@ assert_fails() {
 }
 
 values="$(mktemp)"
-trap 'rm -f "${values}"' EXIT
+notes_chart="$(mktemp -d)"
+trap 'rm -rf "${values}" "${notes_chart}"' EXIT
 cat >"${values}" <<'EOF'
 installations:
   canfar-skaha-prod: {system: canfar-system, workloads: canfar-workloads}
@@ -143,12 +145,17 @@ assert_contains "${live}" '\"$1\", \"host_name\"'
 utf8="$(render -f "${values}" --set utf8MetricNames=true)"
 assert_contains "${utf8}" '{\"canfar.metrics.readiness\",\"k8s.namespace.name\"=~'
 
-notes() { helm install dashboards-test "${chart_dir}" --dry-run=client "$@" 2>/dev/null | sed -n '/^NOTES:/,$p'; }
-assert_contains "$(notes)" 'NOT READY'
-assert_not_contains "$(notes -f "${values}")" 'NOT READY'
-assert_contains "$(notes -f "${values}")" 'absent(canfar_metrics_readiness{k8s_namespace_name!=""})'
+# Only helm install prints NOTES.txt, and on Helm 3 its dry run needs a cluster.
+cp -RL "${chart_dir}/." "${notes_chart}"
+{ printf 'notes: |\n'; sed 's/^/  /' "${chart_dir}/templates/NOTES.txt"; } >"${notes_chart}/templates/notes.yaml"
+notes() { render_chart "${notes_chart}" --show-only templates/notes.yaml "$@"; }
+empty_notes="$(notes)"
+assert_contains "${empty_notes}" 'NOT READY'
+ready_notes="$(notes -f "${values}")"
+assert_not_contains "${ready_notes}" 'NOT READY'
+assert_contains "${ready_notes}" 'absent(canfar_metrics_readiness{k8s_namespace_name!=""})'
 
-longest_release_name="$(helm template canfar-science-platform-observability-dashboards-dev1 "${chart_dir}" -f "${values}" --set dev=true 2>/dev/null)"
+longest_release_name="$(helm template canfar-science-platform-observability-dashboards-dev1 "${chart_dir}" -f "${values}" --set dev=true 2> >(grep -v 'symbolic link' >&2))"
 if [[ -n "$(grep -A4 '^kind:' <<<"${longest_release_name}" | grep -E '^(kind|  name):' | paste - - | sort | uniq -d)" ]]; then
     printf 'Expected unique object names for a long release name\n' >&2
     exit 1
