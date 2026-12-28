@@ -10,7 +10,7 @@ WORKDIR /src/skaha
 # CI runs the tests; the image build only compiles and packages.
 RUN ./gradlew clean spotlessCheck build -x test --no-daemon
 
-FROM ghcr.io/open-telemetry/opentelemetry-operator/autoinstrumentation-java:2.34.0-1@sha256:9e32040d5521bc5771c1290e7757131f7f4032fb3ecdece37781a5f118d4ae64 AS otel-javaagent
+FROM ghcr.io/open-telemetry/opentelemetry-operator/autoinstrumentation-java:2.34.0-2@sha256:6272bee5e263ef2afbed5836b7e34aa21d85061f8c9c8c54006f469f2d907583 AS otel-javaagent
 
 FROM images.opencadc.org/library/cadc-tomcat:1 AS production
 
