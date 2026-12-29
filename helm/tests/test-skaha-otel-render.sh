@@ -15,7 +15,7 @@ metrics_required_args=(
     --set deployment.skaha.sessions.communities.cadc.clusterQueue=cq-test
 )
 
-helm dependency build "${chart_dir}" >/dev/null
+helm dependency update "${chart_dir}" >/dev/null
 
 if helm show values "${chart_dir}" | grep -Eq '^[[:space:]]*cacheBackend:'; then
     printf 'Expected root chart values to omit obsolete cacheBackend selector\n' >&2
@@ -58,6 +58,24 @@ render_metrics_networkpolicy() {
         "${metrics_required_args[@]}" \
         --set deployment.skaha.sessions.userStorage.nodeURIPrefix=vos://storage.example.org~cavern \
         "$@"
+}
+
+assert_fails() {
+    local render="$1"
+    local expected="$2"
+    shift 2
+    local error
+    local status
+
+    set +e
+    error="$("${render}" "$@" 2>&1 >/dev/null)"
+    status=$?
+    set -e
+
+    if [[ ${status} -eq 0 ]] || ! grep -Fq -- "${expected}" <<<"${error}"; then
+        printf 'Expected %s to fail with:\n%s\nGot (status %s):\n%s\n' "${render}" "${expected}" "${status}" "${error}" >&2
+        exit 1
+    fi
 }
 
 assert_not_contains() {
@@ -279,6 +297,12 @@ assert_env_value "${enabled_render}" "OTEL_EXPORTER_OTLP_PROTOCOL" "http/protobu
 assert_env_value "${enabled_render}" "OTEL_METRIC_EXPORT_INTERVAL" "15000"
 assert_env_value "${enabled_render}" "OTEL_TRACES_EXPORTER" "none"
 assert_env_value "${enabled_render}" "OTEL_LOGS_EXPORTER" "none"
+assert_env_value "${enabled_render}" "OTEL_RESOURCE_ATTRIBUTES" "service.namespace=otel-test"
+
+assert_render_fails \
+    "deployment.skaha.extraEnv cannot set OTEL_RESOURCE_ATTRIBUTES" \
+    --set 'deployment.skaha.extraEnv[0].name=OTEL_RESOURCE_ATTRIBUTES' \
+    --set 'deployment.skaha.extraEnv[0].value=service.namespace=other'
 
 assert_render_fails \
     "telemetry.controller is true but telemetry.otlp.destination is empty" \
@@ -557,6 +581,29 @@ assert_not_contains "${metrics_env_render}" 'unsafe-prometheus'
 assert_not_contains "${metrics_env_render}" 'unsafe-otel'
 assert_env_order "${metrics_env_render}" "METRICS_CUSTOM_A" "METRICS_CUSTOM_Z"
 assert_env_value "${metrics_env_render}" "SKAHA_METRICS_PLATFORM_NAME" "env-platform"
+
+identity_render="$(render_metrics_deployment --namespace canfar-system)"
+assert_env_value "${identity_render}" "METRICS_OTEL__SERVICE_NAME" "skaha-metrics"
+assert_env_value "${identity_render}" "METRICS_OTEL__KUBERNETES_NAMESPACE" "canfar-system"
+assert_env_value "${identity_render}" "OTEL_RESOURCE_ATTRIBUTES" "service.namespace=metrics-deployment-test"
+for key in OTEL_RESOURCE_ATTRIBUTES METRICS_OTEL__SERVICE_NAME METRICS_OTEL__KUBERNETES_NAMESPACE; do
+    assert_metrics_render_fails \
+        "metrics.env.${key} is set by the chart (installation identity)" \
+        --set "metrics.env.${key}=typed"
+done
+
+render_dashboards() {
+    helm template dashboards-test "${chart_dir}" \
+        "${metrics_required_args[@]}" \
+        --set deployment.skaha.sessions.userStorage.nodeURIPrefix=vos://storage.example.org~cavern \
+        "$@"
+}
+assert_not_contains "$(render_dashboards)" 'grafana_folder:'
+dashboards_render="$(render_dashboards --set grafanaDashboards.enabled=true --set grafanaDashboards.namespace=grafana)"
+assert_contains "${dashboards_render}" '# Source: skaha/charts/grafanaDashboards/templates/dashboards.yaml'
+assert_contains "${dashboards_render}" 'grafana_folder: "CANFAR Science Platform"'
+assert_contains "${dashboards_render}" 'name: dashboards-test-canfar-dashboards-home'
+assert_contains "${dashboards_render}" '  namespace: grafana'
 
 long_release="release-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
 long_name_render="$(

@@ -1,0 +1,94 @@
+{{- $inst := .Values.installations | default dict -}}
+{{- $rules := .Values.rules -}}
+{{- $seen := dict -}}
+{{- range $id := keys $inst | sortAlpha }}
+  {{- $e := index $inst $id | default dict -}}
+  {{- if not (regexMatch "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$" $id) }}
+    {{- fail (printf "installations: id %q must be a Skaha release name (a DNS-1123 label)" $id) -}}
+  {{- end }}
+  {{- range $role := list "system" "workloads" }}
+    {{- $ns := index $e $role -}}
+    {{- if hasKey $seen $ns }}
+      {{- fail (printf "installations: namespace %q is claimed by both %s and %s.%s" $ns (get $seen $ns) $id $role) -}}
+    {{- end }}
+    {{- $_ := set $seen $ns (printf "%s.%s" $id $role) -}}
+  {{- end }}
+{{- end }}
+{{- if $rules.enabled }}
+{{- if not $inst }}
+  {{- fail "rules.enabled needs installations; an empty sync would delete every rule in the rule namespace" -}}
+{{- end }}
+{{- if and $rules.mimirAddress (gt (len $inst) 10) }}
+  {{- fail "installations: at most 10; canfar_installation_info records 2 rules each and the Mimir ruler allows 20 rules a group" -}}
+{{- end }}
+{{- $name := printf "%s-rules" (include "canfar-dashboards.fullname" . | trunc 50 | trimSuffix "-") }}
+{{- if not $rules.mimirAddress }}
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: {{ $name }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "canfar-dashboards.labels" . | nindent 4 }}
+    {{- with $rules.labels }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+spec:
+  groups:
+    {{- include "canfar-dashboards.ruleGroups" . | nindent 4 }}
+{{- else }}
+{{- $ruleNamespace := include "canfar-dashboards.ruleNamespace" . }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ $name }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "canfar-dashboards.labels" . | nindent 4 }}
+data:
+  canfar.yaml: |
+    namespace: {{ $ruleNamespace }}
+    groups:
+      {{- include "canfar-dashboards.ruleGroups" . | nindent 6 }}
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ $name }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "canfar-dashboards.labels" . | nindent 4 }}
+  annotations:
+    helm.sh/hook: post-install,post-upgrade
+    helm.sh/hook-delete-policy: before-hook-creation
+    argocd.argoproj.io/hook: PostSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+spec:
+  backoffLimit: 3
+  activeDeadlineSeconds: 300
+  template:
+    spec:
+      {{- include "canfar-dashboards.mimirtoolPod" (dict "root" . "configMap" $name "args" (list "rules" "sync" (printf "--namespaces=%s" $ruleNamespace) "/rules/canfar.yaml")) | nindent 6 }}
+{{- if .Values.dev }}
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ printf "%s-delete" $name }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "canfar-dashboards.labels" . | nindent 4 }}
+  annotations:
+    helm.sh/hook: pre-delete
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+spec:
+  backoffLimit: 3
+  activeDeadlineSeconds: 300
+  template:
+    spec:
+      {{- include "canfar-dashboards.mimirtoolPod" (dict "root" . "args" (list "rules" "delete-namespace" $ruleNamespace)) | nindent 6 }}
+{{- end }}
+{{- end }}
+{{- end }}

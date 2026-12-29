@@ -1,0 +1,28 @@
+Installed the CANFAR dashboards in the Grafana folder "{{ include "canfar-dashboards.folder" . }}".
+{{- if not (and .Values.installations .Values.rules.enabled) }}
+
+NOT READY: every dashboard except Cluster stays blank until you set:
+{{- if not .Values.installations }}
+  - installations: the namespaces of each Skaha installation
+{{- end }}
+{{- if not .Values.rules.enabled }}
+  - rules.enabled=true: loads the recording rules
+{{- end }}
+{{- end }}
+{{- if and .Values.rules.enabled (not .Values.rules.mimirAddress) }}
+
+The recording rules are a PrometheusRule in namespace {{ .Release.Namespace }}. If your Prometheus Operator
+selects rules by label, set rules.labels to match.
+{{- end }}
+
+If the dashboards do not appear in Grafana, its sidecar must watch namespace {{ .Values.namespace | default .Release.Namespace }}
+for ConfigMaps labelled {{ .Values.sidecarLabel }}={{ .Values.sidecarLabelValue }}.
+
+Panels stay blank when your cluster lacks the metrics that they read. To list the missing
+sources and the panels they feed, run this query in Grafana Explore on data source
+"{{ .Values.datasourceUid }}" a few minutes from now. An empty result means that nothing is missing.
+
+{{ include "canfar-dashboards.otlpNames" (dict "root" . "json" (.Files.Get "mimir/missing-metrics.promql" | toJson)) | mustFromJson | trim | indent 2 }}
+
+How to turn each source on:
+https://github.com/opencadc/science-platform/blob/main/dashboards/docs/requirements.md

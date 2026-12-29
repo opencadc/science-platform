@@ -24,13 +24,15 @@ from opentelemetry.sdk.metrics.export import Histogram, InMemoryMetricReader, Su
 
 from metrics.telemetry import instruments
 from metrics.telemetry.instruments import OpenTelemetryMetricsRecorder
+from tests.test_dashboard_scope import unbraced_variables
 
-DASHBOARDS = Path(__file__).parents[2] / "helm" / "dashboards"
+DASHBOARDS = Path(__file__).parents[2] / "dashboards" / "grafana"
 _UNIT_SUFFIXES = {"s": "_seconds", "1": ""}
 _SERIES = re.compile(r'\{"(canfar\.metrics\.[a-z_.]+)"([^}]*)\}')
 _MATCHER = re.compile(r'"?([A-Za-z_][A-Za-z0-9_.]*)"?\s*(=~|!~|!=|=)\s*"([^"]*)"')
 _GROUPING = re.compile(r"\b(?:by|without)\s*\(([^)]*)\)")
 _PROMETHEUS_LABELS = {"job", "instance", "le"}
+_PROMOTED_RESOURCE_ATTRIBUTES = {"k8s.namespace.name"}
 _ALLOWED_VALUES = {
     "cache.backend": instruments._BACKENDS,  # noqa: SLF001
     "cache.result": instruments._CACHE_RESULTS,  # noqa: SLF001
@@ -61,7 +63,7 @@ def _exported() -> tuple[set[str], set[str]]:
     assert data is not None
 
     series: set[str] = set()
-    labels: set[str] = set(_PROMETHEUS_LABELS)
+    labels: set[str] = _PROMETHEUS_LABELS | _PROMOTED_RESOURCE_ATTRIBUTES
     for resource_metrics in data.resource_metrics:
         for scope_metrics in resource_metrics.scope_metrics:
             for metric in scope_metrics.metrics:
@@ -99,10 +101,10 @@ def _queries(dashboard: dict[str, Any]) -> Iterator[tuple[str, str]]:
 
 def _dashboard_queries() -> list[tuple[str, str]]:
     return [
-        (f"{path.name} {where}", expr)
+        (f"{path.name} {where}", unbraced_variables(expr))
         for path in sorted(DASHBOARDS.glob("*.json"))
         for where, expr in _queries(json.loads(path.read_text(encoding="utf-8")))
-        if "canfar.metrics" in expr or "$metrics_job" in expr
+        if "canfar.metrics" in expr or "/skaha-metrics" in expr
     ]
 
 

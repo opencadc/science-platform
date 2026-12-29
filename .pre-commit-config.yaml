@@ -42,6 +42,7 @@ repos:
             |^metrics/helm/
             |^metrics/scripts/
             |^helm/
+            |^dashboards/helm/templates/
           )
       # Attempts to load all xml files to verify syntax.
       - id: check-xml

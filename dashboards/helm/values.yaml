@@ -1,0 +1,71 @@
+# -- Deploy the dev set beside the live one.
+dev: false
+
+# -- Grafana folder, set through the `grafana_folder` annotation. Empty uses `CANFAR Science Platform`, or `CANFAR Science Platform Dev` when `dev` is true.
+folder: ""
+
+# A dashboard uid is global to a Grafana organisation, so a second set needs its own uids.
+# -- Suffix for every dashboard uid, cross-link and `canfar` tag. Empty adds no suffix, or `-dev` when `dev` is true.
+uidSuffix: ""
+
+# If the Grafana sidecar is namespace-scoped and does not watch this namespace, nothing
+# collects the dashboards and nothing reports an error.
+# -- Namespace for the dashboard ConfigMaps. Empty uses the release namespace.
+namespace: ""
+# -- Create `namespace` when it differs from the release namespace.
+namespaceCreate: false
+
+# -- Label the Grafana sidecar selects on.
+sidecarLabel: grafana_dashboard
+# -- Value for `sidecarLabel`.
+sidecarLabelValue: "1"
+
+# -- Uid of the Prometheus or Mimir data source that every panel queries. It must hold the output of the recording rules and the metrics of one Kubernetes cluster.
+datasourceUid: prometheus
+# -- Uid of the Loki data source that the Session Drilldown log panels query.
+lokiDatasourceUid: loki
+# -- Query OpenTelemetry names with their dots. Set it when Prometheus uses `translation_strategy: NoUTF8EscapingWithSuffixes`.
+utf8MetricNames: false
+
+# -- Extra annotations on every dashboard ConfigMap.
+annotations: {}
+
+# -- Settings of each installation. The key is the installation id, which is the Skaha release name.
+# `system` is the namespace of that release, and `workloads` is its session namespace. `skaha` is
+# optional. It is the URL of the public Skaha API, such as https://skaha.example.org/skaha/v1, and
+# Drilldown uses it to link a session to its logs.
+installations: {}
+
+rules:
+  # A recorded series does not carry its rule namespace, so two sets of rules write the same
+  # series. Run one at a time.
+  # -- Load the recording rules, with `canfar_installation_info` from `installations`. When `mimirAddress` is empty, the chart loads them as a PrometheusRule, which needs the Prometheus Operator.
+  enabled: false
+  # -- Extra labels on the PrometheusRule. kube-prometheus-stack loads only rules labelled `release: <its release name>` by default.
+  labels: {}
+  # `mimirtool rules sync` deletes any group in the rule namespace that this chart did not render.
+  # -- Mimir base URL for the ruler API, without a path. When set, a Job loads the rules into the Mimir ruler after each install and upgrade.
+  mimirAddress: ""
+  # -- Mimir tenant that receives the rules.
+  mimirTenant: anonymous
+  # -- Secret with `mimirtool` login settings, such as `MIMIR_API_USER` and `MIMIR_API_KEY`, or `MIMIR_AUTH_TOKEN`. Empty sends no login.
+  mimirSecret: ""
+  # -- Mimir rule namespace the Job syncs. Empty uses `canfar`, or `canfar-dev` when `dev` is true.
+  namespace: ""
+  # -- mimirtool image the rules Jobs run, pinned by digest.
+  image: grafana/mimirtool:3.2.5@sha256:817b078c653c4d9705496cba281ff5596bf0d5c1d46129bced583e834090b18b
+  # -- Resources for the rules Jobs.
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      memory: 128Mi
+
+serviceAccount:
+  # -- Create a ServiceAccount for the rules Jobs.
+  create: true
+  # -- Name of the ServiceAccount. Empty uses the chart fullname, or `default` when `create` is false.
+  name: ""
+  # -- Annotations on the ServiceAccount.
+  annotations: {}

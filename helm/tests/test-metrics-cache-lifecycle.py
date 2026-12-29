@@ -51,7 +51,7 @@ def wait_for(description, predicate, timeout=240, diagnose=None):
 
 
 def validate_shared_identity():
-    command("helm", "dependency", "build", str(ROOT))
+    command("helm", "dependency", "update", str(ROOT))
     required = [
         "--set",
         "metrics.clusterName=test-cluster",

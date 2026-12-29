@@ -1,0 +1,56 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "global": {"type": "object"},
+    "enabled": {"type": "boolean", "description": "Set by the Skaha chart, which imports this one as grafanaDashboards."},
+    "dev": {"type": "boolean"},
+    "folder": {"type": "string"},
+    "uidSuffix": {"type": "string"},
+    "namespace": {"type": "string"},
+    "namespaceCreate": {"type": "boolean"},
+    "sidecarLabel": {"type": "string", "minLength": 1},
+    "sidecarLabelValue": {"type": "string"},
+    "datasourceUid": {"type": "string", "minLength": 1, "pattern": "^[A-Za-z0-9_-]+$"},
+    "lokiDatasourceUid": {"type": "string", "minLength": 1, "pattern": "^[A-Za-z0-9_-]+$"},
+    "annotations": {"type": "object"},
+    "utf8MetricNames": {"type": "boolean"},
+    "installations": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["system", "workloads"],
+        "properties": {
+          "system": {"type": "string", "minLength": 1},
+          "workloads": {"type": "string", "minLength": 1},
+          "skaha": {"type": "string", "pattern": "^https?://[^\\s\"]+[^/]$"}
+        }
+      }
+    },
+    "rules": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {"type": "boolean"},
+        "namespace": {"type": "string"},
+        "labels": {"type": "object"},
+        "mimirAddress": {"type": "string", "pattern": "^(https?://.+)?$"},
+        "mimirTenant": {"type": "string", "minLength": 1},
+        "mimirSecret": {"type": "string"},
+        "image": {"type": "string", "minLength": 1},
+        "resources": {"type": "object"}
+      }
+    },
+    "serviceAccount": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "create": {"type": "boolean"},
+        "name": {"type": "string"},
+        "annotations": {"type": "object"}
+      }
+    }
+  }
+}

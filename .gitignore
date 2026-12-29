@@ -6,6 +6,7 @@
 .vscode
 
 /**/charts/
+/helm/Chart.lock
 __pycache__/
 
 # Coding agents / local AI tooling
