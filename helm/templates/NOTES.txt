@@ -12,6 +12,33 @@ Skaha workload namespace: {{ include "skaha.workloadNamespace" . }}
 {{- $platformAuth := mergeOverwrite (.Values.deployment.skaha.authorization | default dict) (.Values.deployment.skaha.sessions.authorization | default dict) }}
 {{- $platformGroup := $platformAuth.group | default dict }}
 {{- $legacyUsersGroupDepr := and (.Values.deployment.skaha.usersGroup | default "" | trim) (not ($platformGroup.enabled | default false)) }}
+{{- $sessions := .Values.deployment.skaha.sessions }}
+{{- $legacyEphemeral := or $sessions.minEphemeralStorage $sessions.maxEphemeralStorage }}
+{{- if $legacyEphemeral }}
+
+################################################################################
+#                                                                              #
+#  !!! WARNING: DEPRECATED SESSION EPHEMERAL STORAGE SETTINGS !!!              #
+#                                                                              #
+#  deployment.skaha.sessions.minEphemeralStorage and maxEphemeralStorage are   #
+#  DEPRECATED and WILL BE REMOVED in a future chart release. When set, they    #
+#  OVERRIDE deployment.skaha.sessions.ephemeralStorage:                        #
+#    minEphemeralStorage -> ephemeralStorage.default.request                   #
+#    maxEphemeralStorage -> ephemeralStorage.default.limit AND .maximum        #
+#                                                                              #
+#  Effective values for this release:                                          #
+#    default.request: {{ include "skaha.session.ephemeralStorageRequest" . | printf "%-57s" }}#
+#    default.limit:   {{ include "skaha.session.ephemeralStorageLimit" . | printf "%-57s" }}#
+#    maximum:         {{ include "skaha.session.ephemeralStorageMaximum" . | printf "%-57s" }}#
+#                                                                              #
+#  MIGRATE NOW: move these values to                                           #
+#  deployment.skaha.sessions.ephemeralStorage and delete the deprecated keys.  #
+#  Once they are removed, leftover keys are ignored and sessions silently      #
+#  fall back to the ephemeralStorage defaults.                                 #
+#                                                                              #
+################################################################################
+
+{{- end }}
 {{- if $legacyPVCName }}
 
 ################################################################################
@@ -75,7 +102,7 @@ If user Jobs remain Pending:
 {{- $sw := .Values.skahaWorkload | default dict }}
 {{- $sessNs := .Values.deployment.skaha.sessions.namespace -}}
 {{- $legacySkahaWorkloadNs := and $sw.namespace (not (kindIs "string" $sessNs)) }}
-{{- if and (not $legacySkahaWorkloadNs) (not $legacyPVCName) }}
+{{- if and (not $legacySkahaWorkloadNs) (not $legacyPVCName) (not $legacyEphemeral) }}
 None.
 {{- end }}
 {{- if $legacySkahaWorkloadNs }}
@@ -83,6 +110,9 @@ You are using deprecated top-level skahaWorkload.namespace; the chart still appl
 {{- end }}
 {{- if $legacyPVCName }}
 Your values still set deployment.skaha.sessions.userStorage.persistentVolumeClaimName — migrate to userStorage.spec (see notice above). The legacy field remains honoured when spec is unset or empty.
+{{- end }}
+{{- if $legacyEphemeral }}
+Your values still set deprecated deployment.skaha.sessions.minEphemeralStorage / maxEphemeralStorage, which override ephemeralStorage — migrate to deployment.skaha.sessions.ephemeralStorage (see WARNING above).
 {{- end }}
 {{- if $legacyUsersGroupDepr }}
 You still set deployment.skaha.usersGroup — migrate to deployment.skaha.sessions.authorization (group or permissionsAPI; see notice above).

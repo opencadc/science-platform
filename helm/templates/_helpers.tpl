@@ -568,6 +568,21 @@ USER SESSION TEMPLATE DEFINITIONS
 */}}
 
 {{/*
+Session ephemeral storage. Deprecated minEphemeralStorage and maxEphemeralStorage win when set.
+*/}}
+{{- define "skaha.session.ephemeralStorageRequest" -}}
+{{- .Values.deployment.skaha.sessions.minEphemeralStorage | default .Values.deployment.skaha.sessions.ephemeralStorage.default.request -}}
+{{- end -}}
+
+{{- define "skaha.session.ephemeralStorageLimit" -}}
+{{- .Values.deployment.skaha.sessions.maxEphemeralStorage | default .Values.deployment.skaha.sessions.ephemeralStorage.default.limit -}}
+{{- end -}}
+
+{{- define "skaha.session.ephemeralStorageMaximum" -}}
+{{- .Values.deployment.skaha.sessions.maxEphemeralStorage | default .Values.deployment.skaha.sessions.ephemeralStorage.maximum -}}
+{{- end -}}
+
+{{/*
 Validated deployment.skaha.sessions.userStorage.nodeURIPrefix (must use vos:// scheme).
 */}}
 {{- define "skaha.job.userStorage.nodeURIPrefix" -}}

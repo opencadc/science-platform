@@ -90,6 +90,12 @@ spec:
           value: "{{ .Values.deployment.skaha.sessions.maxCount }}"
         - name: skaha.sessionexpiry
           value: "{{ .Values.deployment.skaha.sessions.expirySeconds }}"
+        - name: SKAHA_EPHEMERAL_STORAGE_DEFAULT_REQUEST
+          value: "{{ include "skaha.session.ephemeralStorageRequest" . }}"
+        - name: SKAHA_EPHEMERAL_STORAGE_DEFAULT_LIMIT
+          value: "{{ include "skaha.session.ephemeralStorageLimit" . }}"
+        - name: SKAHA_EPHEMERAL_STORAGE_MAXIMUM
+          value: "{{ include "skaha.session.ephemeralStorageMaximum" . }}"
         - name: skaha.harborhosts
           value: "{{ .Values.deployment.skaha.registryHosts }}"
         {{- $authorization := mergeOverwrite (.Values.deployment.skaha.authorization | default dict) (.Values.deployment.skaha.sessions.authorization | default dict) }}
